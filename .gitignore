@@ -8,6 +8,7 @@ Source/**/obj/
 *.DotSettings.user
 Release/
 *.zip
+!RimDota.zip
 
 # Python / OS scratch files
 .venv/
