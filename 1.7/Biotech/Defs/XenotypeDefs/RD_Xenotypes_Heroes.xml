@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 1. OGLODI OF THE RED MIST -->
+  <XenotypeDef>
+    <defName>RD_Xenotype_RedMistOglodi</defName>
+    <label>оглоди Красного Тумана</label>
+    <description>Могучая краснокожая раса прирождённых воинов мира Dota 2, из которой вышли Акс, Дизраптор и Варлок. Обладают огромным болевым порогом, быстрой регенерацией и пробуждённым путём Генерала Красного Тумана.</description>
+    <descriptionShort>Могучие краснокожие берсерки Dota 2 с бронёй, регенерацией и способностями Акса.</descriptionShort>
+    <iconPath>RimDota/Xenotypes/RedMistOglodi</iconPath>
+    <inheritable>true</inheritable>
+    <combatPowerFactor>1.35</combatPowerFactor>
+    <displayPriority>-410</displayPriority>
+    <genes>
+      <li>RD_Gene_OglodiBlood</li>
+      <li>WoundHealing_Fast</li>
+      <li>Aggression_HyperAggressive</li>
+      <li>MeleeDamage_Strong</li>
+      <li>PsychicAbility_Dull</li>
+    </genes>
+  </XenotypeDef>
+
+  <!-- 2. CLASZUREME CHRONO-WALKER -->
+  <XenotypeDef>
+    <defName>RD_Xenotype_ChronoWalker</defName>
+    <label>хроно-странник Класзурема</label>
+    <description>Загадочные существа с фиолетовой кожей из измерения Класзурем, существующего вне линейного времени. Перемещаются сквозь секунды Прыжком во времени, игнорируют тьму и на 6-м уровне открывают разрушительную Хроносферу.</description>
+    <descriptionShort>Гости вне времени из мира Dota 2, отматывающие урон и замораживающие врагов в Хроносфере.</descriptionShort>
+    <iconPath>RimDota/Xenotypes/ChronoWalker</iconPath>
+    <inheritable>false</inheritable>
+    <combatPowerFactor>1.40</combatPowerFactor>
+    <displayPriority>-411</displayPriority>
+    <genes>
+      <li>RD_Gene_AncientSpark</li>
+      <li>RD_Gene_ClaszuremeChrono</li>
+      <li>MoveSpeed_Quick</li>
+      <li>Sleepy</li>
+    </genes>
+  </XenotypeDef>
+
+  <!-- 3. HIGH MAGUS OF INVOCATION -->
+  <XenotypeDef>
+    <defName>RD_Xenotype_InvokerCarl</defName>
+    <label>высший маг Воплощения</label>
+    <description>Древняя долгоживущая ветвь магов эпохи Безумной Луны. Обладают выдающимся интеллектом, колоссальной пси-чувствительностью Royalty и врождённой властью над сферами Quas, Wex и Exort (Инвокер).</description>
+    <descriptionShort>Бессмертные архимаги сфер Quas-Wex-Exort с глобальным Солнечным ударом и пси-мощью.</descriptionShort>
+    <iconPath>RimDota/Xenotypes/InvokerCarl</iconPath>
+    <inheritable>true</inheritable>
+    <combatPowerFactor>1.35</combatPowerFactor>
+    <displayPriority>-412</displayPriority>
+    <genes>
+      <li>RD_Gene_QuasWexExort</li>
+      <li>Ageless</li>
+      <li>MeleeDamage_Weak</li>
+    </genes>
+  </XenotypeDef>
+
+  <!-- 4. WRAITHBORN KNIGHT -->
+  <XenotypeDef>
+    <defName>RD_Xenotype_Wraithborn</defName>
+    <label>призрачнорождённый</label>
+    <description>Воины, прошедшие ритуал Ночи Призраков Остариона. Их изумрудная призрачная плоть не оставляет шрамов, питается жизненной силой врагов в ближнем бою и на 6-м уровне обретает истинное Перерождение.</description>
+    <descriptionShort>Рыцари призрачного пламени с вампиризмом, призывом скелетов и ультимейтом Перерождения.</descriptionShort>
+    <iconPath>RimDota/Xenotypes/Wraithborn</iconPath>
+    <inheritable>false</inheritable>
+    <combatPowerFactor>1.40</combatPowerFactor>
+    <displayPriority>-413</displayPriority>
+    <genes>
+      <li>RD_Gene_WraithEssence</li>
+      <li>LowSleep</li>
+      <li>Robust</li>
+      <li>UVSensitivity_Mild</li>
+    </genes>
+  </XenotypeDef>
+</Defs>

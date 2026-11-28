@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- ABSTRACT BASE FOR DOTA RELICS & HERO SCROLLS -->
+  <ThingDef Name="RD_ArtifactConsumableBase" ParentName="DrugPillBase" Abstract="True">
+    <techLevel>Medieval</techLevel>
+    <socialPropernessMatters>false</socialPropernessMatters>
+    <rotatable>false</rotatable>
+    <stackLimit>10</stackLimit>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <Mass>0.15</Mass>
+      <Flammability>0.25</Flammability>
+      <DeteriorationRate>0.5</DeteriorationRate>
+      <Beauty>6</Beauty>
+    </statBases>
+    <tradeTags>
+      <li>ExoticMisc</li>
+    </tradeTags>
+    <ingestible>
+      <drugCategory>Medical</drugCategory>
+      <baseIngestTicks>90</baseIngestTicks>
+      <ingestCommandString>Применить {0}</ingestCommandString>
+      <ingestReportString>Пробуждает силу: {0}.</ingestReportString>
+    </ingestible>
+    <comps>
+      <li Class="CompProperties_Drug">
+        <listOrder>1200</listOrder>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- ===================== 4 PROGRESSION RELICS ===================== -->
+
+  <!-- 1. TOME OF KNOWLEDGE -->
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Item_TomeOfKnowledge</defName>
+    <label>Фолиант Знаний</label>
+    <description>Древний гримуар битвы Древних. При изучении навсегда повышает ранг «Мастерства Героя Древних» (+1 ступень талантов: 10 -> 15 -> 20 -> 25 ур. Грандмастер)!</description>
+    <graphicData>
+      <texPath>RimDota/Items/TomeOfKnowledge</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MarketValue>380</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Изучить {0}</ingestCommandString>
+      <ingestReportString>Изучает {0}.</ingestReportString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_HeroMastery</hediffDef>
+          <severity>0.25</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <!-- 2. AGHANIM'S SHARD -->
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Item_AghanimShard</defName>
+    <label>Осколок Аганима</label>
+    <description>Сияющий сапфировый осколок великого мага Аганима. При поглощении навсегда сливается с телом пешки, даруя регенерацию, броню, скорость и боевое усиление!</description>
+    <graphicData>
+      <texPath>RimDota/Items/AghanimShard</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MarketValue>1400</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Поглотить {0}</ingestCommandString>
+      <ingestReportString>Поглощает {0}.</ingestReportString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_AghanimShard</hediffDef>
+          <severity>1.0</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <!-- 3. AGHANIM'S BLESSING -->
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Item_AghanimBlessing</defName>
+    <label>Благословение Аганима</label>
+    <description>Чистая алхимическая квинтэссенция Скипетра Аганима! Навсегда наделяет героя мощной защитой, регенерацией, меткостью и сокрушительной боевой мощью.</description>
+    <graphicData>
+      <texPath>RimDota/Items/AghanimBlessing</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MarketValue>3200</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Принять {0}</ingestCommandString>
+      <ingestReportString>Принимает {0}.</ingestReportString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_AghanimBlessing</hediffDef>
+          <severity>1.0</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <!-- 4. REFRESHER ORB -->
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Item_RefresherOrb</defName>
+    <label>Сфера Обновления (Refresher Orb)</label>
+    <description>Легендарный изумрудный артефакт! При активации наполняет героя Импульсом Обновления на 24 часа: стремительно затягивает раны, останавливает кровотечение, снимает усталость и ускоряет атаки.</description>
+    <graphicData>
+      <texPath>RimDota/Items/RefresherOrb</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MarketValue>2100</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Активировать {0}</ingestCommandString>
+      <ingestReportString>Активирует {0}.</ingestReportString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_RefresherSurge</hediffDef>
+          <severity>1.0</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <!-- ===================== 8 HERO AWAKENING SCROLLS ===================== -->
+
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Scroll_Pudge</defName>
+    <label>Свиток Героя: Пудж (Мясник)</label>
+    <description>Рунический свиток Святилища Древних. Навсегда пробуждает в выбранном колонисте Душу Пуджа и открывает способности «Мясной крюк», «Облако Гниения» и ультимейт «Расчленение»!</description>
+    <graphicData>
+      <texPath>RimDota/Items/AwakeningScroll</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(180, 225, 110)</color>
+    </graphicData>
+    <statBases>
+      <MarketValue>650</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Пробудить: Пудж ({0})</ingestCommandString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_Soul_Pudge</hediffDef>
+          <severity>1.0</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Scroll_Invoker</defName>
+    <label>Свиток Героя: Инвокер</label>
+    <description>Рунический свиток Святилища Древних. Навсегда пробуждает в колонисте Душу Инвокера и открывает 4 заклинания: «Холодная хватка», «Метеор хаоса», «Оглушающий взрыв» и глобальный «Солнечный удар»!</description>
+    <graphicData>
+      <texPath>RimDota/Items/AwakeningScroll</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(255, 205, 95)</color>
+    </graphicData>
+    <statBases>
+      <MarketValue>650</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Пробудить: Инвокер ({0})</ingestCommandString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_Soul_Invoker</hediffDef>
+          <severity>1.0</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Scroll_PhantomAssassin</defName>
+    <label>Свиток Героя: Фантом Ассасин</label>
+    <description>Рунический свиток Святилища Древних. Навсегда пробуждает в колонисте Душу Мортры и открывает навыки «Удушающий кинжал», «Призрачный бросок» и «Размытие»!</description>
+    <graphicData>
+      <texPath>RimDota/Items/AwakeningScroll</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(110, 235, 245)</color>
+    </graphicData>
+    <statBases>
+      <MarketValue>650</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Пробудить: Мортра ({0})</ingestCommandString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_Soul_PhantomAssassin</hediffDef>
+          <severity>1.0</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Scroll_Juggernaut</defName>
+    <label>Свиток Героя: Джаггернаут</label>
+    <description>Рунический свиток Святилища Древних. Навсегда пробуждает в колонисте Душу Джаггернаута и открывает «Ярость клинка», «Исцеляющий тотем» и ультимейт «Омнислэш»!</description>
+    <graphicData>
+      <texPath>RimDota/Items/AwakeningScroll</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(255, 155, 75)</color>
+    </graphicData>
+    <statBases>
+      <MarketValue>650</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Пробудить: Джаггернаут ({0})</ingestCommandString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_Soul_Juggernaut</hediffDef>
+          <severity>1.0</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Scroll_CrystalMaiden</defName>
+    <label>Свиток Героя: Кристальная Дева</label>
+    <description>Рунический свиток Святилища Древних. Навсегда пробуждает в колонисте Душу Рилай и открывает «Кристальную нову», «Обморожение» и бурю «Ледяного поля»!</description>
+    <graphicData>
+      <texPath>RimDota/Items/AwakeningScroll</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(135, 220, 255)</color>
+    </graphicData>
+    <statBases>
+      <MarketValue>650</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Пробудить: Кристальная Дева ({0})</ingestCommandString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_Soul_CrystalMaiden</hediffDef>
+          <severity>1.0</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Scroll_WraithKing</defName>
+    <label>Свиток Героя: Король Призраков</label>
+    <description>Рунический свиток Святилища Древних. Навсегда пробуждает в колонисте Душу Остариона и открывает «Призрачный огонь» и ультимейт бессмертия «Перерождение Короля»!</description>
+    <graphicData>
+      <texPath>RimDota/Items/AwakeningScroll</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(90, 245, 160)</color>
+    </graphicData>
+    <statBases>
+      <MarketValue>650</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Пробудить: Король Призраков ({0})</ingestCommandString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_Soul_WraithKing</hediffDef>
+          <severity>1.0</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Scroll_FacelessVoid</defName>
+    <label>Свиток Героя: Безликий Войд</label>
+    <description>Рунический свиток Святилища Древних. Навсегда пробуждает в колонисте Душу Безликого Войда и открывает «Прыжок во времени», «Растяжение времени» и купол «Хроносферы»!</description>
+    <graphicData>
+      <texPath>RimDota/Items/AwakeningScroll</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(195, 130, 255)</color>
+    </graphicData>
+    <statBases>
+      <MarketValue>650</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Пробудить: Безликий Войд ({0})</ingestCommandString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_Soul_FacelessVoid</hediffDef>
+          <severity>1.0</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+
+  <ThingDef ParentName="RD_ArtifactConsumableBase">
+    <defName>RD_Scroll_Axe</defName>
+    <label>Свиток Героя: Акс</label>
+    <description>Рунический свиток Святилища Древних. Навсегда пробуждает в колонисте Душу Акса и открывает «Зов берсерка», «Боевой голод» и казнящий ультимейт «Клинок отсечения»!</description>
+    <graphicData>
+      <texPath>RimDota/Items/AwakeningScroll</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(255, 95, 85)</color>
+    </graphicData>
+    <statBases>
+      <MarketValue>650</MarketValue>
+    </statBases>
+    <ingestible>
+      <ingestCommandString>Пробудить: Акс ({0})</ingestCommandString>
+      <outcomeDoers>
+        <li Class="IngestionOutcomeDoer_GiveHediff">
+          <hediffDef>RD_Soul_Axe</hediffDef>
+          <severity>1.0</severity>
+        </li>
+      </outcomeDoers>
+    </ingestible>
+  </ThingDef>
+</Defs>

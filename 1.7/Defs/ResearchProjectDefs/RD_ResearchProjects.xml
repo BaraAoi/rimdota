@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ResearchTabDef>
+    <defName>RD_ResearchTab_Dota</defName>
+    <label>Dota 2: Древние</label>
+  </ResearchTabDef>
+
+  <ResearchProjectDef>
+    <defName>RD_Research_AncientLore</defName>
+    <label>Тайны Войны Древних</label>
+    <description>Расшифровать отголоски вечного противостояния Света и Тьмы. Позволяет возвести Святилище Древних и создавать Свитки Пробуждения Героя (выбор любого из 8 классов Героев Dota 2) и Фолианты Знаний для ускоренной прокачки.</description>
+    <baseCost>600</baseCost>
+    <techLevel>Medieval</techLevel>
+    <tab>RD_ResearchTab_Dota</tab>
+    <researchViewX>0.00</researchViewX>
+    <researchViewY>1.50</researchViewY>
+  </ResearchProjectDef>
+
+  <ResearchProjectDef>
+    <defName>RD_Research_AghanimCraft</defName>
+    <label>Наследие Великого Аганима</label>
+    <description>Постичь высшую кристаллическую алхимию архимага Аганима. Открывает синтез Осколка Аганима, Благословения Скипетра Аганима (постоянное усиление ультимейта Героя) и Сферы Обновления (мгновенный сброс перезарядки всех способностей).</description>
+    <baseCost>1400</baseCost>
+    <techLevel>Industrial</techLevel>
+    <tab>RD_ResearchTab_Dota</tab>
+    <prerequisites>
+      <li>RD_Research_AncientLore</li>
+    </prerequisites>
+    <researchViewX>1.80</researchViewX>
+    <researchViewY>1.50</researchViewY>
+  </ResearchProjectDef>
+</Defs>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- CRYSTAL MAIDEN Q: CRYSTAL NOVA -->
+  <AbilityDef>
+    <defName>RD_Ability_CrystalNova</defName>
+    <label>Кристальная нова</label>
+    <description>Взрыв ледяных кристаллов в радиусе 4.2 клетки, наносящий морозный урон всем врагам в области!</description>
+    <iconPath>RimDota/Abilities/CrystalNova</iconPath>
+    <category>RD_Category_DotaHeroSkill</category>
+    <displayOrder>50</displayOrder>
+    <cooldownTicksRange>600</cooldownTicksRange>
+    <canUseAoeToGetTargets>false</canUseAoeToGetTargets>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_EffectRadius>4.2</Ability_EffectRadius>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>20.9</range>
+      <warmupTime>0.30</warmupTime>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetPawns>true</canTargetPawns>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityLaunchProjectile">
+        <projectileDef>RD_Proj_CrystalNova</projectileDef>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- CRYSTAL MAIDEN W: FROSTBITE -->
+  <AbilityDef>
+    <defName>RD_Ability_Frostbite</defName>
+    <label>Обморожение</label>
+    <description>Заковывает противника в ледяную глыбу на 5 секунд, оглушая и почти полностью останавливая его передвижение!</description>
+    <iconPath>RimDota/Abilities/Frostbite</iconPath>
+    <category>RD_Category_DotaHeroSkill</category>
+    <displayOrder>51</displayOrder>
+    <cooldownTicksRange>540</cooldownTicksRange>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_Duration>5</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>16.9</range>
+      <warmupTime>0.25</warmupTime>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityLaunchProjectile">
+        <projectileDef>RD_Proj_FrostBolt</projectileDef>
+      </li>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_Frostbite</hediffDef>
+        <durationSecondsOverride>5</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- CRYSTAL MAIDEN R: FREEZING FIELD -->
+  <AbilityDef>
+    <defName>RD_Ability_FreezingField</defName>
+    <label>Ледяное поле [Ульт]</label>
+    <description>Ультимейт Кристальной Девы! Вызывает разрушительную бурю разрядов и взрывов в выбранной области, одновременно укрывая Рилай ледяной бронёй!</description>
+    <iconPath>RimDota/Abilities/FreezingField</iconPath>
+    <category>RD_Category_DotaUltimate</category>
+    <displayOrder>52</displayOrder>
+    <cooldownTicksRange>2400</cooldownTicksRange>
+    <canUseAoeToGetTargets>false</canUseAoeToGetTargets>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_EffectRadius>7.5</Ability_EffectRadius>
+      <Ability_Duration>12</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>0.45</warmupTime>
+      <range>22.9</range>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetPawns>true</canTargetPawns>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityFlashstorm" />
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_FreezingField</hediffDef>
+        <onlyApplyToSelf>true</onlyApplyToSelf>
+        <durationSecondsOverride>12</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+</Defs>

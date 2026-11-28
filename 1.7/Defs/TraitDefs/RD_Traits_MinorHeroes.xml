@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- SNIPER: HEADSHOT -->
+  <TraitDef>
+    <defName>RD_Trait_KeenSniper</defName>
+    <commonality>0.25</commonality>
+    <degreeDatas>
+      <li>
+        <label>Стрелок Кинов (Headshot)</label>
+        <description>{PAWN_nameDef} стреляет с ювелирной меткостью Кардела Остроглаза: значительно быстрее целится, реже промахивается и быстрее перезаряжает дальнобойное оружие.</description>
+        <skillGains>
+          <Shooting>5</Shooting>
+          <Crafting>2</Crafting>
+        </skillGains>
+        <statOffsets>
+          <ShootingAccuracyPawn>8.0</ShootingAccuracyPawn>
+        </statOffsets>
+        <statFactors>
+          <AimingDelayFactor>0.78</AimingDelayFactor>
+          <RangedCooldownFactor>0.85</RangedCooldownFactor>
+        </statFactors>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <!-- ABADDON: BORROWED TIME -->
+  <TraitDef>
+    <defName>RD_Trait_AvernoMist</defName>
+    <commonality>0.18</commonality>
+    <degreeDatas>
+      <li>
+        <label>Избранник Аверно (Borrowed Time)</label>
+        <description>Над {PAWN_nameDef} витает целебный туман купели Аверно: раны затягиваются значительно быстрее, а болевой порог заметно повышен.</description>
+        <painFactor>0.70</painFactor>
+        <skillGains>
+          <Melee>3</Melee>
+          <Medicine>3</Medicine>
+        </skillGains>
+        <statOffsets>
+          <InjuryHealingFactor>0.45</InjuryHealingFactor>
+          <PainShockThreshold>0.20</PainShockThreshold>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <!-- BRISTLEBACK: QUILL SPRAY -->
+  <TraitDef>
+    <defName>RD_Trait_Bristleback</defName>
+    <commonality>0.22</commonality>
+    <degreeDatas>
+      <li>
+        <label>Шипастая спина (Bristleback)</label>
+        <description>{PAWN_nameDef} никогда не боится драки: плотные пластины и боевая закалка Ригварла поглощают четвёртую часть входящего урона.</description>
+        <skillGains>
+          <Melee>4</Melee>
+        </skillGains>
+        <statOffsets>
+          <ArmorRating_Sharp>0.16</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.16</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.78</IncomingDamageFactor>
+        </statFactors>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+
+  <!-- RUNE HUNTER -->
+  <TraitDef>
+    <defName>RD_Trait_RuneHunter</defName>
+    <commonality>0.30</commonality>
+    <degreeDatas>
+      <li>
+        <label>Ловец рун</label>
+        <description>{PAWN_nameDef} тонко чувствует потоки силы реки Древних: быстрее бегает, обладает высокой пси-чувствительностью и устойчив(а) к нервным срывам.</description>
+        <statOffsets>
+          <MoveSpeed>0.45</MoveSpeed>
+          <MentalBreakThreshold>-0.08</MentalBreakThreshold>
+          <PsychicSensitivity>0.20</PsychicSensitivity>
+        </statOffsets>
+      </li>
+    </degreeDatas>
+  </TraitDef>
+</Defs>

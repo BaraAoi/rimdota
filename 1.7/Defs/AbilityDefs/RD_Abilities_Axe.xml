@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- AXE Q: BERSERKER'S CALL -->
+  <AbilityDef>
+    <defName>RD_Ability_BerserkersCall</defName>
+    <label>Зов берсерка</label>
+    <description>Акс издаёт яростный боевой клич, вынуждая всех врагов в радиусе 4.5 клетки бросить укрытия и бежать вплотную к нему, пока сам Акс получает +55% к броне и поглощает более половины входящего урона!</description>
+    <iconPath>RimDota/Abilities/BerserkersCall</iconPath>
+    <category>RD_Category_DotaHeroSkill</category>
+    <displayOrder>80</displayOrder>
+    <cooldownTicksRange>720</cooldownTicksRange>
+    <targetRequired>false</targetRequired>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_EffectRadius>4.5</Ability_EffectRadius>
+      <Ability_Duration>5</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>0.20</warmupTime>
+      <range>4.5</range>
+      <drawAimPie>false</drawAimPie>
+      <requireLineOfSight>false</requireLineOfSight>
+      <targetParams>
+        <canTargetSelf>true</canTargetSelf>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityForceJob">
+        <compClass>CompAbilityEffect_ForceJob</compClass>
+        <jobDef>Goto</jobDef>
+        <destination>Caster</destination>
+      </li>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_BerserkersArmor</hediffDef>
+        <onlyApplyToSelf>true</onlyApplyToSelf>
+        <durationSecondsOverride>6</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- AXE W: BATTLE HUNGER -->
+  <AbilityDef>
+    <defName>RD_Ability_BattleHunger</defName>
+    <label>Боевой голод</label>
+    <description>Проклинает противника исступлённой жаждой боя: цель испытывает сильную боль и замедляется на 10 секунд!</description>
+    <iconPath>RimDota/Abilities/BattleHunger</iconPath>
+    <category>RD_Category_DotaHeroSkill</category>
+    <displayOrder>81</displayOrder>
+    <cooldownTicksRange>480</cooldownTicksRange>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_Duration>10</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>18.9</range>
+      <warmupTime>0.20</warmupTime>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_BattleHunger</hediffDef>
+        <durationSecondsOverride>10</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- AXE R: CULLING BLADE -->
+  <AbilityDef>
+    <defName>RD_Ability_CullingBlade</defName>
+    <label>Клинок отсечения [Ульт]</label>
+    <description>Ультимейт Акса! Сокрушительный казнящий удар топором в ближнем бою (85 ед. урона с 200% пробиванием брони!) и боевое ускорение Акса на 8 секунд!</description>
+    <iconPath>RimDota/Abilities/CullingBlade</iconPath>
+    <category>RD_Category_DotaUltimate</category>
+    <displayOrder>82</displayOrder>
+    <cooldownTicksRange>1200</cooldownTicksRange>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_Duration>8</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>2.9</range>
+      <warmupTime>0.20</warmupTime>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityLaunchProjectile">
+        <projectileDef>RD_Proj_CullingBlade</projectileDef>
+      </li>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_CullingSpeed</hediffDef>
+        <onlyApplyToSelf>true</onlyApplyToSelf>
+        <durationSecondsOverride>8</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+</Defs>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- INVOKER 1: COLD SNAP -->
+  <AbilityDef>
+    <defName>RD_Ability_ColdSnap</defName>
+    <label>Холодная хватка</label>
+    <description>Вытягивает тепло из тела врага (Quas-Quas-Quas): поражает цель ледяным разрядом с оглушением и сковывает её пронизывающим ознобом на 8 секунд.</description>
+    <iconPath>RimDota/Abilities/ColdSnap</iconPath>
+    <category>RD_Category_DotaHeroSkill</category>
+    <displayOrder>20</displayOrder>
+    <cooldownTicksRange>720</cooldownTicksRange>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_Duration>8</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>24.9</range>
+      <warmupTime>0.30</warmupTime>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityLaunchProjectile">
+        <projectileDef>RD_Proj_FrostBolt</projectileDef>
+      </li>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_ColdSnap</hediffDef>
+        <durationSecondsOverride>8</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- INVOKER 2: CHAOS METEOR -->
+  <AbilityDef>
+    <defName>RD_Ability_ChaosMeteor</defName>
+    <label>Метеор хаоса</label>
+    <description>Обрушивает с небес пылающий метеор (Exort-Exort-Wex), взрывающийся в радиусе 3.6 клетки и сжигающий всех противников в зоне падения!</description>
+    <iconPath>RimDota/Abilities/ChaosMeteor</iconPath>
+    <category>RD_Category_DotaHeroSkill</category>
+    <displayOrder>21</displayOrder>
+    <cooldownTicksRange>1500</cooldownTicksRange>
+    <canUseAoeToGetTargets>false</canUseAoeToGetTargets>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_EffectRadius>3.6</Ability_EffectRadius>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>26.9</range>
+      <warmupTime>0.55</warmupTime>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetPawns>true</canTargetPawns>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityLaunchProjectile">
+        <projectileDef>RD_Proj_ChaosMeteor</projectileDef>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- INVOKER 3: DEAFENING BLAST -->
+  <AbilityDef>
+    <defName>RD_Ability_DeafeningBlast</defName>
+    <label>Оглушающий взрыв</label>
+    <description>Мощная звуковая волна (Quas-Wex-Exort) в радиусе 4.2 клетки, накладывающая на всех врагов Обезоруживание — резко снижая работу рук и точность стрельбы на 6 секунд!</description>
+    <iconPath>RimDota/Abilities/DeafeningBlast</iconPath>
+    <category>RD_Category_DotaHeroSkill</category>
+    <displayOrder>22</displayOrder>
+    <cooldownTicksRange>1200</cooldownTicksRange>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_EffectRadius>4.2</Ability_EffectRadius>
+      <Ability_Duration>6</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>19.9</range>
+      <warmupTime>0.35</warmupTime>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetPawns>true</canTargetPawns>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_Disarmed</hediffDef>
+        <ignoreSelf>true</ignoreSelf>
+        <durationSecondsOverride>6</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- INVOKER R: SUN STRIKE -->
+  <AbilityDef>
+    <defName>RD_Ability_SunStrike</defName>
+    <label>Солнечный удар [Ульт]</label>
+    <description>Ультимейт Инвокера (Exort-Exort-Exort)! Призывает испепеляющий луч солнечной плазмы в ЛЮБУЮ точку карты без ограничения дальности и прямой видимости!</description>
+    <iconPath>RimDota/Abilities/SunStrike</iconPath>
+    <category>RD_Category_DotaUltimate</category>
+    <displayOrder>23</displayOrder>
+    <cooldownTicksRange>1500</cooldownTicksRange>
+    <canUseAoeToGetTargets>false</canUseAoeToGetTargets>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_EffectRadius>2.4</Ability_EffectRadius>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>999</range>
+      <warmupTime>1.35</warmupTime>
+      <requireLineOfSight>false</requireLineOfSight>
+      <targetParams>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetPawns>true</canTargetPawns>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityLaunchProjectile">
+        <projectileDef>RD_Proj_SunStrike</projectileDef>
+      </li>
+    </comps>
+  </AbilityDef>
+</Defs>

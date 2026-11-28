@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- PUDGE Q: MEAT HOOK -->
+  <AbilityDef>
+    <defName>RD_Ability_MeatHook</defName>
+    <label>Мясной крюк</label>
+    <description>Бросает цепь с крюком в выбранную пешку на расстоянии до 23 клеток, МГНОВЕННО ПРИТЯГИВАЯ её вплотную к Пуджу и оглушая! Можно использовать как на врагов (чтобы выдернуть стрелка в мясорубку), так и на раненых союзников для спасения из-под огня.</description>
+    <iconPath>RimDota/Abilities/MeatHook</iconPath>
+    <category>RD_Category_DotaHeroSkill</category>
+    <displayOrder>10</displayOrder>
+    <cooldownTicksRange>600</cooldownTicksRange>
+    <aiCanUse>true</aiCanUse>
+    <displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>22.9</range>
+      <warmupTime>0.30</warmupTime>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+        <canTargetLocations>false</canTargetLocations>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityConnectingFleckLine">
+        <fleckDef>LineEMP</fleckDef>
+      </li>
+      <li Class="CompProperties_AbilityTeleport">
+        <compClass>CompAbilityEffect_Teleport</compClass>
+        <destination>Caster</destination>
+        <requiresLineOfSight>true</requiresLineOfSight>
+        <range>22.9</range>
+        <stunTicks>90~140</stunTicks>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- PUDGE W: ROT -->
+  <AbilityDef>
+    <defName>RD_Ability_Rot</defName>
+    <label>Облако Гниения</label>
+    <description>Выпускает вокруг Пуджа густое облако трупных миазмов (Rot), отравляющее дыхание врагов и укрепляющее плоть самого Мясника.</description>
+    <iconPath>RimDota/Abilities/Rot</iconPath>
+    <category>RD_Category_DotaHeroSkill</category>
+    <displayOrder>11</displayOrder>
+    <cooldownTicksRange>660</cooldownTicksRange>
+    <targetRequired>false</targetRequired>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_Duration>8</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>0.15</warmupTime>
+      <range>3.5</range>
+      <drawAimPie>false</drawAimPie>
+      <requireLineOfSight>false</requireLineOfSight>
+      <targetParams>
+        <canTargetSelf>true</canTargetSelf>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityReleaseGas">
+        <gasType>RotStink</gasType>
+        <cellsToFill>25</cellsToFill>
+      </li>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_RotActive</hediffDef>
+        <onlyApplyToSelf>true</onlyApplyToSelf>
+        <durationSecondsOverride>8</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- PUDGE R: DISMEMBER -->
+  <AbilityDef>
+    <defName>RD_Ability_Dismember</defName>
+    <label>Расчленение [Ульт]</label>
+    <description>Ультимейт Пуджа! Вгрызается в противника в ближнем бою, нанося тяжёлый рваный урон с оглушением и запуская мощную регенерацию ран самого Пуджа.</description>
+    <iconPath>RimDota/Abilities/Dismember</iconPath>
+    <category>RD_Category_DotaUltimate</category>
+    <displayOrder>12</displayOrder>
+    <cooldownTicksRange>1350</cooldownTicksRange>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_Duration>8</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>2.9</range>
+      <warmupTime>0.25</warmupTime>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityLaunchProjectile">
+        <projectileDef>RD_Proj_Dismember</projectileDef>
+      </li>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_DismemberHeal</hediffDef>
+        <onlyApplyToSelf>true</onlyApplyToSelf>
+        <durationSecondsOverride>8</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+</Defs>

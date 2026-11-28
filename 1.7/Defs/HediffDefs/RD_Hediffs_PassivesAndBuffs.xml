@@ -1,0 +1,602 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- ===================== COMBAT BUFFS & DEBUFFS ===================== -->
+
+  <!-- Pudge Rot Active -->
+  <HediffDef>
+    <defName>RD_Hediff_RotActive</defName>
+    <label>Облако Гниения</label>
+    <description>Пудж окутан плотным облаком трупного смрада: боль притуплена, а входящий урон снижен.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.78, 0.28)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painFactor>0.65</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.20</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.25</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.75</IncomingDamageFactor>
+          <ToxicEnvironmentResistance>2.0</ToxicEnvironmentResistance>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Pudge Dismember Self-Regen -->
+  <HediffDef>
+    <defName>RD_Hediff_DismemberHeal</defName>
+    <label>Пиршество Расчленения</label>
+    <description>Пожирание плоти врага стремительно затягивает раны и останавливает кровотечение Пуджа!</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.85, 0.25, 0.25)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <regeneration>320</regeneration>
+        <totalBleedFactor>0.15</totalBleedFactor>
+        <naturalHealingFactor>4.0</naturalHealingFactor>
+        <painFactor>0.50</painFactor>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Invoker Cold Snap -->
+  <HediffDef>
+    <defName>RD_Hediff_ColdSnap</defName>
+    <label>Холодная хватка</label>
+    <description>Тело сковано магическим морозом Quas: резкое замедление движений, работы рук и прицеливания.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.35, 0.78, 1.0)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painOffset>0.15</painOffset>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <postFactor>0.45</postFactor>
+          </li>
+          <li>
+            <capacity>Manipulation</capacity>
+            <postFactor>0.55</postFactor>
+          </li>
+        </capMods>
+        <statFactors>
+          <AimingDelayFactor>1.65</AimingDelayFactor>
+          <MeleeCooldownFactor>1.55</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Invoker Deafening Blast Disarm -->
+  <HediffDef>
+    <defName>RD_Hediff_Disarmed</defName>
+    <label>Обезоруживание (Оглушающий взрыв)</label>
+    <description>Контужен звуковой волной Инвокера — руки не слушаются, прицельная стрельба и удары почти невозможны.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.95, 0.75, 0.30)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Manipulation</capacity>
+            <setMax>0.12</setMax>
+          </li>
+          <li>
+            <capacity>Moving</capacity>
+            <postFactor>0.65</postFactor>
+          </li>
+        </capMods>
+        <statOffsets>
+          <ShootingAccuracyPawn>-30</ShootingAccuracyPawn>
+          <MeleeHitChance>-25</MeleeHitChance>
+        </statOffsets>
+        <statFactors>
+          <AimingDelayFactor>3.0</AimingDelayFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- PA Stifling Dagger Slow -->
+  <HediffDef>
+    <defName>RD_Hediff_Stifled</defName>
+    <label>Удушающий порез</label>
+    <description>Сухожилия подрезаны метательным кинжалом Сестёр Вуали — скорость бега снижена вдвое.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.40, 0.85, 0.90)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <postFactor>0.50</postFactor>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- PA Phantom Strike Attack Speed + Coup de Grace -->
+  <HediffDef>
+    <defName>RD_Hediff_PhantomStrikeBuff</defName>
+    <label>Шквал Фантома (Coup de Grâce)</label>
+    <description>Невероятная скорость и смертоносная точность атак в ближнем бою после Призрачного броска!</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.35, 0.92, 0.95)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <MeleeHitChance>18</MeleeHitChance>
+          <MeleeDodgeChance>18</MeleeDodgeChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeCooldownFactor>0.40</MeleeCooldownFactor>
+          <MeleeDamageFactor>1.85</MeleeDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- PA Blur Active -->
+  <HediffDef>
+    <defName>RD_Hediff_BlurActive</defName>
+    <label>Призрачная дымка (Размытие)</label>
+    <description>Силуэт Мортры почти неразличим — вражеские пули и клинки проходят сквозь пустоту.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.55, 0.90, 0.98)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <MeleeDodgeChance>32</MeleeDodgeChance>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.35</IncomingDamageFactor>
+          <MoveSpeed>1.30</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Juggernaut Blade Fury -->
+  <HediffDef>
+    <defName>RD_Hediff_BladeFury</defName>
+    <label>Ярость клинка</label>
+    <description>Неудержимый вихрь катаны: невосприимчивость к пси-воздействию и огню, повышенная скорость бега и защита.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1.0, 0.55, 0.15)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painFactor>0.40</painFactor>
+        <statOffsets>
+          <ArmorRating_Heat>2.00</ArmorRating_Heat>
+          <ArmorRating_Sharp>0.35</ArmorRating_Sharp>
+          <ToxicEnvironmentResistance>1.0</ToxicEnvironmentResistance>
+        </statOffsets>
+        <statFactors>
+          <PsychicSensitivity>0</PsychicSensitivity>
+          <Flammability>0</Flammability>
+          <IncomingDamageFactor>0.55</IncomingDamageFactor>
+          <MoveSpeed>1.25</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Juggernaut Healing Ward Regen -->
+  <HediffDef>
+    <defName>RD_Hediff_WardRegen</defName>
+    <label>Благословение Исцеляющего тотема</label>
+    <description>Изумрудное сияние тотема Острова Масок стремительно заживляет раны и останавливает кровотечение.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.25, 0.95, 0.48)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <regeneration>360</regeneration>
+        <totalBleedFactor>0.10</totalBleedFactor>
+        <naturalHealingFactor>5.0</naturalHealingFactor>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Juggernaut Omnislash -->
+  <HediffDef>
+    <defName>RD_Hediff_Omnislash</defName>
+    <label>Транс Омнислэша</label>
+    <description>Юрнеро неуловим в вихре ударов: 85% защиты от любого урона, тройная скорость атак и удвоенная мощь клинка!</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1.0, 0.65, 0.15)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painFactor>0.10</painFactor>
+        <statOffsets>
+          <MeleeHitChance>25</MeleeHitChance>
+          <MeleeDodgeChance>35</MeleeDodgeChance>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.15</IncomingDamageFactor>
+          <MeleeCooldownFactor>0.30</MeleeCooldownFactor>
+          <MeleeDamageFactor>2.10</MeleeDamageFactor>
+          <MoveSpeed>1.45</MoveSpeed>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Crystal Maiden Frostbite -->
+  <HediffDef>
+    <defName>RD_Hediff_Frostbite</defName>
+    <label>Ледяные оковы (Обморожение)</label>
+    <description>Ноги вморожены в глыбу льда Голубого Сердца — передвижение практически невозможно.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.35, 0.85, 1.0)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <setMax>0.08</setMax>
+          </li>
+          <li>
+            <capacity>Manipulation</capacity>
+            <postFactor>0.40</postFactor>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Crystal Maiden Freezing Field Armor -->
+  <HediffDef>
+    <defName>RD_Hediff_FreezingField</defName>
+    <label>Покров Ледяного поля</label>
+    <description>Пока бушует вьюга, Кристальная Дева защищена ледяным щитом.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.45, 0.88, 1.0)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.80</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.55</IncomingDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Wraith King Wraithfire Burn -->
+  <HediffDef>
+    <defName>RD_Hediff_WraithfireBurn</defName>
+    <label>Ожог Призрачного огня</label>
+    <description>Изумрудное пламя Остариона замедляет жертву и терзает её душу болью.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.20, 0.95, 0.55)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painOffset>0.22</painOffset>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <postFactor>0.65</postFactor>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Wraith King Reincarnation / Immortal Pact -->
+  <HediffDef>
+    <defName>RD_Hediff_WraithDelay</defName>
+    <label>Бессмертие Короля Призраков</label>
+    <description>Истинная власть над смертью: пока действует Перерождение, Остарион НЕ МОЖЕТ УМЕРЕТЬ, не чувствует боли, быстро регенерирует и сокрушает врагов!</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.18, 0.98, 0.58)</defaultLabelColor>
+    <isBad>false</isBad>
+    <preventsDeath>true</preventsDeath>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <regeneration>450</regeneration>
+        <totalBleedFactor>0.05</totalBleedFactor>
+        <painFactor>0.0</painFactor>
+        <statOffsets>
+          <PainShockThreshold>0.80</PainShockThreshold>
+          <ArmorRating_Sharp>0.35</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.35</ArmorRating_Blunt>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.45</MeleeDamageFactor>
+          <MeleeCooldownFactor>0.70</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Faceless Void Time Walk Regen -->
+  <HediffDef>
+    <defName>RD_Hediff_TimeWalkRegen</defName>
+    <label>Перемотка ран (Time Walk)</label>
+    <description>Хроно-энергия Клазурема отматывает полученные повреждения назад во времени!</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.72, 0.42, 1.0)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <regeneration>380</regeneration>
+        <totalBleedFactor>0.10</totalBleedFactor>
+        <statOffsets>
+          <MeleeDodgeChance>20</MeleeDodgeChance>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Faceless Void Time Dilation -->
+  <HediffDef>
+    <defName>RD_Hediff_TimeDilated</defName>
+    <label>Растяжение времени</label>
+    <description>Локальное замедление времени: скорость перезарядки атак, прицеливания и бега резко снижена.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.68, 0.38, 0.98)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <postFactor>0.52</postFactor>
+          </li>
+          <li>
+            <capacity>Manipulation</capacity>
+            <postFactor>0.60</postFactor>
+          </li>
+        </capMods>
+        <statFactors>
+          <MeleeCooldownFactor>1.65</MeleeCooldownFactor>
+          <AimingDelayFactor>1.65</AimingDelayFactor>
+          <RangedCooldownFactor>1.55</RangedCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Faceless Void Chronosphere Freeze -->
+  <HediffDef>
+    <defName>RD_Hediff_ChronoFrozen</defName>
+    <label>Застывший в Хроносфере</label>
+    <description>Полная остановка времени внутри Хроносферы Безликого Войда — существо не способно пошевелиться или атаковать!</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.58, 0.28, 1.0)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <setMax>0.02</setMax>
+          </li>
+          <li>
+            <capacity>Manipulation</capacity>
+            <setMax>0.02</setMax>
+          </li>
+        </capMods>
+        <statFactors>
+          <AimingDelayFactor>8.0</AimingDelayFactor>
+          <MeleeCooldownFactor>8.0</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Faceless Void Chronosphere Self-Haste -->
+  <HediffDef>
+    <defName>RD_Hediff_ChronoHaste</defName>
+    <label>Повелитель Хроносферы (Time Lock)</label>
+    <description>Внутри собственной Хроносферы Безликий Войд движется быстрее мысли и наносит сокрушительные удары Time Lock!</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.78, 0.50, 1.0)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <MeleeHitChance>25</MeleeHitChance>
+          <MeleeDodgeChance>25</MeleeDodgeChance>
+        </statOffsets>
+        <statFactors>
+          <MoveSpeed>1.75</MoveSpeed>
+          <MeleeCooldownFactor>0.42</MeleeCooldownFactor>
+          <MeleeDamageFactor>1.65</MeleeDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Axe Berserker's Call Armor -->
+  <HediffDef>
+    <defName>RD_Hediff_BerserkersArmor</defName>
+    <label>Броня Берсерка (Counter Helix)</label>
+    <description>Непробиваемая стойкость Акса во время Зова берсерка и яростные контратаки топором!</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.95, 0.25, 0.20)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painFactor>0.25</painFactor>
+        <statOffsets>
+          <ArmorRating_Sharp>0.55</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+          <ArmorRating_Heat>0.45</ArmorRating_Heat>
+        </statOffsets>
+        <statFactors>
+          <IncomingDamageFactor>0.40</IncomingDamageFactor>
+          <MeleeCooldownFactor>0.55</MeleeCooldownFactor>
+          <MeleeDamageFactor>1.40</MeleeDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Axe Battle Hunger -->
+  <HediffDef>
+    <defName>RD_Hediff_BattleHunger</defName>
+    <label>Боевой голод</label>
+    <description>Мучительная жажда битвы замедляет жертву и терзает её болью.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.95, 0.35, 0.18)</defaultLabelColor>
+    <isBad>true</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <painOffset>0.25</painOffset>
+        <capMods>
+          <li>
+            <capacity>Moving</capacity>
+            <postFactor>0.72</postFactor>
+          </li>
+          <li>
+            <capacity>Manipulation</capacity>
+            <postFactor>0.80</postFactor>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Axe Culling Blade Speed Surge -->
+  <HediffDef>
+    <defName>RD_Hediff_CullingSpeed</defName>
+    <label>Триумф Клинка отсечения</label>
+    <description>Боевой кураж после удара Клинком отсечения: резкое ускорение бега и атак!</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(1.0, 0.38, 0.18)</defaultLabelColor>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <MoveSpeed>1.40</MoveSpeed>
+          <MeleeCooldownFactor>0.65</MeleeCooldownFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+</Defs>

@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- ======================== CHILDHOOD BACKSTORIES (6) ======================== -->
+  <BackstoryDef>
+    <defName>RD_Backstory_Child_InvokerTower</defName>
+    <title>ученик Башни Инвокера</title>
+    <titleFemale>ученица Башни Инвокера</titleFemale>
+    <titleShort>адепт сфер</titleShort>
+    <titleShortFemale>адепт сфер</titleShortFemale>
+    <slot>Childhood</slot>
+    <description>[PAWN_nameDef] провёл(а) юность среди парящих манускриптов древней академии магии, заучивая формулы плетения стихий Quas, Wex и Exort задолго до падения Безумной Луны.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Outlander</li>
+      <li>ImperialCommon</li>
+    </spawnCategories>
+    <skillGains>
+      <Intellectual>5</Intellectual>
+      <Artistic>2</Artistic>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Child_SlaughterFields</defName>
+    <title>сирота Кровавых Боен</title>
+    <titleFemale>сирота Кровавых Боен</titleFemale>
+    <titleShort>мясоруб</titleShort>
+    <titleShortFemale>мясорубка</titleShortFemale>
+    <slot>Childhood</slot>
+    <description>[PAWN_nameDef] вырос(ла) на мрачных Полях Вечной Бойни к югу от Квойджа, где трупы после бесконечных сражений никогда не разлагаются сами по себе. С ранних лет управлялся(ась) с крюками и разделочными тесаками.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Pirate</li>
+      <li>Outlander</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>3</Melee>
+      <Cooking>4</Cooking>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Child_VeiledNovice</defName>
+    <title>послушник Сестёр Вуали</title>
+    <titleFemale>послушница Сестёр Вуали</titleFemale>
+    <titleShort>тень Вуали</titleShort>
+    <titleShortFemale>тень Вуали</titleShortFemale>
+    <slot>Childhood</slot>
+    <description>Похищенный(ая) в младенчестве тайным орденом Сестёр Вуали, [PAWN_nameDef] учился(ась) растворяться в сумерках, медитировать в безмолвии и слышать шёпот судьбы перед каждым броском кинжала.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Tribal</li>
+      <li>Outlander</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>4</Melee>
+      <Shooting>2</Shooting>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Child_MaskedIsle</defName>
+    <title>воспитанник Острова Масок</title>
+    <titleFemale>воспитанница Острова Масок</titleFemale>
+    <titleShort>мечник масок</titleShort>
+    <titleShortFemale>мечница масок</titleShortFemale>
+    <slot>Childhood</slot>
+    <description>До того как мстительные волны поглотили Остров Масок, [PAWN_nameDef] днями напролёт оттачивал(а) безостановочные вращения катаной и ритуалы исцеляющих тотемов.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Tribal</li>
+      <li>Outlander</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>4</Melee>
+      <Medicine>2</Medicine>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Child_IcewrackWard</defName>
+    <title>воспитанник ледника Айсрэк</title>
+    <titleFemale>воспитанница ледника Айсрэк</titleFemale>
+    <titleShort>дитя стужи</titleShort>
+    <titleShortFemale>дитя стужи</titleShortFemale>
+    <slot>Childhood</slot>
+    <description>Из-за врождённой склонности замораживать всё вокруг родители отправили [PAWN_nameDef] на север к магу-отшельнику Голубого Сердца в ледяные пещеры Айсрэка.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Outlander</li>
+    </spawnCategories>
+    <skillGains>
+      <Intellectual>3</Intellectual>
+      <Social>3</Social>
+    </skillGains>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Child_RedMistCub</defName>
+    <title>новобранец Красного Тумана</title>
+    <titleFemale>новобранец Красного Тумана</titleFemale>
+    <titleShort>боец Оглоди</titleShort>
+    <titleShortFemale>воительница Оглоди</titleShortFemale>
+    <slot>Childhood</slot>
+    <description>Среди суровых племён Оглоди [PAWN_nameDef] с детства таскал(а) двуручный секач тяжелее собственного тела, мечтая пробиться в ряды легендарной Армии Красного Тумана.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Tribal</li>
+      <li>Pirate</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>5</Melee>
+      <Mining>2</Mining>
+    </skillGains>
+  </BackstoryDef>
+
+  <!-- ======================== ADULTHOOD HERO BACKSTORIES (8) ======================== -->
+  <BackstoryDef>
+    <defName>RD_Backstory_Adult_Pudge</defName>
+    <title>Мясник Древних</title>
+    <titleFemale>Мясница Древних</titleFemale>
+    <titleShort>Мясник</titleShort>
+    <titleShortFemale>Мясница</titleShortFemale>
+    <slot>Adulthood</slot>
+    <bodyTypeGlobal>Hulk</bodyTypeGlobal>
+    <description>Вооружённый зазубренным крюком на длинной цепи, [PAWN_nameDef] внушает ужас на любой линии боя. Каждая схватка лишь наращивает его плоть и мощь.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Pirate</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>5</Melee>
+      <Cooking>4</Cooking>
+    </skillGains>
+    <forcedTraits>
+      <RD_Trait_Butcher>0</RD_Trait_Butcher>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Adult_Invoker</defName>
+    <title>Арсенальный Маг</title>
+    <titleFemale>Арсенальная Волшебница</titleFemale>
+    <titleShort>Инвокер</titleShort>
+    <titleShortFemale>Инвокер</titleShortFemale>
+    <slot>Adulthood</slot>
+    <description>Маги прошлого помнили от силы два-три заклинания, но [PAWN_nameDef] подчинил(а) себе десять истинных заклятий мироздания, повелевая льдом, бурей и солнечным огнём.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Outlander</li>
+      <li>ImperialCommon</li>
+    </spawnCategories>
+    <skillGains>
+      <Intellectual>6</Intellectual>
+      <Artistic>3</Artistic>
+    </skillGains>
+    <forcedTraits>
+      <RD_Trait_ArsenalMagus>0</RD_Trait_ArsenalMagus>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Adult_PhantomAssassin</defName>
+    <title>Призрачный клинок Вуали</title>
+    <titleFemale>Призрачная Убийца Вуали</titleFemale>
+    <titleShort>Фантом</titleShort>
+    <titleShortFemale>Мортра</titleShortFemale>
+    <slot>Adulthood</slot>
+    <description>[PAWN_nameDef] ступает меж теней без единого звука. Для жертвы её появление — лишь размытый силуэт и мгновенный багровый росчерк Удара милосердия.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Outlander</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>6</Melee>
+    </skillGains>
+    <forcedTraits>
+      <RD_Trait_VeiledSister>0</RD_Trait_VeiledSister>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Adult_Juggernaut</defName>
+    <title>Последний Джаггернаут</title>
+    <titleFemale>Последняя из Масок</titleFemale>
+    <titleShort>Джаггернаут</titleShort>
+    <titleShortFemale>Джаггернаут</titleShortFemale>
+    <slot>Adulthood</slot>
+    <description>Единственный выживший хранитель традиций безликих мечников. Никто не видел лица [PAWN_nameDef] под резной маской, но все враги знают свист его клинка.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Outlander</li>
+      <li>Tribal</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>6</Melee>
+      <Medicine>3</Medicine>
+    </skillGains>
+    <forcedTraits>
+      <RD_Trait_LastIsleMask>0</RD_Trait_LastIsleMask>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Adult_CrystalMaiden</defName>
+    <title>Хранитель Голубого Сердца</title>
+    <titleFemale>Кристальная Дева Айсрэка</titleFemale>
+    <titleShort>Маг льда</titleShort>
+    <titleShortFemale>Рилай</titleShortFemale>
+    <slot>Adulthood</slot>
+    <description>Верховная хранительница ледника Голубого Сердца. Дыхание [PAWN_nameDef] приносит союзникам ясность разума и приток энергии, а врагам — ледяное забвение.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Outlander</li>
+    </spawnCategories>
+    <skillGains>
+      <Intellectual>4</Intellectual>
+      <Social>4</Social>
+      <Medicine>2</Medicine>
+    </skillGains>
+    <forcedTraits>
+      <RD_Trait_IcewrackMaiden>0</RD_Trait_IcewrackMaiden>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Adult_WraithKing</defName>
+    <title>Король Призраков</title>
+    <titleFemale>Королева Призраков</titleFemale>
+    <titleShort>Монарх</titleShort>
+    <titleShortFemale>Монарх</titleShortFemale>
+    <slot>Adulthood</slot>
+    <description>Отказавшись от хрупких костей ради вечной призрачной материи в Ночь Призраков, [PAWN_nameDef] правит легионом неупокоенных и смеётся в лицо самой смерти.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>ImperialCommon</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>5</Melee>
+      <Social>4</Social>
+    </skillGains>
+    <forcedTraits>
+      <RD_Trait_WraithMonarch>0</RD_Trait_WraithMonarch>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Adult_FacelessVoid</defName>
+    <title>Странник Класзурема</title>
+    <titleFemale>Странница Класзурема</titleFemale>
+    <titleShort>Войд</titleShort>
+    <titleShortFemale>Войд</titleShortFemale>
+    <slot>Adulthood</slot>
+    <description>Пришелец из измерения вне времени. Для [PAWN_nameDef] битва на окраинном мире — лишь зеркало, способное сдвинуть стрелки вечности в нужную сторону.</description>
+    <spawnCategories>
+      <li>Offworld</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>5</Melee>
+      <Intellectual>3</Intellectual>
+    </skillGains>
+    <forcedTraits>
+      <RD_Trait_ClaszuremeWalker>0</RD_Trait_ClaszuremeWalker>
+    </forcedTraits>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>RD_Backstory_Adult_Axe</defName>
+    <title>Генерал Красного Тумана</title>
+    <titleFemale>Генерал Красного Тумана</titleFemale>
+    <titleShort>Акс</titleShort>
+    <titleShortFemale>Акс</titleShortFemale>
+    <slot>Adulthood</slot>
+    <bodyTypeGlobal>Hulk</bodyTypeGlobal>
+    <description>После Семилетней кампании в войске Красного Тумана остался лишь один боец — и именно тогда [PAWN_nameDef] провозгласил(а) себя Генералом!</description>
+    <spawnCategories>
+      <li>Offworld</li>
+      <li>Tribal</li>
+      <li>Pirate</li>
+    </spawnCategories>
+    <skillGains>
+      <Melee>7</Melee>
+    </skillGains>
+    <forcedTraits>
+      <RD_Trait_RedMistGeneral>0</RD_Trait_RedMistGeneral>
+    </forcedTraits>
+  </BackstoryDef>
+</Defs>

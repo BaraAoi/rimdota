@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RecipeDef Name="RD_ShrineScrollRecipeBase" Abstract="True">
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Sculpt</effectWorking>
+    <soundWorking>Recipe_Sculpt</soundWorking>
+    <workAmount>1400</workAmount>
+    <workSkill>Intellectual</workSkill>
+    <researchPrerequisite>RD_Research_AncientLore</researchPrerequisite>
+    <recipeUsers>
+      <li>RD_Building_AncientShrine</li>
+    </recipeUsers>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Jade</li>
+          </thingDefs>
+        </filter>
+        <count>8</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Gold</li>
+          </thingDefs>
+        </filter>
+        <count>2</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>Jade</li>
+        <li>Gold</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+  </RecipeDef>
+
+  <!-- 8 HERO AWAKENING SCROLL RECIPES -->
+  <RecipeDef ParentName="RD_ShrineScrollRecipeBase">
+    <defName>RD_Recipe_ScrollPudge</defName>
+    <label>начертать Свиток Героя: Пудж</label>
+    <description>Создать рунический свиток, пробуждающий класс и способности Пуджа (Мясной крюк, Гниение, Расчленение).</description>
+    <jobString>Начертание свитка Пуджа.</jobString>
+    <products>
+      <RD_Scroll_Pudge>1</RD_Scroll_Pudge>
+    </products>
+  </RecipeDef>
+
+  <RecipeDef ParentName="RD_ShrineScrollRecipeBase">
+    <defName>RD_Recipe_ScrollInvoker</defName>
+    <label>начертать Свиток Героя: Инвокер</label>
+    <description>Создать рунический свиток, пробуждающий класс и 4 заклинания Инвокера (включая Солнечный удар).</description>
+    <jobString>Начертание свитка Инвокера.</jobString>
+    <products>
+      <RD_Scroll_Invoker>1</RD_Scroll_Invoker>
+    </products>
+  </RecipeDef>
+
+  <RecipeDef ParentName="RD_ShrineScrollRecipeBase">
+    <defName>RD_Recipe_ScrollPA</defName>
+    <label>начертать Свиток Героя: Фантом Ассасин</label>
+    <description>Создать рунический свиток, пробуждающий класс и способности Мортры (Кинжал, Призрачный бросок, Размытие).</description>
+    <jobString>Начертание свитка Мортры.</jobString>
+    <products>
+      <RD_Scroll_PhantomAssassin>1</RD_Scroll_PhantomAssassin>
+    </products>
+  </RecipeDef>
+
+  <RecipeDef ParentName="RD_ShrineScrollRecipeBase">
+    <defName>RD_Recipe_ScrollJuggernaut</defName>
+    <label>начертать Свиток Героя: Джаггернаут</label>
+    <description>Создать рунический свиток, пробуждающий класс и способности Джаггернаута (Ярость клинка, Тотем, Омнислэш).</description>
+    <jobString>Начертание свитка Джаггернаута.</jobString>
+    <products>
+      <RD_Scroll_Juggernaut>1</RD_Scroll_Juggernaut>
+    </products>
+  </RecipeDef>
+
+  <RecipeDef ParentName="RD_ShrineScrollRecipeBase">
+    <defName>RD_Recipe_ScrollCM</defName>
+    <label>начертать Свиток Героя: Кристальная Дева</label>
+    <description>Создать рунический свиток, пробуждающий класс и заклинания Рилай (Кристальная нова, Обморожение, Ледяное поле).</description>
+    <jobString>Начертание свитка Кристальной Девы.</jobString>
+    <products>
+      <RD_Scroll_CrystalMaiden>1</RD_Scroll_CrystalMaiden>
+    </products>
+  </RecipeDef>
+
+  <RecipeDef ParentName="RD_ShrineScrollRecipeBase">
+    <defName>RD_Recipe_ScrollWK</defName>
+    <label>начертать Свиток Героя: Король Призраков</label>
+    <description>Создать рунический свиток, пробуждающий класс и способности Остариона (Призрачный огонь, Перерождение).</description>
+    <jobString>Начертание свитка Короля Призраков.</jobString>
+    <products>
+      <RD_Scroll_WraithKing>1</RD_Scroll_WraithKing>
+    </products>
+  </RecipeDef>
+
+  <RecipeDef ParentName="RD_ShrineScrollRecipeBase">
+    <defName>RD_Recipe_ScrollVoid</defName>
+    <label>начертать Свиток Героя: Безликий Войд</label>
+    <description>Создать рунический свиток, пробуждающий класс и способности Безликого Войда (Прыжок во времени, Хроносфера).</description>
+    <jobString>Начертание свитка Безликого Войда.</jobString>
+    <products>
+      <RD_Scroll_FacelessVoid>1</RD_Scroll_FacelessVoid>
+    </products>
+  </RecipeDef>
+
+  <RecipeDef ParentName="RD_ShrineScrollRecipeBase">
+    <defName>RD_Recipe_ScrollAxe</defName>
+    <label>начертать Свиток Героя: Акс</label>
+    <description>Создать рунический свиток, пробуждающий класс и способности Акса (Зов берсерка, Боевой голод, Клинок отсечения).</description>
+    <jobString>Начертание свитка Акса.</jobString>
+    <products>
+      <RD_Scroll_Axe>1</RD_Scroll_Axe>
+    </products>
+  </RecipeDef>
+
+  <!-- TOME OF KNOWLEDGE -->
+  <RecipeDef>
+    <defName>RD_Recipe_TomeOfKnowledge</defName>
+    <label>переписать Фолиант Знаний</label>
+    <description>Перенести боевую мудрость Древних в Фолиант Знаний, повышающий ранг талантов Героя (10 / 15 / 20 / 25 ур.).</description>
+    <jobString>Переписывание Фолианта Знаний.</jobString>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Sculpt</effectWorking>
+    <soundWorking>Recipe_Sculpt</soundWorking>
+    <workAmount>1800</workAmount>
+    <workSkill>Intellectual</workSkill>
+    <researchPrerequisite>RD_Research_AncientLore</researchPrerequisite>
+    <recipeUsers>
+      <li>RD_Building_AncientShrine</li>
+    </recipeUsers>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Silver</li>
+          </thingDefs>
+        </filter>
+        <count>150</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Jade</li>
+          </thingDefs>
+        </filter>
+        <count>5</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>Silver</li>
+        <li>Jade</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <RD_Item_TomeOfKnowledge>1</RD_Item_TomeOfKnowledge>
+    </products>
+  </RecipeDef>
+
+  <!-- AGHANIM'S SHARD -->
+  <RecipeDef>
+    <defName>RD_Recipe_AghanimShard</defName>
+    <label>огранить Осколок Аганима</label>
+    <description>Синтезировать магический Осколок Аганима из пластали, нефрита и золота.</description>
+    <jobString>Огранка Осколка Аганима.</jobString>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>4200</workAmount>
+    <workSkill>Intellectual</workSkill>
+    <researchPrerequisite>RD_Research_AghanimCraft</researchPrerequisite>
+    <recipeUsers>
+      <li>RD_Building_AncientShrine</li>
+    </recipeUsers>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Plasteel</li>
+          </thingDefs>
+        </filter>
+        <count>35</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Jade</li>
+          </thingDefs>
+        </filter>
+        <count>30</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Gold</li>
+          </thingDefs>
+        </filter>
+        <count>10</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>Plasteel</li>
+        <li>Jade</li>
+        <li>Gold</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <RD_Item_AghanimShard>1</RD_Item_AghanimShard>
+    </products>
+  </RecipeDef>
+
+  <!-- AGHANIM'S BLESSING -->
+  <RecipeDef>
+    <defName>RD_Recipe_AghanimBlessing</defName>
+    <label>сотворить Благословение Аганима</label>
+    <description>Выплавить высшую реликвию Аганима, дарующую герою постоянное могущество Скипетра!</description>
+    <jobString>Сотворение Благословения Аганима.</jobString>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>7500</workAmount>
+    <workSkill>Intellectual</workSkill>
+    <researchPrerequisite>RD_Research_AghanimCraft</researchPrerequisite>
+    <recipeUsers>
+      <li>RD_Building_AncientShrine</li>
+    </recipeUsers>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Plasteel</li>
+          </thingDefs>
+        </filter>
+        <count>75</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Gold</li>
+          </thingDefs>
+        </filter>
+        <count>25</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>ComponentSpacer</li>
+          </thingDefs>
+        </filter>
+        <count>2</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>Plasteel</li>
+        <li>Gold</li>
+        <li>ComponentSpacer</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <RD_Item_AghanimBlessing>1</RD_Item_AghanimBlessing>
+    </products>
+  </RecipeDef>
+
+  <!-- REFRESHER ORB -->
+  <RecipeDef>
+    <defName>RD_Recipe_RefresherOrb</defName>
+    <label>выковать Сферу Обновления</label>
+    <description>Создать легендарную Сферу Обновления (Refresher Orb).</description>
+    <jobString>Ковка Сферы Обновления.</jobString>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Smelt</effectWorking>
+    <soundWorking>Recipe_Smelt</soundWorking>
+    <workAmount>5400</workAmount>
+    <workSkill>Intellectual</workSkill>
+    <researchPrerequisite>RD_Research_AghanimCraft</researchPrerequisite>
+    <recipeUsers>
+      <li>RD_Building_AncientShrine</li>
+    </recipeUsers>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Jade</li>
+          </thingDefs>
+        </filter>
+        <count>45</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>Gold</li>
+          </thingDefs>
+        </filter>
+        <count>15</count>
+      </li>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>ComponentSpacer</li>
+          </thingDefs>
+        </filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>Jade</li>
+        <li>Gold</li>
+        <li>ComponentSpacer</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <products>
+      <RD_Item_RefresherOrb>1</RD_Item_RefresherOrb>
+    </products>
+  </RecipeDef>
+</Defs>

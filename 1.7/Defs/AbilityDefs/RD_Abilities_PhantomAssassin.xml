@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- PHANTOM ASSASSIN Q: STIFLING DAGGER -->
+  <AbilityDef>
+    <defName>RD_Ability_StiflingDagger</defName>
+    <label>Удушающий кинжал</label>
+    <description>Метает скрытый клинок Сестёр Вуали на большую дистанцию, нанося глубокий порез сквозь броню и замедляя жертву вдвое на 5 секунд.</description>
+    <iconPath>RimDota/Abilities/StiflingDagger</iconPath>
+    <category>RD_Category_DotaHeroSkill</category>
+    <displayOrder>30</displayOrder>
+    <cooldownTicksRange>360</cooldownTicksRange>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_Duration>5</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <range>23.9</range>
+      <warmupTime>0.18</warmupTime>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetSelf>false</canTargetSelf>
+        <canTargetBuildings>false</canTargetBuildings>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityLaunchProjectile">
+        <projectileDef>RD_Proj_StiflingDagger</projectileDef>
+      </li>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_Stifled</hediffDef>
+        <durationSecondsOverride>5</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- PHANTOM ASSASSIN W: PHANTOM STRIKE -->
+  <AbilityDef>
+    <defName>RD_Ability_PhantomStrike</defName>
+    <label>Призрачный бросок</label>
+    <description>Мортра совершает молниеносный прыжок к цели на дистанцию до 18 клеток, получая двукратную скорость атаки в ближнем бою и усиление урона Удара милосердия на 6 секунд!</description>
+    <iconPath>RimDota/Abilities/PhantomStrike</iconPath>
+    <category>RD_Category_DotaHeroSkill</category>
+    <displayOrder>31</displayOrder>
+    <jobDef>CastJump</jobDef>
+    <cooldownTicksRange>540</cooldownTicksRange>
+    <aiCanUse>true</aiCanUse>
+    <displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
+    <statBases>
+      <Ability_Duration>6</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbilityJump</verbClass>
+      <range>17.9</range>
+      <warmupTime>0.10</warmupTime>
+      <requireLineOfSight>true</requireLineOfSight>
+      <targetParams>
+        <canTargetLocations>true</canTargetLocations>
+        <canTargetPawns>true</canTargetPawns>
+        <canTargetBuildings>false</canTargetBuildings>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_PhantomStrikeBuff</hediffDef>
+        <onlyApplyToSelf>true</onlyApplyToSelf>
+        <durationSecondsOverride>6</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- PHANTOM ASSASSIN E: BLUR -->
+  <AbilityDef>
+    <defName>RD_Ability_Blur</defName>
+    <label>Размытие [Ульт-покров]</label>
+    <description>Окутывает Мортру плотной призрачной завесой дыма и дарует +30 к уклонению и +30% к скорости бега на 10 секунд!</description>
+    <iconPath>RimDota/Abilities/Blur</iconPath>
+    <category>RD_Category_DotaUltimate</category>
+    <displayOrder>32</displayOrder>
+    <cooldownTicksRange>1200</cooldownTicksRange>
+    <targetRequired>false</targetRequired>
+    <hostile>false</hostile>
+    <casterMustBeCapableOfViolence>false</casterMustBeCapableOfViolence>
+    <aiCanUse>true</aiCanUse>
+    <statBases>
+      <Ability_Duration>10</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass>
+      <warmupTime>0.05</warmupTime>
+      <range>3.0</range>
+      <drawAimPie>false</drawAimPie>
+      <requireLineOfSight>false</requireLineOfSight>
+      <targetParams>
+        <canTargetSelf>true</canTargetSelf>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="CompProperties_AbilitySmokepop">
+        <smokeRadius>3.0</smokeRadius>
+      </li>
+      <li Class="CompProperties_AbilityGiveHediff">
+        <compClass>CompAbilityEffect_GiveHediff</compClass>
+        <hediffDef>RD_Hediff_BlurActive</hediffDef>
+        <onlyApplyToSelf>true</onlyApplyToSelf>
+        <durationSecondsOverride>10</durationSecondsOverride>
+      </li>
+    </comps>
+  </AbilityDef>
+</Defs>

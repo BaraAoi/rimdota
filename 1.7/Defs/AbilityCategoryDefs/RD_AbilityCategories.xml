@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <AbilityCategoryDef>
+    <defName>RD_Category_DotaHeroSkill</defName>
+    <displayOrder>210</displayOrder>
+  </AbilityCategoryDef>
+
+  <AbilityCategoryDef>
+    <defName>RD_Category_DotaUltimate</defName>
+    <displayOrder>211</displayOrder>
+  </AbilityCategoryDef>
+</Defs>
