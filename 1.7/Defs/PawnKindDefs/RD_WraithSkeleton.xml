@@ -3,10 +3,11 @@
   <ThingDef ParentName="AnimalThingBase">
     <defName>RD_Race_WraithSkeleton</defName>
     <label>скелет-воин Короля</label>
-    <description>Неупокоенный гвардеец Остариона, скреплённый изумрудным призрачным огнём. Не знает страха, боли и усталости, сражаясь за Короля Призраков до окончания призыва.</description>
+    <description>Неупокоенный гвардеец Остариона, скреплённый изумрудным призрачным огнём. Не знает страха, боли и усталости, сражаясь за Короля Призраков.</description>
     <statBases>
       <MoveSpeed>4.9</MoveSpeed>
       <MarketValue>0</MarketValue>
+      <Wildness>0</Wildness>
       <ComfyTemperatureMin>-100</ComfyTemperatureMin>
       <ComfyTemperatureMax>150</ComfyTemperatureMax>
       <Flammability>0.0</Flammability>
@@ -58,7 +59,6 @@
       <baseBodySize>0.95</baseBodySize>
       <baseHealthScale>1.15</baseHealthScale>
       <baseHungerRate>0.0</baseHungerRate>
-      <wildness>0.0</wildness>
       <trainability>Advanced</trainability>
       <lifeExpectancy>500</lifeExpectancy>
       <manhunterOnDamageChance>0</manhunterOnDamageChance>

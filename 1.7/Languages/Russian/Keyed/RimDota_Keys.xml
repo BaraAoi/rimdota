@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LanguageData>
-  <RimDota_ModTitle>RimDota: Герои Древних</RimDota_ModTitle>
-  <RimDota_LevelUp>{0} достиг(ла) уровня {1}!</RimDota_LevelUp>
-  <RimDota_UltimateUnlocked>{0} открыл(а) УЛЬТИМЕЙТ класса {1}!</RimDota_UltimateUnlocked>
-  <RimDota_TalentAvailable>Доступно новое очко в Древе Талантов Dota 2!</RimDota_TalentAvailable>
-  <RimDota_Reincarnated>{0} восстал(а) из мёртвых благодаря Перерождению!</RimDota_Reincarnated>
-</LanguageData>

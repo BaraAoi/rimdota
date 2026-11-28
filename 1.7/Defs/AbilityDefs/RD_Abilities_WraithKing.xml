@@ -65,11 +65,11 @@
       </targetParams>
     </verbProperties>
     <comps>
-      <li Class="CompProperties_AbilityFixWorstHealthCondition" />
       <li Class="CompProperties_AbilityGiveHediff">
         <compClass>CompAbilityEffect_GiveHediff</compClass>
         <hediffDef>RD_Hediff_WraithDelay</hediffDef>
         <onlyApplyToSelf>true</onlyApplyToSelf>
+        <replaceExisting>true</replaceExisting>
         <durationSecondsOverride>18</durationSecondsOverride>
       </li>
     </comps>

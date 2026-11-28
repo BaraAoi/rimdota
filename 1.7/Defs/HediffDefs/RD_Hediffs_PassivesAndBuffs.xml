@@ -382,8 +382,8 @@
     </comps>
     <stages>
       <li>
-        <regeneration>450</regeneration>
-        <totalBleedFactor>0.05</totalBleedFactor>
+        <regeneration>600</regeneration>
+        <totalBleedFactor>0.02</totalBleedFactor>
         <painFactor>0.0</painFactor>
         <statOffsets>
           <PainShockThreshold>0.80</PainShockThreshold>
@@ -413,8 +413,8 @@
     </comps>
     <stages>
       <li>
-        <regeneration>380</regeneration>
-        <totalBleedFactor>0.10</totalBleedFactor>
+        <regeneration>550</regeneration>
+        <totalBleedFactor>0.05</totalBleedFactor>
         <statOffsets>
           <MeleeDodgeChance>20</MeleeDodgeChance>
         </statOffsets>

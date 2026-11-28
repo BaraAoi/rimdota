@@ -28,11 +28,11 @@
       </targetParams>
     </verbProperties>
     <comps>
-      <li Class="CompProperties_AbilityFixWorstHealthCondition" />
       <li Class="CompProperties_AbilityGiveHediff">
         <compClass>CompAbilityEffect_GiveHediff</compClass>
         <hediffDef>RD_Hediff_TimeWalkRegen</hediffDef>
         <onlyApplyToSelf>true</onlyApplyToSelf>
+        <replaceExisting>true</replaceExisting>
         <durationSecondsOverride>6</durationSecondsOverride>
       </li>
     </comps>
@@ -102,12 +102,14 @@
         <compClass>CompAbilityEffect_GiveHediff</compClass>
         <hediffDef>RD_Hediff_ChronoFrozen</hediffDef>
         <ignoreSelf>true</ignoreSelf>
+        <replaceExisting>true</replaceExisting>
         <durationSecondsOverride>7</durationSecondsOverride>
       </li>
       <li Class="CompProperties_AbilityGiveHediff">
         <compClass>CompAbilityEffect_GiveHediff</compClass>
         <hediffDef>RD_Hediff_ChronoHaste</hediffDef>
         <onlyApplyToSelf>true</onlyApplyToSelf>
+        <replaceExisting>true</replaceExisting>
         <durationSecondsOverride>7</durationSecondsOverride>
       </li>
     </comps>

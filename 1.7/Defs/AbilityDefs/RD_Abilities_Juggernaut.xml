@@ -68,11 +68,13 @@
       <li Class="CompProperties_AbilitySpawn">
         <thingDef>RD_Building_HealingWard</thingDef>
         <allowOnBuildings>false</allowOnBuildings>
+        <sendSkipSignal>false</sendSkipSignal>
       </li>
       <li Class="CompProperties_AbilityGiveHediff">
         <compClass>CompAbilityEffect_GiveHediff</compClass>
         <hediffDef>RD_Hediff_WardRegen</hediffDef>
         <onlyApplyToSelf>true</onlyApplyToSelf>
+        <replaceExisting>true</replaceExisting>
         <durationSecondsOverride>14</durationSecondsOverride>
       </li>
     </comps>
