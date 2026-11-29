@@ -8,7 +8,35 @@
     </match>
   </Operation>
 
-  <!-- 2. Разрешаем применять на врагов-людей, пленников и животных (исключая механоидов и аномальных сущностей) -->
+  <!-- Разрешаем каст даже пацифистами и без боевого режима -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/casterMustBeCapableOfViolence</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/casterMustBeCapableOfViolence</xpath>
+      <value>
+        <casterMustBeCapableOfViolence>False</casterMustBeCapableOfViolence>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]</xpath>
+      <value>
+        <casterMustBeCapableOfViolence>False</casterMustBeCapableOfViolence>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/displayGizmoWhileUndrafted</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]</xpath>
+      <value>
+        <displayGizmoWhileUndrafted>True</displayGizmoWhileUndrafted>
+        <disableGizmoWhileUndrafted>False</disableGizmoWhileUndrafted>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <!-- 2. Разрешаем наведение на ВСЕХ врагов: людей, животных, тварей из Anomaly (металлических жуков / Metalhorror и др.), упырей и механоидов -->
   <Operation Class="PatchOperationConditional">
     <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetAnimals</xpath>
     <match Class="PatchOperationReplace">
@@ -26,17 +54,17 @@
   </Operation>
 
   <Operation Class="PatchOperationConditional">
-    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetMechs</xpath>
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetHumans</xpath>
     <match Class="PatchOperationReplace">
-      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetMechs</xpath>
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetHumans</xpath>
       <value>
-        <canTargetMechs>False</canTargetMechs>
+        <canTargetHumans>True</canTargetHumans>
       </value>
     </match>
     <nomatch Class="PatchOperationAdd">
       <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams</xpath>
       <value>
-        <canTargetMechs>False</canTargetMechs>
+        <canTargetHumans>True</canTargetHumans>
       </value>
     </nomatch>
   </Operation>
@@ -46,36 +74,77 @@
     <match Class="PatchOperationReplace">
       <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetEntities</xpath>
       <value>
-        <canTargetEntities>False</canTargetEntities>
+        <canTargetEntities>True</canTargetEntities>
       </value>
     </match>
     <nomatch Class="PatchOperationAdd">
       <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams</xpath>
       <value>
-        <canTargetEntities>False</canTargetEntities>
+        <canTargetEntities>True</canTargetEntities>
       </value>
     </nomatch>
   </Operation>
 
-  <!-- 3. Отмечаем эффект комы как пси-эффект и защищаем боссов/механоидов (как у ванильного BerserkPulse) -->
   <Operation Class="PatchOperationConditional">
-    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]/canTargetBosses</xpath>
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetSubhumans</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetSubhumans</xpath>
+      <value>
+        <canTargetSubhumans>True</canTargetSubhumans>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams</xpath>
+      <value>
+        <canTargetSubhumans>True</canTargetSubhumans>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetMechs</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetMechs</xpath>
+      <value>
+        <canTargetMechs>True</canTargetMechs>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams</xpath>
+      <value>
+        <canTargetMechs>True</canTargetMechs>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <!-- 3. Отмечаем эффект комы как пси-эффект с масштабированием от пси-чувствительности и снимаем запрет на цели в безумии/панике -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]/psychic</xpath>
     <nomatch Class="PatchOperationAdd">
       <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]</xpath>
       <value>
         <psychic>True</psychic>
-        <applicableToMechs>False</applicableToMechs>
+        <durationMultiplier>PsychicSensitivity</durationMultiplier>
+        <replaceExisting>True</replaceExisting>
+        <applicableToMechs>True</applicableToMechs>
         <canTargetBosses>False</canTargetBosses>
       </value>
     </nomatch>
   </Operation>
 
   <Operation Class="PatchOperationConditional">
-    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]/canTargetBosses</xpath>
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]/compClass</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]/compClass</xpath>
+      <value>
+        <compClass>HostileEntropyDump.CompAbilityEffect_HostileTransferEntropy</compClass>
+      </value>
+    </match>
     <nomatch Class="PatchOperationAdd">
       <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]</xpath>
       <value>
-        <applicableToMechs>False</applicableToMechs>
+        <compClass>HostileEntropyDump.CompAbilityEffect_HostileTransferEntropy</compClass>
+        <applicableToMechs>True</applicableToMechs>
         <canTargetBosses>False</canTargetBosses>
       </value>
     </nomatch>

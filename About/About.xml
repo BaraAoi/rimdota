@@ -3,7 +3,7 @@
   <name>Перенос перегрева на врагов + Пси-исцеление (Hostile Neural Heat Dump)</name>
   <author>BaraAoi</author>
   <packageId>baraaoi.hostileentropydump</packageId>
-  <modVersion>1.1.0</modVersion>
+  <modVersion>1.1.1</modVersion>
   <url>https://github.com/BaraAoi/rimdota</url>
   <modIconPath IgnoreIfNoMatchingField="True">UI/HostileEntropyDumpIcon</modIconPath>
   <supportedVersions>
@@ -20,12 +20,15 @@
   <loadAfter>
     <li>Ludeon.RimWorld</li>
     <li>Ludeon.RimWorld.Royalty</li>
+    <li>Ludeon.RimWorld.Ideology</li>
+    <li>Ludeon.RimWorld.Biotech</li>
+    <li>Ludeon.RimWorld.Anomaly</li>
   </loadAfter>
-  <description>Две пси-механики для DLC Royalty (без требования Harmony и других DLC):
+  <description>Две пси-механики для DLC Royalty (без требования Harmony):
 
 1. Враждебный «Перенос перегрева» (Neural Heat Dump):
-• Позволяет сбрасывать весь накопленный нейроперегрев вашего псионика не только на своих колонистов, но и на врагов, пленников и животных!
-• Враг мгновенно впадает в психическую кому от пси-перегрузки (не действует на механоидов, пси-глухих и боссов).
+• Позволяет сбрасывать весь накопленный нейроперегрев вашего псионика не только на своих колонистов, но и на любых врагов: рейдеров, тварей из Anomaly (металлических жуков / Metalhorror и др.), упырей, животных, механоидов и пленников — даже если цель в безумии или панике!
+• Цель мгновенно впадает в психическую кому от пси-перегрузки (длительность масштабируется от пси-чувствительности цели; иммунитет только у пси-глухих и боссов).
 
 2. «Пси-исцеление» (2-й уровень пси-связи) для лучшего лекаря поселения:
 • Новая пси-способность исцеления: мгновенно перевязывает кровоточащие раны, восстанавливает здоровье свежих повреждений и снижает кровопотерю (усиливается от Медицины и пси-чувствительности).
