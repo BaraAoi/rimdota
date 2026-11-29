@@ -1,19 +1,4 @@
-# Build artifacts (except compiled mod assembly in 1.7/Assemblies)
-Source/**/bin/
-Source/**/obj/
-.vs/
-.idea/
-*.user
-*.suo
-*.DotSettings.user
-Release/
-*.zip
-!RimDota.zip
-
-# Python / OS scratch files
-.venv/
-__pycache__/
-*.pyc
 .DS_Store
 Thumbs.db
-Unselected files/
+*.pyc
+__pycache__/

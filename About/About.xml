@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>RimDota: Герои Древних</name>
+  <name>Перенос перегрева на врагов (Hostile Neural Heat Dump)</name>
   <author>BaraAoi</author>
-  <packageId>baraaoi.rimdota</packageId>
-  <modVersion>1.2.0</modVersion>
+  <packageId>baraaoi.hostileentropydump</packageId>
+  <modVersion>1.0.0</modVersion>
   <url>https://github.com/BaraAoi/rimdota</url>
-  <modIconPath IgnoreIfNoMatchingField="True">RimDota/UI/ModIcon</modIconPath>
+  <modIconPath IgnoreIfNoMatchingField="True">UI/HostileEntropyDumpIcon</modIconPath>
   <supportedVersions>
+    <li>1.4</li>
+    <li>1.5</li>
     <li>1.6</li>
     <li>1.7</li>
   </supportedVersions>
@@ -15,24 +17,15 @@
       <packageId>Ludeon.RimWorld.Royalty</packageId>
       <displayName>Royalty</displayName>
     </li>
-    <li>
-      <packageId>Ludeon.RimWorld.Biotech</packageId>
-      <displayName>Biotech</displayName>
-    </li>
   </modDependencies>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
     <li>Ludeon.RimWorld.Royalty</li>
-    <li>Ludeon.RimWorld.Ideology</li>
-    <li>Ludeon.RimWorld.Biotech</li>
-    <li>Ludeon.RimWorld.Anomaly</li>
-    <li>Ludeon.RimWorld.Odyssey</li>
-    <li>brrainz.harmony</li>
   </loadAfter>
-  <description>Переносит культовых героев, активные способности, ультимейты и реликвии Dota 2 в RimWorld 1.6 и 1.7!
+  <description>Позволяет применять пси-способность «Перенос перегрева» (Neural Heat Dump) из DLC Royalty не только на своих колонистов, но и на врагов, пленников и животных!
 
-Особенности мода (v1.2.0):
-• 8 классов Героев Dota 2 с активными скиллами и ультимейтами: Пудж (Мясной крюк — притягивает цели к себе!, Облако Гниения, Расчленение), Инвокер (Холодная хватка, Метеор хаоса, Оглушающий взрыв, глобальный Солнечный удар по всей карте), Фантом Ассасин (Удушающий кинжал, Призрачный бросок, Размытие), Джаггернаут (Ярость клинка, Исцеляющий тотем, Омнислэш), Кристальная Дева (Кристальная нова, Обморожение, Ледяное поле), Король Призраков (Призрачный огонь, бессмертие Перерождения), Безликий Войд (Прыжок во времени с отмоткой ранений, Растяжение времени, Хроносфера) и Акс (Зов берсерка, Боевой голод, Клинок отсечения).
-• Святилище Древних, Свитки Пробуждения всех 8 героев, Фолианты Знаний (таланты 10 / 15 / 20 / 25 ур.), Осколок и Благословение Аганима, Сфера Обновления.
-• 10 генов и 4 ксенотипа Biotech, медитация Royalty, 14 предысторий по лору Dota 2 и стартовый сценарий «Dota 2: Пятёрка Героев (Full Party)».</description>
+• Мгновенно сбрасывает весь накопленный нейроперегрев вашего псионика в разум выбранного врага.
+• От пси-перегрузки цель впадает в психическую кому (как и в ванилле).
+• Не действует на механоидов, пси-глухих целей и боссов.
+• Лёгкий и чистый XML-патч без C# и без зависимости от Harmony — работает на RimWorld 1.4, 1.5, 1.6 и 1.7.</description>
 </ModMetaData>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 1. Снимаем ограничение «только на своих колонистов» у «Переноса перегрева» (EntropyDump) -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/onlyTargetColonists</xpath>
+    <match Class="PatchOperationRemove">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/onlyTargetColonists</xpath>
+    </match>
+  </Operation>
+
+  <!-- 2. Разрешаем применять на врагов-людей, пленников и животных (исключая механоидов и аномальных сущностей) -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetAnimals</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetAnimals</xpath>
+      <value>
+        <canTargetAnimals>True</canTargetAnimals>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams</xpath>
+      <value>
+        <canTargetAnimals>True</canTargetAnimals>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetMechs</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetMechs</xpath>
+      <value>
+        <canTargetMechs>False</canTargetMechs>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams</xpath>
+      <value>
+        <canTargetMechs>False</canTargetMechs>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetEntities</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetEntities</xpath>
+      <value>
+        <canTargetEntities>False</canTargetEntities>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams</xpath>
+      <value>
+        <canTargetEntities>False</canTargetEntities>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <!-- 3. Отмечаем эффект комы как пси-эффект и защищаем боссов/механоидов (как у ванильного BerserkPulse) -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]/canTargetBosses</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]</xpath>
+      <value>
+        <psychic>True</psychic>
+        <applicableToMechs>False</applicableToMechs>
+        <canTargetBosses>False</canTargetBosses>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]/canTargetBosses</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]</xpath>
+      <value>
+        <applicableToMechs>False</applicableToMechs>
+        <canTargetBosses>False</canTargetBosses>
+      </value>
+    </nomatch>
+  </Operation>
+</Patch>
