@@ -2,3 +2,5 @@
 Thumbs.db
 *.pyc
 __pycache__/
+Source/**/bin/
+Source/**/obj/

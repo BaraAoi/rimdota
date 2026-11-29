@@ -80,4 +80,28 @@
       </value>
     </nomatch>
   </Operation>
+
+  <!-- 4. Выдача пси-способности «Пси-исцеление» лучшему лекарю поселения при получении уровня пси-связи -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/HediffDef[defName="PsychicAmplifier"]/comps</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/HediffDef[defName="PsychicAmplifier"]</xpath>
+      <value>
+        <comps />
+      </value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/HediffDef[defName="PsychicAmplifier"]/comps/li[@Class="HostileEntropyDump.HediffCompProperties_BestHealerPsycast"]</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/HediffDef[defName="PsychicAmplifier"]/comps</xpath>
+      <value>
+        <li Class="HostileEntropyDump.HediffCompProperties_BestHealerPsycast">
+          <abilityDefName>Psycast_PsychicHeal</abilityDefName>
+          <usablePsylinkLevel>2</usablePsylinkLevel>
+        </li>
+      </value>
+    </nomatch>
+  </Operation>
 </Patch>
