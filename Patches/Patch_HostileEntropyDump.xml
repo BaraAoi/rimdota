@@ -169,6 +169,8 @@
         <li Class="HostileEntropyDump.HediffCompProperties_BestHealerPsycast">
           <abilityDefName>Psycast_PsychicHeal</abilityDefName>
           <usablePsylinkLevel>2</usablePsylinkLevel>
+          <level5AbilityDefName>Psycast_VitalityPulse</level5AbilityDefName>
+          <level5PsylinkLevel>5</level5PsylinkLevel>
           <ultraAbilityDefName>Psycast_UltraPsychicHeal</ultraAbilityDefName>
           <ultraPsylinkLevel>6</ultraPsylinkLevel>
         </li>

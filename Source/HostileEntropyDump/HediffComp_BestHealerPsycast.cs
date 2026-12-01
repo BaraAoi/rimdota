@@ -8,6 +8,8 @@ namespace HostileEntropyDump
     {
         public string abilityDefName = "Psycast_PsychicHeal";
         public int usablePsylinkLevel = 2;
+        public string level5AbilityDefName = "Psycast_VitalityPulse";
+        public int level5PsylinkLevel = 5;
         public string ultraAbilityDefName = "Psycast_UltraPsychicHeal";
         public int ultraPsylinkLevel = 6;
 
@@ -110,8 +112,10 @@ namespace HostileEntropyDump
             }
 
             string healDefName = (Props != null && Props.abilityDefName != null) ? Props.abilityDefName : "Psycast_PsychicHeal";
+            string lvl5DefName = (Props != null && Props.level5AbilityDefName != null) ? Props.level5AbilityDefName : "Psycast_VitalityPulse";
             string ultraDefName = (Props != null && Props.ultraAbilityDefName != null) ? Props.ultraAbilityDefName : "Psycast_UltraPsychicHeal";
             int healReqLvl = Props != null ? Props.usablePsylinkLevel : 2;
+            int lvl5ReqLvl = Props != null ? Props.level5PsylinkLevel : 5;
             int ultraReqLvl = Props != null ? Props.ultraPsylinkLevel : 6;
 
             AbilityDef healDef = DefDatabase<AbilityDef>.GetNamedSilentFail(healDefName);
@@ -119,6 +123,7 @@ namespace HostileEntropyDump
             {
                 return;
             }
+            AbilityDef lvl5Def = DefDatabase<AbilityDef>.GetNamedSilentFail(lvl5DefName);
             AbilityDef ultraDef = DefDatabase<AbilityDef>.GetNamedSilentFail(ultraDefName);
 
             List<Pawn> aliveColonists = GetAllAliveColonists(pawn);
@@ -126,58 +131,40 @@ namespace HostileEntropyDump
             for (int i = 0; i < aliveColonists.Count; i++)
             {
                 Pawn col = aliveColonists[i];
-                if (col != null && !col.Dead && col.abilities != null)
+                if (col != null && !col.Dead && col.abilities != null && HasAnyHealerAbility(col, healDef, lvl5Def, ultraDef))
                 {
-                    bool hasHeal = col.abilities.GetAbility(healDef, false) != null;
-                    bool hasUltra = ultraDef != null && col.abilities.GetAbility(ultraDef, false) != null;
-                    if (hasHeal || hasUltra)
-                    {
-                        holders.Add(col);
-                    }
+                    holders.Add(col);
                 }
             }
 
-            // 1. Гарантия единственности: способности исцеления могут быть ТОЛЬКО у 1 живого поселенца в колонии
+            // 1. Строгий лимит: вся лечебная ветка (2, 5 и 6 ур.) может быть ТОЛЬКО у 1 живого поселенца в колонии
             if (holders.Count > 1)
             {
-                Pawn winner = PickCanonicalHolder(holders, ultraDef);
+                Pawn winner = PickCanonicalHolder(holders, lvl5Def, ultraDef);
                 if (pawn != winner)
                 {
-                    RemoveHealerAbilities(pawn, healDef, ultraDef);
+                    RemoveHealerAbilities(pawn, healDef, lvl5Def, ultraDef);
                     return;
                 }
             }
             else if (holders.Count == 1 && holders[0] != pawn)
             {
-                // Другой живой поселенец уже владеет способностью — пока он жив, никто другой получить её не может
                 return;
             }
 
-            // 2. Если этот поселенец УЖЕ владеет предыдущим исцелением — на 6-м уровне со 100% вероятностью выдаём «Ультра-исцеление»
-            bool selfHasHeal = pawn.abilities.GetAbility(healDef, false) != null;
-            bool selfHasUltra = ultraDef != null && pawn.abilities.GetAbility(ultraDef, false) != null;
-
-            if (selfHasHeal || selfHasUltra)
+            // 2. Если поселенец УЖЕ владеет базовым «Пси-исцелением» — выдаём 100% на 5-м уровне и 100% на 6-м уровне
+            if (HasAnyHealerAbility(pawn, healDef, lvl5Def, ultraDef))
             {
-                if (!selfHasHeal)
+                if (pawn.abilities.GetAbility(healDef, false) == null)
                 {
                     pawn.abilities.GainAbility(healDef);
                 }
-                if (ultraDef != null && curPsylinkLevel >= ultraReqLvl && !selfHasUltra)
-                {
-                    pawn.abilities.GainAbility(ultraDef);
-                    Messages.Message(
-                        pawn.LabelShortCap + " достиг(ла) " + ultraReqLvl + "-го уровня пси-связи и со 100% шансом пробудил(а) высшую способность «" + ultraDef.label + "»!",
-                        pawn,
-                        MessageTypeDefOf.PositiveEvent,
-                        true
-                    );
-                }
+                GrantHigherTierIfEligible(pawn, curPsylinkLevel, lvl5Def, lvl5ReqLvl);
+                GrantHigherTierIfEligible(pawn, curPsylinkLevel, ultraDef, ultraReqLvl);
                 return;
             }
 
-            // 3. Ни у одного живого поселенца в колонии сейчас нет исцеления (первое получение ИЛИ предыдущий целитель погиб)
-            // Выдаём при получении нового уровня пси-связи (или сразу, если лучший лекарь уже достиг макс. 6-го уровня и больше не может повышать уровень)
+            // 3. Ни у одного живого поселенца сейчас нет ветки исцеления (первое получение ИЛИ предыдущий целитель погиб)
             if (!gainedLevelNow && curPsylinkLevel < ultraReqLvl)
             {
                 return;
@@ -200,11 +187,21 @@ namespace HostileEntropyDump
             }
             Messages.Message(msg, pawn, MessageTypeDefOf.PositiveEvent, true);
 
-            if (ultraDef != null && curPsylinkLevel >= ultraReqLvl && pawn.abilities.GetAbility(ultraDef, false) == null)
+            GrantHigherTierIfEligible(pawn, curPsylinkLevel, lvl5Def, lvl5ReqLvl);
+            GrantHigherTierIfEligible(pawn, curPsylinkLevel, ultraDef, ultraReqLvl);
+        }
+
+        private static void GrantHigherTierIfEligible(Pawn pawn, int curPsylinkLevel, AbilityDef tierDef, int reqLevel)
+        {
+            if (tierDef == null || curPsylinkLevel < reqLevel)
             {
-                pawn.abilities.GainAbility(ultraDef);
+                return;
+            }
+            if (pawn.abilities.GetAbility(tierDef, false) == null)
+            {
+                pawn.abilities.GainAbility(tierDef);
                 Messages.Message(
-                    pawn.LabelShortCap + " достиг(ла) " + ultraReqLvl + "-го уровня пси-связи и со 100% шансом пробудил(а) высшую способность «" + ultraDef.label + "»!",
+                    pawn.LabelShortCap + " достиг(ла) " + reqLevel + "-го уровня пси-связи и со 100% шансом пробудил(а) пси-способность «" + tierDef.label + "»!",
                     pawn,
                     MessageTypeDefOf.PositiveEvent,
                     true
@@ -212,7 +209,28 @@ namespace HostileEntropyDump
             }
         }
 
-        private static void RemoveHealerAbilities(Pawn pawn, AbilityDef healDef, AbilityDef ultraDef)
+        private static bool HasAnyHealerAbility(Pawn pawn, AbilityDef healDef, AbilityDef lvl5Def, AbilityDef ultraDef)
+        {
+            if (pawn == null || pawn.abilities == null)
+            {
+                return false;
+            }
+            if (healDef != null && pawn.abilities.GetAbility(healDef, false) != null)
+            {
+                return true;
+            }
+            if (lvl5Def != null && pawn.abilities.GetAbility(lvl5Def, false) != null)
+            {
+                return true;
+            }
+            if (ultraDef != null && pawn.abilities.GetAbility(ultraDef, false) != null)
+            {
+                return true;
+            }
+            return false;
+        }
+
+        private static void RemoveHealerAbilities(Pawn pawn, AbilityDef healDef, AbilityDef lvl5Def, AbilityDef ultraDef)
         {
             if (pawn == null || pawn.abilities == null)
             {
@@ -221,6 +239,10 @@ namespace HostileEntropyDump
             if (healDef != null && pawn.abilities.GetAbility(healDef, false) != null)
             {
                 pawn.abilities.RemoveAbility(healDef);
+            }
+            if (lvl5Def != null && pawn.abilities.GetAbility(lvl5Def, false) != null)
+            {
+                pawn.abilities.RemoveAbility(lvl5Def);
             }
             if (ultraDef != null && pawn.abilities.GetAbility(ultraDef, false) != null)
             {
@@ -263,13 +285,13 @@ namespace HostileEntropyDump
             return result;
         }
 
-        private static Pawn PickCanonicalHolder(List<Pawn> holders, AbilityDef ultraDef)
+        private static Pawn PickCanonicalHolder(List<Pawn> holders, AbilityDef lvl5Def, AbilityDef ultraDef)
         {
             Pawn best = holders[0];
             for (int i = 1; i < holders.Count; i++)
             {
                 Pawn cand = holders[i];
-                if (IsBetterCanonicalHolder(cand, best, ultraDef))
+                if (IsBetterCanonicalHolder(cand, best, lvl5Def, ultraDef))
                 {
                     best = cand;
                 }
@@ -277,13 +299,13 @@ namespace HostileEntropyDump
             return best;
         }
 
-        private static bool IsBetterCanonicalHolder(Pawn a, Pawn b, AbilityDef ultraDef)
+        private static bool IsBetterCanonicalHolder(Pawn a, Pawn b, AbilityDef lvl5Def, AbilityDef ultraDef)
         {
-            bool aUltra = ultraDef != null && a.abilities != null && a.abilities.GetAbility(ultraDef, false) != null;
-            bool bUltra = ultraDef != null && b.abilities != null && b.abilities.GetAbility(ultraDef, false) != null;
-            if (aUltra != bUltra)
+            int aTier = GetUnlockedTierScore(a, lvl5Def, ultraDef);
+            int bTier = GetUnlockedTierScore(b, lvl5Def, ultraDef);
+            if (aTier != bTier)
             {
-                return aUltra;
+                return aTier > bTier;
             }
             int aMed = GetMedicineLevel(a);
             int bMed = GetMedicineLevel(b);
@@ -298,6 +320,23 @@ namespace HostileEntropyDump
                 return aPsy > bPsy;
             }
             return a.thingIDNumber < b.thingIDNumber;
+        }
+
+        private static int GetUnlockedTierScore(Pawn p, AbilityDef lvl5Def, AbilityDef ultraDef)
+        {
+            if (p == null || p.abilities == null)
+            {
+                return 0;
+            }
+            if (ultraDef != null && p.abilities.GetAbility(ultraDef, false) != null)
+            {
+                return 2;
+            }
+            if (lvl5Def != null && p.abilities.GetAbility(lvl5Def, false) != null)
+            {
+                return 1;
+            }
+            return 0;
         }
 
         private static int GetMedicineLevel(Pawn p)
