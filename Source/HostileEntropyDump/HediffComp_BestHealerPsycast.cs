@@ -6,12 +6,23 @@ namespace HostileEntropyDump
 {
     public class HediffCompProperties_BestHealerPsycast : HediffCompProperties
     {
+        // Ветка Лекаря (3 способности: 2 -> 5 -> 6 ур.)
         public string abilityDefName = "Psycast_PsychicHeal";
         public int usablePsylinkLevel = 2;
         public string level5AbilityDefName = "Psycast_VitalityPulse";
         public int level5PsylinkLevel = 5;
         public string ultraAbilityDefName = "Psycast_UltraPsychicHeal";
         public int ultraPsylinkLevel = 6;
+
+        // Ветка Бойца (4 способности: 2 -> 4 -> 5 -> 6 ур.)
+        public string warriorBaseDefName = "Psycast_PsiLance";
+        public int warriorBaseLevel = 2;
+        public string warriorLvl4DefName = "Psycast_ChainLightning";
+        public int warriorLvl4Level = 4;
+        public string warriorLvl5DefName = "Psycast_PsychicWave";
+        public int warriorLvl5Level = 5;
+        public string warriorUltDefName = "Psycast_PsiStorm";
+        public int warriorUltLevel = 6;
 
         public HediffCompProperties_BestHealerPsycast()
         {
@@ -53,7 +64,7 @@ namespace HostileEntropyDump
             lastRecordedLevel = curLevel;
             if (Current.ProgramState == ProgramState.Playing && Scribe.mode == LoadSaveMode.Inactive)
             {
-                EvaluateHealerAbilities(curLevel, true);
+                EvaluateChampionBranches(curLevel, true);
             }
         }
 
@@ -71,7 +82,7 @@ namespace HostileEntropyDump
                 lastRecordedLevel = hl.level;
                 if (Current.ProgramState == ProgramState.Playing && Scribe.mode == LoadSaveMode.Inactive)
                 {
-                    EvaluateHealerAbilities(hl.level, false);
+                    EvaluateChampionBranches(hl.level, false);
                 }
                 return;
             }
@@ -82,7 +93,7 @@ namespace HostileEntropyDump
                 lastRecordedLevel = newLevel;
                 if (Current.ProgramState == ProgramState.Playing && Scribe.mode == LoadSaveMode.Inactive)
                 {
-                    EvaluateHealerAbilities(newLevel, true);
+                    EvaluateChampionBranches(newLevel, true);
                 }
                 return;
             }
@@ -98,49 +109,94 @@ namespace HostileEntropyDump
                 tickCounter = 0;
                 if (Current.ProgramState == ProgramState.Playing && Scribe.mode == LoadSaveMode.Inactive)
                 {
-                    EvaluateHealerAbilities(hl.level, false);
+                    EvaluateChampionBranches(hl.level, false);
                 }
             }
         }
 
-        private void EvaluateHealerAbilities(int curPsylinkLevel, bool gainedLevelNow)
+        public static bool IsTrueFreeColonist(Pawn p)
+        {
+            return p != null && !p.Dead && p.IsColonist && p.IsFreeColonist && !p.IsSlave;
+        }
+
+        private void EvaluateChampionBranches(int curPsylinkLevel, bool gainedLevelNow)
         {
             Pawn pawn = Pawn;
-            if (pawn == null || pawn.Dead || !pawn.IsColonist || pawn.abilities == null)
+            if (pawn == null || pawn.Dead || pawn.abilities == null)
             {
                 return;
             }
 
-            string healDefName = (Props != null && Props.abilityDefName != null) ? Props.abilityDefName : "Psycast_PsychicHeal";
-            string lvl5DefName = (Props != null && Props.level5AbilityDefName != null) ? Props.level5AbilityDefName : "Psycast_VitalityPulse";
-            string ultraDefName = (Props != null && Props.ultraAbilityDefName != null) ? Props.ultraAbilityDefName : "Psycast_UltraPsychicHeal";
-            int healReqLvl = Props != null ? Props.usablePsylinkLevel : 2;
-            int lvl5ReqLvl = Props != null ? Props.level5PsylinkLevel : 5;
-            int ultraReqLvl = Props != null ? Props.ultraPsylinkLevel : 6;
+            AbilityDef healBase = DefDatabase<AbilityDef>.GetNamedSilentFail(Props != null && Props.abilityDefName != null ? Props.abilityDefName : "Psycast_PsychicHeal");
+            AbilityDef healLvl5 = DefDatabase<AbilityDef>.GetNamedSilentFail(Props != null && Props.level5AbilityDefName != null ? Props.level5AbilityDefName : "Psycast_VitalityPulse");
+            AbilityDef healUlt = DefDatabase<AbilityDef>.GetNamedSilentFail(Props != null && Props.ultraAbilityDefName != null ? Props.ultraAbilityDefName : "Psycast_UltraPsychicHeal");
 
-            AbilityDef healDef = DefDatabase<AbilityDef>.GetNamedSilentFail(healDefName);
+            AbilityDef warBase = DefDatabase<AbilityDef>.GetNamedSilentFail(Props != null && Props.warriorBaseDefName != null ? Props.warriorBaseDefName : "Psycast_PsiLance");
+            AbilityDef warLvl4 = DefDatabase<AbilityDef>.GetNamedSilentFail(Props != null && Props.warriorLvl4DefName != null ? Props.warriorLvl4DefName : "Psycast_ChainLightning");
+            AbilityDef warLvl5 = DefDatabase<AbilityDef>.GetNamedSilentFail(Props != null && Props.warriorLvl5DefName != null ? Props.warriorLvl5DefName : "Psycast_PsychicWave");
+            AbilityDef warUlt = DefDatabase<AbilityDef>.GetNamedSilentFail(Props != null && Props.warriorUltDefName != null ? Props.warriorUltDefName : "Psycast_PsiStorm");
+
+            // Рабы и не-колонисты НИКОГДА не считаются за колонистов и теряют уникальные ветки при порабощении
+            if (!IsTrueFreeColonist(pawn))
+            {
+                RemoveHealerAbilities(pawn, healBase, healLvl5, healUlt);
+                RemoveWarriorAbilities(pawn, warBase, warLvl4, warLvl5, warUlt);
+                return;
+            }
+
+            List<Pawn> freeColonists = GetAllAliveFreeColonists(pawn);
+
+            int medSkill = GetMedicineLevel(pawn);
+            int combatSkill = GetCombatLevel(pawn);
+
+            // Если пешка больше склонна к бою, чем к медицине — сначала проверяем ветку Бойца, иначе сначала ветку Лекаря
+            if (combatSkill > medSkill)
+            {
+                EvaluateWarriorBranch(pawn, curPsylinkLevel, gainedLevelNow, freeColonists, warBase, warLvl4, warLvl5, warUlt, healBase, healLvl5, healUlt);
+                EvaluateHealerBranch(pawn, curPsylinkLevel, gainedLevelNow, freeColonists, healBase, healLvl5, healUlt, warBase, warLvl4, warLvl5, warUlt);
+            }
+            else
+            {
+                EvaluateHealerBranch(pawn, curPsylinkLevel, gainedLevelNow, freeColonists, healBase, healLvl5, healUlt, warBase, warLvl4, warLvl5, warUlt);
+                EvaluateWarriorBranch(pawn, curPsylinkLevel, gainedLevelNow, freeColonists, warBase, warLvl4, warLvl5, warUlt, healBase, healLvl5, healUlt);
+            }
+        }
+
+        private void EvaluateHealerBranch(
+            Pawn pawn,
+            int curPsylinkLevel,
+            bool gainedLevelNow,
+            List<Pawn> freeColonists,
+            AbilityDef healDef,
+            AbilityDef lvl5Def,
+            AbilityDef ultraDef,
+            AbilityDef warBase,
+            AbilityDef warLvl4,
+            AbilityDef warLvl5,
+            AbilityDef warUlt)
+        {
             if (healDef == null)
             {
                 return;
             }
-            AbilityDef lvl5Def = DefDatabase<AbilityDef>.GetNamedSilentFail(lvl5DefName);
-            AbilityDef ultraDef = DefDatabase<AbilityDef>.GetNamedSilentFail(ultraDefName);
 
-            List<Pawn> aliveColonists = GetAllAliveColonists(pawn);
+            int healReqLvl = Props != null ? Props.usablePsylinkLevel : 2;
+            int lvl5ReqLvl = Props != null ? Props.level5PsylinkLevel : 5;
+            int ultraReqLvl = Props != null ? Props.ultraPsylinkLevel : 6;
+
             List<Pawn> holders = new List<Pawn>();
-            for (int i = 0; i < aliveColonists.Count; i++)
+            for (int i = 0; i < freeColonists.Count; i++)
             {
-                Pawn col = aliveColonists[i];
-                if (col != null && !col.Dead && col.abilities != null && HasAnyHealerAbility(col, healDef, lvl5Def, ultraDef))
+                Pawn col = freeColonists[i];
+                if (IsTrueFreeColonist(col) && col.abilities != null && HasAnyHealerAbility(col, healDef, lvl5Def, ultraDef))
                 {
                     holders.Add(col);
                 }
             }
 
-            // 1. Строгий лимит: вся лечебная ветка (2, 5 и 6 ур.) может быть ТОЛЬКО у 1 живого поселенца в колонии
             if (holders.Count > 1)
             {
-                Pawn winner = PickCanonicalHolder(holders, lvl5Def, ultraDef);
+                Pawn winner = PickCanonicalHealerHolder(holders, lvl5Def, ultraDef);
                 if (pawn != winner)
                 {
                     RemoveHealerAbilities(pawn, healDef, lvl5Def, ultraDef);
@@ -152,7 +208,7 @@ namespace HostileEntropyDump
                 return;
             }
 
-            // 2. Если поселенец УЖЕ владеет базовым «Пси-исцелением» — выдаём 100% на 5-м уровне и 100% на 6-м уровне
+            // Уже владелец ветки Лекаря -> 100% пробуждение 5 и 6 уровней
             if (HasAnyHealerAbility(pawn, healDef, lvl5Def, ultraDef))
             {
                 if (pawn.abilities.GetAbility(healDef, false) == null)
@@ -164,13 +220,18 @@ namespace HostileEntropyDump
                 return;
             }
 
-            // 3. Ни у одного живого поселенца сейчас нет ветки исцеления (первое получение ИЛИ предыдущий целитель погиб)
+            // Не выдаём две ветки одному и тому же поселенцу: Боец и Лекарь — две отдельные роли
+            if (HasAnyWarriorAbility(pawn, warBase, warLvl4, warLvl5, warUlt))
+            {
+                return;
+            }
+
             if (!gainedLevelNow && curPsylinkLevel < ultraReqLvl)
             {
                 return;
             }
 
-            if (!IsBestHealerAmong(pawn, aliveColonists, !gainedLevelNow))
+            if (!IsBestHealerAmong(pawn, freeColonists, !gainedLevelNow, warBase, warLvl4, warLvl5, warUlt))
             {
                 return;
             }
@@ -189,6 +250,106 @@ namespace HostileEntropyDump
 
             GrantHigherTierIfEligible(pawn, curPsylinkLevel, lvl5Def, lvl5ReqLvl);
             GrantHigherTierIfEligible(pawn, curPsylinkLevel, ultraDef, ultraReqLvl);
+        }
+
+        private void EvaluateWarriorBranch(
+            Pawn pawn,
+            int curPsylinkLevel,
+            bool gainedLevelNow,
+            List<Pawn> freeColonists,
+            AbilityDef warBase,
+            AbilityDef warLvl4,
+            AbilityDef warLvl5,
+            AbilityDef warUlt,
+            AbilityDef healBase,
+            AbilityDef healLvl5,
+            AbilityDef healUlt)
+        {
+            if (warBase == null)
+            {
+                return;
+            }
+
+            // Пацифисты не могут владеть боевой веткой
+            if (pawn.WorkTagIsDisabled(WorkTags.Violent))
+            {
+                RemoveWarriorAbilities(pawn, warBase, warLvl4, warLvl5, warUlt);
+                return;
+            }
+
+            int baseReq = Props != null ? Props.warriorBaseLevel : 2;
+            int lvl4Req = Props != null ? Props.warriorLvl4Level : 4;
+            int lvl5Req = Props != null ? Props.warriorLvl5Level : 5;
+            int ultReq = Props != null ? Props.warriorUltLevel : 6;
+
+            List<Pawn> holders = new List<Pawn>();
+            for (int i = 0; i < freeColonists.Count; i++)
+            {
+                Pawn col = freeColonists[i];
+                if (IsTrueFreeColonist(col) && !col.WorkTagIsDisabled(WorkTags.Violent) && col.abilities != null && HasAnyWarriorAbility(col, warBase, warLvl4, warLvl5, warUlt))
+                {
+                    holders.Add(col);
+                }
+            }
+
+            if (holders.Count > 1)
+            {
+                Pawn winner = PickCanonicalWarriorHolder(holders, warLvl4, warLvl5, warUlt);
+                if (pawn != winner)
+                {
+                    RemoveWarriorAbilities(pawn, warBase, warLvl4, warLvl5, warUlt);
+                    return;
+                }
+            }
+            else if (holders.Count == 1 && holders[0] != pawn)
+            {
+                return;
+            }
+
+            // Уже владелец ветки Бойца -> 100% пробуждение 4, 5 и 6 уровней
+            if (HasAnyWarriorAbility(pawn, warBase, warLvl4, warLvl5, warUlt))
+            {
+                if (pawn.abilities.GetAbility(warBase, false) == null)
+                {
+                    pawn.abilities.GainAbility(warBase);
+                }
+                GrantHigherTierIfEligible(pawn, curPsylinkLevel, warLvl4, lvl4Req);
+                GrantHigherTierIfEligible(pawn, curPsylinkLevel, warLvl5, lvl5Req);
+                GrantHigherTierIfEligible(pawn, curPsylinkLevel, warUlt, ultReq);
+                return;
+            }
+
+            // Не выдаём две ветки одному и тому же поселенцу: Лекарь и Боец — две отдельные роли
+            if (HasAnyHealerAbility(pawn, healBase, healLvl5, healUlt))
+            {
+                return;
+            }
+
+            if (!gainedLevelNow && curPsylinkLevel < ultReq)
+            {
+                return;
+            }
+
+            if (!IsBestWarriorAmong(pawn, freeColonists, !gainedLevelNow, healBase, healLvl5, healUlt))
+            {
+                return;
+            }
+
+            pawn.abilities.GainAbility(warBase);
+            string msg;
+            if (curPsylinkLevel >= baseReq)
+            {
+                msg = pawn.LabelShortCap + " (лучший боец поселения) пробудил(а) боевую пси-способность «" + warBase.label + "»!";
+            }
+            else
+            {
+                msg = pawn.LabelShortCap + " (лучший боец поселения) получил(а) боевую пси-способность «" + warBase.label + "» (применение со " + baseReq + "-го уровня пси-связи).";
+            }
+            Messages.Message(msg, pawn, MessageTypeDefOf.PositiveEvent, true);
+
+            GrantHigherTierIfEligible(pawn, curPsylinkLevel, warLvl4, lvl4Req);
+            GrantHigherTierIfEligible(pawn, curPsylinkLevel, warLvl5, lvl5Req);
+            GrantHigherTierIfEligible(pawn, curPsylinkLevel, warUlt, ultReq);
         }
 
         private static void GrantHigherTierIfEligible(Pawn pawn, int curPsylinkLevel, AbilityDef tierDef, int reqLevel)
@@ -230,6 +391,31 @@ namespace HostileEntropyDump
             return false;
         }
 
+        private static bool HasAnyWarriorAbility(Pawn pawn, AbilityDef warBase, AbilityDef warLvl4, AbilityDef warLvl5, AbilityDef warUlt)
+        {
+            if (pawn == null || pawn.abilities == null)
+            {
+                return false;
+            }
+            if (warBase != null && pawn.abilities.GetAbility(warBase, false) != null)
+            {
+                return true;
+            }
+            if (warLvl4 != null && pawn.abilities.GetAbility(warLvl4, false) != null)
+            {
+                return true;
+            }
+            if (warLvl5 != null && pawn.abilities.GetAbility(warLvl5, false) != null)
+            {
+                return true;
+            }
+            if (warUlt != null && pawn.abilities.GetAbility(warUlt, false) != null)
+            {
+                return true;
+            }
+            return false;
+        }
+
         private static void RemoveHealerAbilities(Pawn pawn, AbilityDef healDef, AbilityDef lvl5Def, AbilityDef ultraDef)
         {
             if (pawn == null || pawn.abilities == null)
@@ -250,7 +436,31 @@ namespace HostileEntropyDump
             }
         }
 
-        private static List<Pawn> GetAllAliveColonists(Pawn self)
+        private static void RemoveWarriorAbilities(Pawn pawn, AbilityDef warBase, AbilityDef warLvl4, AbilityDef warLvl5, AbilityDef warUlt)
+        {
+            if (pawn == null || pawn.abilities == null)
+            {
+                return;
+            }
+            if (warBase != null && pawn.abilities.GetAbility(warBase, false) != null)
+            {
+                pawn.abilities.RemoveAbility(warBase);
+            }
+            if (warLvl4 != null && pawn.abilities.GetAbility(warLvl4, false) != null)
+            {
+                pawn.abilities.RemoveAbility(warLvl4);
+            }
+            if (warLvl5 != null && pawn.abilities.GetAbility(warLvl5, false) != null)
+            {
+                pawn.abilities.RemoveAbility(warLvl5);
+            }
+            if (warUlt != null && pawn.abilities.GetAbility(warUlt, false) != null)
+            {
+                pawn.abilities.RemoveAbility(warUlt);
+            }
+        }
+
+        private static List<Pawn> GetAllAliveFreeColonists(Pawn self)
         {
             List<Pawn> result = new List<Pawn>();
             List<Pawn> globalList = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_Colonists;
@@ -259,7 +469,7 @@ namespace HostileEntropyDump
                 for (int i = 0; i < globalList.Count; i++)
                 {
                     Pawn p = globalList[i];
-                    if (p != null && !p.Dead && p.IsColonist && !result.Contains(p))
+                    if (IsTrueFreeColonist(p) && !result.Contains(p))
                     {
                         result.Add(p);
                     }
@@ -272,26 +482,31 @@ namespace HostileEntropyDump
                 for (int i = 0; i < mapCols.Count; i++)
                 {
                     Pawn p = mapCols[i];
-                    if (p != null && !p.Dead && p.IsColonist && !result.Contains(p))
+                    if (IsTrueFreeColonist(p) && !result.Contains(p))
                     {
                         result.Add(p);
                     }
                 }
             }
-            if (self != null && !self.Dead && self.IsColonist && !result.Contains(self))
+            if (IsTrueFreeColonist(self) && !result.Contains(self))
             {
                 result.Add(self);
             }
             return result;
         }
 
-        private static Pawn PickCanonicalHolder(List<Pawn> holders, AbilityDef lvl5Def, AbilityDef ultraDef)
+        private static Pawn PickCanonicalHealerHolder(List<Pawn> holders, AbilityDef lvl5Def, AbilityDef ultraDef)
         {
             Pawn best = holders[0];
             for (int i = 1; i < holders.Count; i++)
             {
                 Pawn cand = holders[i];
-                if (IsBetterCanonicalHolder(cand, best, lvl5Def, ultraDef))
+                int aTier = GetHealerTierScore(cand, lvl5Def, ultraDef);
+                int bTier = GetHealerTierScore(best, lvl5Def, ultraDef);
+                if (aTier != bTier ? aTier > bTier :
+                    (GetMedicineLevel(cand) != GetMedicineLevel(best) ? GetMedicineLevel(cand) > GetMedicineLevel(best) :
+                    (cand.GetPsylinkLevel() != best.GetPsylinkLevel() ? cand.GetPsylinkLevel() > best.GetPsylinkLevel() :
+                    cand.thingIDNumber < best.thingIDNumber)))
                 {
                     best = cand;
                 }
@@ -299,30 +514,26 @@ namespace HostileEntropyDump
             return best;
         }
 
-        private static bool IsBetterCanonicalHolder(Pawn a, Pawn b, AbilityDef lvl5Def, AbilityDef ultraDef)
+        private static Pawn PickCanonicalWarriorHolder(List<Pawn> holders, AbilityDef warLvl4, AbilityDef warLvl5, AbilityDef warUlt)
         {
-            int aTier = GetUnlockedTierScore(a, lvl5Def, ultraDef);
-            int bTier = GetUnlockedTierScore(b, lvl5Def, ultraDef);
-            if (aTier != bTier)
+            Pawn best = holders[0];
+            for (int i = 1; i < holders.Count; i++)
             {
-                return aTier > bTier;
+                Pawn cand = holders[i];
+                int aTier = GetWarriorTierScore(cand, warLvl4, warLvl5, warUlt);
+                int bTier = GetWarriorTierScore(best, warLvl4, warLvl5, warUlt);
+                if (aTier != bTier ? aTier > bTier :
+                    (GetCombatLevel(cand) != GetCombatLevel(best) ? GetCombatLevel(cand) > GetCombatLevel(best) :
+                    (cand.GetPsylinkLevel() != best.GetPsylinkLevel() ? cand.GetPsylinkLevel() > best.GetPsylinkLevel() :
+                    cand.thingIDNumber < best.thingIDNumber)))
+                {
+                    best = cand;
+                }
             }
-            int aMed = GetMedicineLevel(a);
-            int bMed = GetMedicineLevel(b);
-            if (aMed != bMed)
-            {
-                return aMed > bMed;
-            }
-            int aPsy = a.GetPsylinkLevel();
-            int bPsy = b.GetPsylinkLevel();
-            if (aPsy != bPsy)
-            {
-                return aPsy > bPsy;
-            }
-            return a.thingIDNumber < b.thingIDNumber;
+            return best;
         }
 
-        private static int GetUnlockedTierScore(Pawn p, AbilityDef lvl5Def, AbilityDef ultraDef)
+        private static int GetHealerTierScore(Pawn p, AbilityDef lvl5Def, AbilityDef ultraDef)
         {
             if (p == null || p.abilities == null)
             {
@@ -333,6 +544,27 @@ namespace HostileEntropyDump
                 return 2;
             }
             if (lvl5Def != null && p.abilities.GetAbility(lvl5Def, false) != null)
+            {
+                return 1;
+            }
+            return 0;
+        }
+
+        private static int GetWarriorTierScore(Pawn p, AbilityDef warLvl4, AbilityDef warLvl5, AbilityDef warUlt)
+        {
+            if (p == null || p.abilities == null)
+            {
+                return 0;
+            }
+            if (warUlt != null && p.abilities.GetAbility(warUlt, false) != null)
+            {
+                return 3;
+            }
+            if (warLvl5 != null && p.abilities.GetAbility(warLvl5, false) != null)
+            {
+                return 2;
+            }
+            if (warLvl4 != null && p.abilities.GetAbility(warLvl4, false) != null)
             {
                 return 1;
             }
@@ -353,17 +585,68 @@ namespace HostileEntropyDump
             return sk.Level;
         }
 
-        private static bool IsBestHealerAmong(Pawn candidate, List<Pawn> aliveColonists, bool strictTieBreak)
+        private static int GetCombatLevel(Pawn p)
+        {
+            if (p == null || p.skills == null || p.WorkTagIsDisabled(WorkTags.Violent))
+            {
+                return -1;
+            }
+            int best = -1;
+            SkillRecord shoot = p.skills.GetSkill(SkillDefOf.Shooting);
+            if (shoot != null && !shoot.TotallyDisabled && shoot.Level > best)
+            {
+                best = shoot.Level;
+            }
+            SkillRecord melee = p.skills.GetSkill(SkillDefOf.Melee);
+            if (melee != null && !melee.TotallyDisabled && melee.Level > best)
+            {
+                best = melee.Level;
+            }
+            return best;
+        }
+
+        private static int GetSecondaryCombatSum(Pawn p)
+        {
+            if (p == null || p.skills == null)
+            {
+                return 0;
+            }
+            int sum = 0;
+            SkillRecord shoot = p.skills.GetSkill(SkillDefOf.Shooting);
+            if (shoot != null && !shoot.TotallyDisabled)
+            {
+                sum += shoot.Level;
+            }
+            SkillRecord melee = p.skills.GetSkill(SkillDefOf.Melee);
+            if (melee != null && !melee.TotallyDisabled)
+            {
+                sum += melee.Level;
+            }
+            return sum;
+        }
+
+        private static bool IsBestHealerAmong(
+            Pawn candidate,
+            List<Pawn> freeColonists,
+            bool strictTieBreak,
+            AbilityDef warBase,
+            AbilityDef warLvl4,
+            AbilityDef warLvl5,
+            AbilityDef warUlt)
         {
             int candMed = GetMedicineLevel(candidate);
             if (candMed < 0)
             {
                 return false;
             }
-            for (int i = 0; i < aliveColonists.Count; i++)
+            for (int i = 0; i < freeColonists.Count; i++)
             {
-                Pawn other = aliveColonists[i];
-                if (other == null || other == candidate || other.Dead)
+                Pawn other = freeColonists[i];
+                if (other == null || other == candidate || !IsTrueFreeColonist(other))
+                {
+                    continue;
+                }
+                if (HasAnyWarriorAbility(other, warBase, warLvl4, warLvl5, warUlt))
                 {
                     continue;
                 }
@@ -379,6 +662,52 @@ namespace HostileEntropyDump
                 if (strictTieBreak && otherMed == candMed && other.GetPsylinkLevel() >= 6 && other.thingIDNumber < candidate.thingIDNumber)
                 {
                     return false;
+                }
+            }
+            return true;
+        }
+
+        private static bool IsBestWarriorAmong(
+            Pawn candidate,
+            List<Pawn> freeColonists,
+            bool strictTieBreak,
+            AbilityDef healBase,
+            AbilityDef healLvl5,
+            AbilityDef healUlt)
+        {
+            int candCombat = GetCombatLevel(candidate);
+            if (candCombat < 0)
+            {
+                return false;
+            }
+            int candSum = GetSecondaryCombatSum(candidate);
+            for (int i = 0; i < freeColonists.Count; i++)
+            {
+                Pawn other = freeColonists[i];
+                if (other == null || other == candidate || !IsTrueFreeColonist(other))
+                {
+                    continue;
+                }
+                if (HasAnyHealerAbility(other, healBase, healLvl5, healUlt))
+                {
+                    continue;
+                }
+                int otherCombat = GetCombatLevel(other);
+                if (otherCombat < 0)
+                {
+                    continue;
+                }
+                if (otherCombat > candCombat)
+                {
+                    return false;
+                }
+                if (strictTieBreak && otherCombat == candCombat && other.GetPsylinkLevel() >= 6)
+                {
+                    int otherSum = GetSecondaryCombatSum(other);
+                    if (otherSum > candSum || (otherSum == candSum && other.thingIDNumber < candidate.thingIDNumber))
+                    {
+                        return false;
+                    }
                 }
             }
             return true;

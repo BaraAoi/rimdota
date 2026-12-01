@@ -150,7 +150,7 @@
     </nomatch>
   </Operation>
 
-  <!-- 4. Выдача пси-способности «Пси-исцеление» лучшему лекарю поселения при получении уровня пси-связи -->
+  <!-- 4. Выдача уникальных веток Главного Лекаря (2/5/6 ур.) и Главного Бойца (2/4/5/6 ур.) лучшим свободным колонистам (без рабов) -->
   <Operation Class="PatchOperationConditional">
     <xpath>/Defs/HediffDef[defName="PsychicAmplifier"]/comps</xpath>
     <nomatch Class="PatchOperationAdd">
@@ -173,6 +173,14 @@
           <level5PsylinkLevel>5</level5PsylinkLevel>
           <ultraAbilityDefName>Psycast_UltraPsychicHeal</ultraAbilityDefName>
           <ultraPsylinkLevel>6</ultraPsylinkLevel>
+          <warriorBaseDefName>Psycast_PsiLance</warriorBaseDefName>
+          <warriorBaseLevel>2</warriorBaseLevel>
+          <warriorLvl4DefName>Psycast_ChainLightning</warriorLvl4DefName>
+          <warriorLvl4Level>4</warriorLvl4Level>
+          <warriorLvl5DefName>Psycast_PsychicWave</warriorLvl5DefName>
+          <warriorLvl5Level>5</warriorLvl5Level>
+          <warriorUltDefName>Psycast_PsiStorm</warriorUltDefName>
+          <warriorUltLevel>6</warriorUltLevel>
         </li>
       </value>
     </nomatch>

@@ -71,6 +71,14 @@ namespace HostileEntropyDump
             {
                 return false;
             }
+            if (patient.IsSlave)
+            {
+                if (throwMessages)
+                {
+                    Messages.Message("Новые пси-способности не распространяются на рабов.", patient, MessageTypeDefOf.RejectInput, false);
+                }
+                return false;
+            }
             if (patient.RaceProps == null || !patient.RaceProps.IsFlesh)
             {
                 if (throwMessages)
@@ -99,7 +107,7 @@ namespace HostileEntropyDump
             }
             Pawn caster = parent.pawn;
             Pawn patient = target.Pawn;
-            if (patient == null || patient.Dead || patient.health == null || patient.health.hediffSet == null)
+            if (patient == null || patient.Dead || patient.IsSlave || patient.health == null || patient.health.hediffSet == null)
             {
                 return;
             }

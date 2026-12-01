@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- 1. Пси-копьё (2-й уровень пси-связи — базовая боевая способность Бойца) -->
+  <AbilityDef ParentName="PsycastBase">
+    <defName>Psycast_PsiLance</defName>
+    <label>пси-копьё</label>
+    <description>Выпускает сфокусированный бронебойный луч чистой пси-энергии в выбранного противника. Пробивает любую броню, наносит дополнительный ЭМИ-импульс по энергетическим щитам и механоидам и оглушает цель на 2.5 секунды. Урон растёт от пси-чувствительности и лучшего боевого навыка (стрельбы или ближнего боя) заклинателя.\n\nУникальная ветка Бойца: может принадлежать только 1 живому свободному поселенцу в колонии (рабы не считаются за колонистов). В случае гибели Бойца ветку сможет пробудить новый лучший воин колонии.</description>
+    <level>0</level>
+    <displayOrder>210</displayOrder>
+    <iconPath>UI/Abilities/PsiLance</iconPath>
+    <displayGizmoWhileUndrafted>True</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>False</disableGizmoWhileUndrafted>
+    <hostile>True</hostile>
+    <casterMustBeCapableOfViolence>True</casterMustBeCapableOfViolence>
+    <cooldownTicksRange>240</cooldownTicksRange>
+    <statBases>
+      <Ability_EntropyGain>24</Ability_EntropyGain>
+      <Ability_PsyfocusCost>0.03</Ability_PsyfocusCost>
+      <Ability_Duration>0</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <warmupTime>0.5</warmupTime>
+      <range>27.9</range>
+      <targetParams>
+        <canTargetSelf>False</canTargetSelf>
+        <canTargetPawns>True</canTargetPawns>
+        <canTargetBuildings>False</canTargetBuildings>
+        <canTargetHumans>True</canTargetHumans>
+        <canTargetAnimals>True</canTargetAnimals>
+        <canTargetSubhumans>True</canTargetSubhumans>
+        <canTargetEntities>True</canTargetEntities>
+        <canTargetMechs>True</canTargetMechs>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="HostileEntropyDump.CompProperties_AbilityPsiLance">
+        <requiredPsylinkLevel>2</requiredPsylinkLevel>
+        <baseDamage>22</baseDamage>
+        <empDamage>12</empDamage>
+        <stunTicks>150</stunTicks>
+        <psychic>False</psychic>
+        <applicableToMechs>True</applicableToMechs>
+      </li>
+      <li Class="CompProperties_AbilityFleckOnTarget">
+        <fleckDef>PsycastPsychicEffect</fleckDef>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- 2. Цепная молния (4-й уровень пси-связи, 100% у владельца ветки Бойца) -->
+  <AbilityDef ParentName="PsycastBase">
+    <defName>Psycast_ChainLightning</defName>
+    <label>цепная молния</label>
+    <description>Поражает врага мощным дуговым разрядом пси-молнии, который мгновенно перескакивает по цепочке до 5 враждебных целей (в радиусе 6.9 клетки от каждой предыдущей жертвы), никогда не задевая союзников и постройки.\n\nКаждому поражённому врагу наносит ожогово-электрический урон, выжигает пояса-щиты ЭМИ-разрядом и накладывает короткое оглушение. Сила молнии растёт от пси-чувствительности и боевого навыка заклинателя.\n\nПробуждается со 100% вероятностью на 4-м уровне пси-связи у владельца боевой ветки.</description>
+    <level>0</level>
+    <displayOrder>410</displayOrder>
+    <iconPath>UI/Abilities/ChainLightning</iconPath>
+    <displayGizmoWhileUndrafted>True</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>False</disableGizmoWhileUndrafted>
+    <hostile>True</hostile>
+    <casterMustBeCapableOfViolence>True</casterMustBeCapableOfViolence>
+    <cooldownTicksRange>600</cooldownTicksRange>
+    <statBases>
+      <Ability_EntropyGain>42</Ability_EntropyGain>
+      <Ability_PsyfocusCost>0.06</Ability_PsyfocusCost>
+      <Ability_Duration>0</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <warmupTime>0.8</warmupTime>
+      <range>22.9</range>
+      <targetParams>
+        <canTargetSelf>False</canTargetSelf>
+        <canTargetPawns>True</canTargetPawns>
+        <canTargetBuildings>False</canTargetBuildings>
+        <canTargetHumans>True</canTargetHumans>
+        <canTargetAnimals>True</canTargetAnimals>
+        <canTargetSubhumans>True</canTargetSubhumans>
+        <canTargetEntities>True</canTargetEntities>
+        <canTargetMechs>True</canTargetMechs>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="HostileEntropyDump.CompProperties_AbilityChainLightning">
+        <requiredPsylinkLevel>4</requiredPsylinkLevel>
+        <baseDamage>28</baseDamage>
+        <empDamage>18</empDamage>
+        <maxTargets>5</maxTargets>
+        <bounceRadius>6.9</bounceRadius>
+        <damageFalloffPerHop>0.85</damageFalloffPerHop>
+        <stunTicks>120</stunTicks>
+        <psychic>False</psychic>
+        <applicableToMechs>True</applicableToMechs>
+      </li>
+      <li Class="CompProperties_AbilityFleckOnTarget">
+        <fleckDef>PsycastPsychicEffect</fleckDef>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- 3. Пси-волна (5-й уровень пси-связи, 100% у владельца ветки Бойца) -->
+  <AbilityDef ParentName="PsycastBase">
+    <defName>Psycast_PsychicWave</defName>
+    <label>пси-волна</label>
+    <description>Вызывает разрушительный кинетический пси-взрыв в радиусе 5.9 клетки, избирательно поражающий только враждебные цели (союзники в зоне удара полностью защищены):\n\n• Наносит тяжёлый дробящий урон всем врагам в радиусе волны.\n• Отбрасывает противников до 4 клеток назад от эпицентра взрыва, разрывая строй рукопашников, тварей и жуков.\n• Оглушает отброшенных врагов на 3.5 секунды.\n\nПробуждается со 100% вероятностью на 5-м уровне пси-связи у владельца боевой ветки.</description>
+    <level>0</level>
+    <displayOrder>510</displayOrder>
+    <iconPath>UI/Abilities/PsychicWave</iconPath>
+    <displayGizmoWhileUndrafted>True</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>False</disableGizmoWhileUndrafted>
+    <hostile>True</hostile>
+    <casterMustBeCapableOfViolence>True</casterMustBeCapableOfViolence>
+    <canUseAoeToGetTargets>False</canUseAoeToGetTargets>
+    <cooldownTicksRange>840</cooldownTicksRange>
+    <statBases>
+      <Ability_EntropyGain>52</Ability_EntropyGain>
+      <Ability_PsyfocusCost>0.08</Ability_PsyfocusCost>
+      <Ability_EffectRadius>5.9</Ability_EffectRadius>
+      <Ability_Duration>0</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <warmupTime>0.9</warmupTime>
+      <range>19.9</range>
+      <targetParams>
+        <canTargetLocations>True</canTargetLocations>
+        <canTargetSelf>True</canTargetSelf>
+        <canTargetPawns>True</canTargetPawns>
+        <canTargetBuildings>False</canTargetBuildings>
+        <canTargetHumans>True</canTargetHumans>
+        <canTargetAnimals>True</canTargetAnimals>
+        <canTargetSubhumans>True</canTargetSubhumans>
+        <canTargetEntities>True</canTargetEntities>
+        <canTargetMechs>True</canTargetMechs>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="HostileEntropyDump.CompProperties_AbilityPsychicWave">
+        <requiredPsylinkLevel>5</requiredPsylinkLevel>
+        <baseDamage>26</baseDamage>
+        <knockbackDistance>4</knockbackDistance>
+        <stunTicks>210</stunTicks>
+        <psychic>False</psychic>
+        <applicableToMechs>True</applicableToMechs>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- 4. Пси-шторм (6-й последний уровень пси-связи — ульта Бойца, 100% шанс) -->
+  <AbilityDef ParentName="PsycastBase">
+    <defName>Psycast_PsiStorm</defName>
+    <label>пси-шторм</label>
+    <description>Высший боевой архо-псикаст 6-го уровня: обрушивает на выбранную область (радиус 4.9 клетки) неистовый шторм пси-молний, избирательно выжигающий только врагов и оставляющий союзников невредимыми:\n\n• Наносит сокрушительный энергетический урон и мощный ЭМИ-удар (мгновенно уничтожая любые пояса-щиты и парализуя механоидов).\n• Оглушает выживших противников на 4 секунды.\n• Накладывает тяжёлое «Пси-выгорание синапсов» (+25% боли, -30% сознания, -45% скорости движения, -35% манипуляции).\n\nПробуждается со 100% вероятностью на 6-м (максимальном) уровне пси-связи у владельца боевой ветки.</description>
+    <level>0</level>
+    <displayOrder>610</displayOrder>
+    <iconPath>UI/Abilities/PsiStorm</iconPath>
+    <displayGizmoWhileUndrafted>True</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>False</disableGizmoWhileUndrafted>
+    <hostile>True</hostile>
+    <casterMustBeCapableOfViolence>True</casterMustBeCapableOfViolence>
+    <canUseAoeToGetTargets>False</canUseAoeToGetTargets>
+    <cooldownTicksRange>1800</cooldownTicksRange>
+    <statBases>
+      <Ability_EntropyGain>80</Ability_EntropyGain>
+      <Ability_PsyfocusCost>0.18</Ability_PsyfocusCost>
+      <Ability_EffectRadius>4.9</Ability_EffectRadius>
+      <Ability_Duration>125</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <warmupTime>1.4</warmupTime>
+      <range>24.9</range>
+      <targetParams>
+        <canTargetLocations>True</canTargetLocations>
+        <canTargetSelf>True</canTargetSelf>
+        <canTargetPawns>True</canTargetPawns>
+        <canTargetBuildings>False</canTargetBuildings>
+        <canTargetHumans>True</canTargetHumans>
+        <canTargetAnimals>True</canTargetAnimals>
+        <canTargetSubhumans>True</canTargetSubhumans>
+        <canTargetEntities>True</canTargetEntities>
+        <canTargetMechs>True</canTargetMechs>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="HostileEntropyDump.CompProperties_AbilityPsiStorm">
+        <requiredPsylinkLevel>6</requiredPsylinkLevel>
+        <baseDamage>42</baseDamage>
+        <empDamage>35</empDamage>
+        <stunTicks>240</stunTicks>
+        <debuffDurationTicks>7500</debuffDurationTicks>
+        <debuffHediffDefName>Hediff_SynapticBurn</debuffHediffDefName>
+        <psychic>False</psychic>
+        <applicableToMechs>True</applicableToMechs>
+      </li>
+    </comps>
+  </AbilityDef>
+
+</Defs>
