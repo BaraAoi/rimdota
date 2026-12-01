@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
+  <!-- Базовый пси-хилл (2-й уровень пси-связи) -->
   <AbilityDef ParentName="PsycastBase">
     <defName>Psycast_PsychicHeal</defName>
     <label>пси-исцеление</label>
-    <description>Направляет биопсионический импульс в тело цели, мгновенно останавливая кровотечения, перевязывая открытые раны, ускоряя регенерацию свежих повреждений и снижая тяжесть кровопотери. Сила исцеления растёт с пси-чувствительностью и навыком медицины заклинателя.\n\nЭта способность пробуждается только у лучшего лекаря поселения при получении уровня пси-связи и требует минимум 2-й уровень пси-связи для применения.</description>
+    <description>Направляет биопсионический импульс в тело цели, мгновенно останавливая кровотечения, перевязывая открытые раны, ускоряя регенерацию свежих повреждений и снижая тяжесть кровопотери. Сила исцеления растёт с пси-чувствительностью и навыком медицины заклинателя.\n\nУникальная способность: в любой момент времени может принадлежать только 1 живому поселенцу в колонии (лучшему лекарю поселения при получении уровня пси-связи; если он погибнет, способность можно будет пробудить заново у нового лекаря). Требует минимум 2-й уровень пси-связи для применения.</description>
     <level>0</level>
+    <displayOrder>200</displayOrder>
     <iconPath>UI/Abilities/PsychicHeal</iconPath>
     <displayGizmoWhileUndrafted>True</displayGizmoWhileUndrafted>
     <disableGizmoWhileUndrafted>False</disableGizmoWhileUndrafted>
@@ -26,6 +28,8 @@
         <canTargetBuildings>False</canTargetBuildings>
         <canTargetHumans>True</canTargetHumans>
         <canTargetAnimals>True</canTargetAnimals>
+        <canTargetSubhumans>True</canTargetSubhumans>
+        <canTargetEntities>False</canTargetEntities>
         <canTargetMechs>False</canTargetMechs>
       </targetParams>
     </verbProperties>
@@ -35,6 +39,54 @@
         <baseHealAmount>24</baseHealAmount>
         <bloodLossReduction>0.25</bloodLossReduction>
         <baseTendQuality>0.75</baseTendQuality>
+        <psychic>True</psychic>
+        <applicableToMechs>False</applicableToMechs>
+        <availableWhenTargetIsWounded>True</availableWhenTargetIsWounded>
+      </li>
+      <li Class="CompProperties_AbilityFleckOnTarget">
+        <fleckDef>PsycastPsychicEffect</fleckDef>
+      </li>
+    </comps>
+  </AbilityDef>
+
+  <!-- Высший пси-хилл (6-й последний уровень пси-связи, 100% у носителя обычного пси-исцеления) -->
+  <AbilityDef ParentName="PsycastBase">
+    <defName>Psycast_UltraPsychicHeal</defName>
+    <label>ультра-исцеление</label>
+    <description>Высший архо-псионический импульс 6-го уровня, полностью перестраивающий ткани живого существа: восстанавливает утраченные естественные органы и конечности (не затрагивая установленную бионику и импланты), навсегда убирает любые шрамы (включая шрамы мозга и глаз), мгновенно заживляет свежие ранения и излечивает болезни, инфекции, кровопотерю и хронические недуги.\n\nПробуждается со 100% вероятностью на 6-м (максимальном) уровне пси-связи у того поселенца, который уже владеет «Пси-исцелением». Обе способности могут принадлежать только 1 живому поселенцу в колонии (в случае его гибели их сможет заново получить новый лучший лекарь).</description>
+    <level>0</level>
+    <displayOrder>600</displayOrder>
+    <iconPath>UI/Abilities/UltraPsychicHeal</iconPath>
+    <displayGizmoWhileUndrafted>True</displayGizmoWhileUndrafted>
+    <disableGizmoWhileUndrafted>False</disableGizmoWhileUndrafted>
+    <hostile>False</hostile>
+    <casterMustBeCapableOfViolence>False</casterMustBeCapableOfViolence>
+    <cooldownTicksRange>1800</cooldownTicksRange>
+    <statBases>
+      <Ability_EntropyGain>75</Ability_EntropyGain>
+      <Ability_PsyfocusCost>0.20</Ability_PsyfocusCost>
+      <Ability_Duration>0</Ability_Duration>
+    </statBases>
+    <verbProperties>
+      <warmupTime>1.5</warmupTime>
+      <range>14.9</range>
+      <targetParams>
+        <canTargetSelf>True</canTargetSelf>
+        <canTargetPawns>True</canTargetPawns>
+        <canTargetBuildings>False</canTargetBuildings>
+        <canTargetHumans>True</canTargetHumans>
+        <canTargetAnimals>True</canTargetAnimals>
+        <canTargetSubhumans>True</canTargetSubhumans>
+        <canTargetEntities>False</canTargetEntities>
+        <canTargetMechs>False</canTargetMechs>
+      </targetParams>
+    </verbProperties>
+    <comps>
+      <li Class="HostileEntropyDump.CompProperties_AbilityUltraPsychicHeal">
+        <requiredPsylinkLevel>6</requiredPsylinkLevel>
+        <restoreMissingParts>True</restoreMissingParts>
+        <curePermanentScars>True</curePermanentScars>
+        <cureChronicAndDiseases>True</cureChronicAndDiseases>
         <psychic>True</psychic>
         <applicableToMechs>False</applicableToMechs>
         <availableWhenTargetIsWounded>True</availableWhenTargetIsWounded>
