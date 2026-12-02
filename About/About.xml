@@ -3,7 +3,7 @@
   <name>Перенос перегрева + Ветки Лекаря и Бойца (Пси-классы)</name>
   <author>BaraAoi</author>
   <packageId>baraaoi.hostileentropydump</packageId>
-  <modVersion>1.4.0</modVersion>
+  <modVersion>1.4.1</modVersion>
   <url>https://github.com/BaraAoi/rimdota</url>
   <modIconPath IgnoreIfNoMatchingField="True">UI/HostileEntropyDumpIcon</modIconPath>
   <supportedVersions>
