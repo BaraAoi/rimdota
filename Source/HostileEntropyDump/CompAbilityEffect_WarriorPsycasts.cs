@@ -95,6 +95,11 @@ namespace HostileEntropyDump
 
         public static void ApplyDamageSafe(Thing target, DamageDef damageDef, float amount, float armorPenetration, Thing instigator, bool ignoreArmor)
         {
+            ApplyDamageToPartSafe(target, damageDef, amount, armorPenetration, instigator, null, ignoreArmor);
+        }
+
+        public static void ApplyDamageToPartSafe(Thing target, DamageDef damageDef, float amount, float armorPenetration, Thing instigator, BodyPartRecord hitPart, bool ignoreArmor)
+        {
             if (target == null || target.Destroyed || damageDef == null || amount <= 0.01f)
             {
                 return;
@@ -150,6 +155,10 @@ namespace HostileEntropyDump
             }
 
             DamageInfo dinfo = (DamageInfo)cachedDamageInfoCtor.Invoke(args);
+            if (hitPart != null)
+            {
+                dinfo.SetHitPart(hitPart);
+            }
             if (ignoreArmor)
             {
                 dinfo.SetIgnoreArmor(true);

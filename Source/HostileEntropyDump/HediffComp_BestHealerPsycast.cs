@@ -9,7 +9,7 @@ namespace HostileEntropyDump
     {
         public HostileEntropyDumpMod(ModContentPack content) : base(content)
         {
-            Log.Message("[HostileEntropyDump v1.4.2] Мод инициализирован (уникальные ветки Лекаря и Бойца активны).");
+            Log.Message("[HostileEntropyDump v1.5.0] Мод инициализирован (ветки Лекаря и Бойца + пси-ритуал «Поглощение жизненной силы» активны).");
         }
     }
 
@@ -278,7 +278,7 @@ namespace HostileEntropyDump
             {
                 if (logSummary)
                 {
-                    Log.Message("[HostileEntropyDump v1.4.2] Мир загружен: активных свободных псиоников пока нет (ветки Лекаря и Бойца пробудятся автоматически при получении пси-связи).");
+                    Log.Message("[HostileEntropyDump v1.5.0] Мир загружен: активных свободных псиоников пока нет (ветки Лекаря и Бойца пробудятся автоматически при получении пси-связи).");
                 }
                 return;
             }
@@ -421,7 +421,7 @@ namespace HostileEntropyDump
             {
                 string hName = healerChampion != null ? (healerChampion.LabelShortCap + " [пси " + GetEffectivePsylinkLevel(healerChampion) + "]") : "нет";
                 string wName = warriorChampion != null ? (warriorChampion.LabelShortCap + " [пси " + GetEffectivePsylinkLevel(warriorChampion) + "]") : "нет";
-                Log.Message("[HostileEntropyDump v1.4.2] Чемпионы колонии синхронизированы: Лекарь = " + hName + ", Боец = " + wName + ".");
+                Log.Message("[HostileEntropyDump v1.5.0] Чемпионы колонии синхронизированы: Лекарь = " + hName + ", Боец = " + wName + ".");
             }
         }
 

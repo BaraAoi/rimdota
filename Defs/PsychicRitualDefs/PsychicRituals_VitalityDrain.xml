@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <PsychicRitualRoleDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>VitalityDrainTarget</defName>
+    <label>жертва</label>
+    <description>Человек, чья жизненная сила будет поглощена и передана заклинателю. Подходят пленники, рабы, поверженные враги или поселенцы.</description>
+    <allowedCount>1</allowedCount>
+    <allowedConditions>Default, Downed, Prisoner, Sleeping, Bleeding, IdeoUnwilling, NoPsychicSensitivity</allowedConditions>
+    <applyPowerOffset>false</applyPowerOffset>
+  </PsychicRitualRoleDef>
+
+  <HostileEntropyDump.PsychicRitualDef_VitalityDrain MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>VitalityDrain</defName>
+    <label>поглощение жизненной силы</label>
+    <description>Тёмный биопсионический ритуал за биоферрит, вытягивающий жизненную силу из человека и навсегда передающий её заклинателю.\n\nКаждый поглощённый человек навсегда даёт заклинателю +10% ко всем показателям эффективности организма (сознание, движение, работа, зрение, слух, речь, приём пищи, дыхание, кровообращение, фильтрация крови, метаболизм), +10% к общей скорости работы и +10% к скорости обучения (суммируется до 10 человек / +100%), а также мгновенно залечивает свежие раны заклинателя.\n\nЖертва получает психическую травму мозга, впадает в тёмную кому и страдает от истощения жизненной силы.</description>
+    <outcomeDescription>При текущем качестве ритуала заклинатель навсегда получит +10% ко всем показателям эффективности и скорости обучения за поглощённого человека.</outcomeDescription>
+    <targetRole>VitalityDrainTarget</targetRole>
+    <chanterRole>ChanterAdvanced</chanterRole>
+    <hoursUntilOutcome>3</hoursUntilOutcome>
+    <cooldownHours>18</cooldownHours>
+    <requiredOffering>
+      <filter>
+        <thingDefs>
+          <li>Bioferrite</li>
+        </thingDefs>
+      </filter>
+      <count>25</count>
+    </requiredOffering>
+    <brainDamageRange>3~6</brainDamageRange>
+    <bonusPerStackPercent>0.10</bonusPerStackPercent>
+    <maxAbsorbedStacks>10</maxAbsorbedStacks>
+    <victimDebuffDays>15</victimDebuffDays>
+    <iconPath>UI/PsychicRituals/PsychicRitual_VitalityDrain</iconPath>
+  </HostileEntropyDump.PsychicRitualDef_VitalityDrain>
+
+</Defs>

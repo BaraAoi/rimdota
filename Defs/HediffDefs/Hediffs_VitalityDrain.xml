@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Постоянный накапливаемый эффект заклинателя (+10% эффективности всего и скорости обучения за каждого поглощённого человека, до 10 чел. / +100%) -->
+  <HediffDef>
+    <defName>Hediff_AbsorbedVitality</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>поглощённая жизненная сила</label>
+    <description>Поглощённая биопсионическая жизненная энергия людей, принесённых в жертву в тёмном ритуале за биоферрит. Каждая впитанная жизнь навсегда повышает эффективность всех функций организма, общую скорость работы и скорость обучения на +10% за человека (максимум до 10 человек / +100%).</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <duplicationAllowed>false</duplicationAllowed>
+    <initialSeverity>1</initialSeverity>
+    <minSeverity>0.1</minSeverity>
+    <maxSeverity>10</maxSeverity>
+    <defaultLabelColor>(0.96, 0.36, 0.52)</defaultLabelColor>
+    <stages>
+      <!-- 1 человек: +10% -->
+      <li>
+        <minSeverity>1</minSeverity>
+        <label>1 чел. (+10%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>0.10</offset></li>
+          <li><capacity>Moving</capacity><offset>0.10</offset></li>
+          <li><capacity>Manipulation</capacity><offset>0.10</offset></li>
+          <li><capacity>Sight</capacity><offset>0.10</offset></li>
+          <li><capacity>Hearing</capacity><offset>0.10</offset></li>
+          <li><capacity>Talking</capacity><offset>0.10</offset></li>
+          <li><capacity>Eating</capacity><offset>0.10</offset></li>
+          <li><capacity>Breathing</capacity><offset>0.10</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>0.10</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>0.10</offset></li>
+          <li><capacity>Metabolism</capacity><offset>0.10</offset></li>
+        </capMods>
+        <statOffsets>
+          <WorkSpeedGlobal>0.10</WorkSpeedGlobal>
+          <GlobalLearningFactor>0.10</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+
+      <!-- 2 человека: +20% -->
+      <li>
+        <minSeverity>2</minSeverity>
+        <label>2 чел. (+20%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>0.20</offset></li>
+          <li><capacity>Moving</capacity><offset>0.20</offset></li>
+          <li><capacity>Manipulation</capacity><offset>0.20</offset></li>
+          <li><capacity>Sight</capacity><offset>0.20</offset></li>
+          <li><capacity>Hearing</capacity><offset>0.20</offset></li>
+          <li><capacity>Talking</capacity><offset>0.20</offset></li>
+          <li><capacity>Eating</capacity><offset>0.20</offset></li>
+          <li><capacity>Breathing</capacity><offset>0.20</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>0.20</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>0.20</offset></li>
+          <li><capacity>Metabolism</capacity><offset>0.20</offset></li>
+        </capMods>
+        <statOffsets>
+          <WorkSpeedGlobal>0.20</WorkSpeedGlobal>
+          <GlobalLearningFactor>0.20</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+
+      <!-- 3 человека: +30% -->
+      <li>
+        <minSeverity>3</minSeverity>
+        <label>3 чел. (+30%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>0.30</offset></li>
+          <li><capacity>Moving</capacity><offset>0.30</offset></li>
+          <li><capacity>Manipulation</capacity><offset>0.30</offset></li>
+          <li><capacity>Sight</capacity><offset>0.30</offset></li>
+          <li><capacity>Hearing</capacity><offset>0.30</offset></li>
+          <li><capacity>Talking</capacity><offset>0.30</offset></li>
+          <li><capacity>Eating</capacity><offset>0.30</offset></li>
+          <li><capacity>Breathing</capacity><offset>0.30</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>0.30</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>0.30</offset></li>
+          <li><capacity>Metabolism</capacity><offset>0.30</offset></li>
+        </capMods>
+        <statOffsets>
+          <WorkSpeedGlobal>0.30</WorkSpeedGlobal>
+          <GlobalLearningFactor>0.30</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+
+      <!-- 4 человека: +40% -->
+      <li>
+        <minSeverity>4</minSeverity>
+        <label>4 чел. (+40%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>0.40</offset></li>
+          <li><capacity>Moving</capacity><offset>0.40</offset></li>
+          <li><capacity>Manipulation</capacity><offset>0.40</offset></li>
+          <li><capacity>Sight</capacity><offset>0.40</offset></li>
+          <li><capacity>Hearing</capacity><offset>0.40</offset></li>
+          <li><capacity>Talking</capacity><offset>0.40</offset></li>
+          <li><capacity>Eating</capacity><offset>0.40</offset></li>
+          <li><capacity>Breathing</capacity><offset>0.40</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>0.40</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>0.40</offset></li>
+          <li><capacity>Metabolism</capacity><offset>0.40</offset></li>
+        </capMods>
+        <statOffsets>
+          <WorkSpeedGlobal>0.40</WorkSpeedGlobal>
+          <GlobalLearningFactor>0.40</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+
+      <!-- 5 человек: +50% -->
+      <li>
+        <minSeverity>5</minSeverity>
+        <label>5 чел. (+50%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>0.50</offset></li>
+          <li><capacity>Moving</capacity><offset>0.50</offset></li>
+          <li><capacity>Manipulation</capacity><offset>0.50</offset></li>
+          <li><capacity>Sight</capacity><offset>0.50</offset></li>
+          <li><capacity>Hearing</capacity><offset>0.50</offset></li>
+          <li><capacity>Talking</capacity><offset>0.50</offset></li>
+          <li><capacity>Eating</capacity><offset>0.50</offset></li>
+          <li><capacity>Breathing</capacity><offset>0.50</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>0.50</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>0.50</offset></li>
+          <li><capacity>Metabolism</capacity><offset>0.50</offset></li>
+        </capMods>
+        <statOffsets>
+          <WorkSpeedGlobal>0.50</WorkSpeedGlobal>
+          <GlobalLearningFactor>0.50</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+
+      <!-- 6 человек: +60% -->
+      <li>
+        <minSeverity>6</minSeverity>
+        <label>6 чел. (+60%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>0.60</offset></li>
+          <li><capacity>Moving</capacity><offset>0.60</offset></li>
+          <li><capacity>Manipulation</capacity><offset>0.60</offset></li>
+          <li><capacity>Sight</capacity><offset>0.60</offset></li>
+          <li><capacity>Hearing</capacity><offset>0.60</offset></li>
+          <li><capacity>Talking</capacity><offset>0.60</offset></li>
+          <li><capacity>Eating</capacity><offset>0.60</offset></li>
+          <li><capacity>Breathing</capacity><offset>0.60</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>0.60</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>0.60</offset></li>
+          <li><capacity>Metabolism</capacity><offset>0.60</offset></li>
+        </capMods>
+        <statOffsets>
+          <WorkSpeedGlobal>0.60</WorkSpeedGlobal>
+          <GlobalLearningFactor>0.60</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+
+      <!-- 7 человек: +70% -->
+      <li>
+        <minSeverity>7</minSeverity>
+        <label>7 чел. (+70%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>0.70</offset></li>
+          <li><capacity>Moving</capacity><offset>0.70</offset></li>
+          <li><capacity>Manipulation</capacity><offset>0.70</offset></li>
+          <li><capacity>Sight</capacity><offset>0.70</offset></li>
+          <li><capacity>Hearing</capacity><offset>0.70</offset></li>
+          <li><capacity>Talking</capacity><offset>0.70</offset></li>
+          <li><capacity>Eating</capacity><offset>0.70</offset></li>
+          <li><capacity>Breathing</capacity><offset>0.70</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>0.70</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>0.70</offset></li>
+          <li><capacity>Metabolism</capacity><offset>0.70</offset></li>
+        </capMods>
+        <statOffsets>
+          <WorkSpeedGlobal>0.70</WorkSpeedGlobal>
+          <GlobalLearningFactor>0.70</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+
+      <!-- 8 человек: +80% -->
+      <li>
+        <minSeverity>8</minSeverity>
+        <label>8 чел. (+80%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>0.80</offset></li>
+          <li><capacity>Moving</capacity><offset>0.80</offset></li>
+          <li><capacity>Manipulation</capacity><offset>0.80</offset></li>
+          <li><capacity>Sight</capacity><offset>0.80</offset></li>
+          <li><capacity>Hearing</capacity><offset>0.80</offset></li>
+          <li><capacity>Talking</capacity><offset>0.80</offset></li>
+          <li><capacity>Eating</capacity><offset>0.80</offset></li>
+          <li><capacity>Breathing</capacity><offset>0.80</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>0.80</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>0.80</offset></li>
+          <li><capacity>Metabolism</capacity><offset>0.80</offset></li>
+        </capMods>
+        <statOffsets>
+          <WorkSpeedGlobal>0.80</WorkSpeedGlobal>
+          <GlobalLearningFactor>0.80</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+
+      <!-- 9 человек: +90% -->
+      <li>
+        <minSeverity>9</minSeverity>
+        <label>9 чел. (+90%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>0.90</offset></li>
+          <li><capacity>Moving</capacity><offset>0.90</offset></li>
+          <li><capacity>Manipulation</capacity><offset>0.90</offset></li>
+          <li><capacity>Sight</capacity><offset>0.90</offset></li>
+          <li><capacity>Hearing</capacity><offset>0.90</offset></li>
+          <li><capacity>Talking</capacity><offset>0.90</offset></li>
+          <li><capacity>Eating</capacity><offset>0.90</offset></li>
+          <li><capacity>Breathing</capacity><offset>0.90</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>0.90</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>0.90</offset></li>
+          <li><capacity>Metabolism</capacity><offset>0.90</offset></li>
+        </capMods>
+        <statOffsets>
+          <WorkSpeedGlobal>0.90</WorkSpeedGlobal>
+          <GlobalLearningFactor>0.90</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+
+      <!-- 10 человек: +100% -->
+      <li>
+        <minSeverity>10</minSeverity>
+        <label>10 чел. (+100%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>1.00</offset></li>
+          <li><capacity>Moving</capacity><offset>1.00</offset></li>
+          <li><capacity>Manipulation</capacity><offset>1.00</offset></li>
+          <li><capacity>Sight</capacity><offset>1.00</offset></li>
+          <li><capacity>Hearing</capacity><offset>1.00</offset></li>
+          <li><capacity>Talking</capacity><offset>1.00</offset></li>
+          <li><capacity>Eating</capacity><offset>1.00</offset></li>
+          <li><capacity>Breathing</capacity><offset>1.00</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>1.00</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>1.00</offset></li>
+          <li><capacity>Metabolism</capacity><offset>1.00</offset></li>
+        </capMods>
+        <statOffsets>
+          <WorkSpeedGlobal>1.00</WorkSpeedGlobal>
+          <GlobalLearningFactor>1.00</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+  <!-- Истощение на выжившей жертве ритуала (не позволяет повторно выкачивать жизненную силу из одного и того же человека подряд) -->
+  <HediffDef>
+    <defName>Hediff_VitalityDrained</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>истощённая жизненная сила</label>
+    <description>Жизненная сила этого человека была вытянута тёмным псионическим ритуалом за биоферрит. Организм глубоко ослаблен и не может повторно служить источником жизненной силы до полного естественного восстановления.</description>
+    <isBad>true</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <duplicationAllowed>false</duplicationAllowed>
+    <defaultLabelColor>(0.72, 0.35, 0.35)</defaultLabelColor>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>900000</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+      <li Class="HediffCompProperties_DisappearsOnDeath" />
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>-0.35</offset></li>
+          <li><capacity>Moving</capacity><offset>-0.35</offset></li>
+          <li><capacity>Manipulation</capacity><offset>-0.35</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>-0.25</offset></li>
+        </capMods>
+        <statOffsets>
+          <WorkSpeedGlobal>-0.35</WorkSpeedGlobal>
+          <GlobalLearningFactor>-0.35</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
+</Defs>
