@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -39,7 +40,7 @@ namespace HostileEntropyDump
                 return 0;
             }
             Hediff existing = pawn.health.hediffSet.GetFirstHediffOfDef(absorbedDef, false);
-            if (existing == null || existing.Severity <= 0.01f)
+            if (existing == null || existing.Severity <= 0.005f)
             {
                 return 0;
             }
@@ -66,15 +67,32 @@ namespace HostileEntropyDump
         public override List<PsychicRitualToil> CreateToils(PsychicRitual psychicRitual, PsychicRitualGraph parent)
         {
             List<PsychicRitualToil> list = base.CreateToils(psychicRitual, parent);
+
+            // Убираем завершающую паузу PsychicRitualToil_Wait(120), чтобы поглощение срабатывало
+            // мгновенно в момент завершения призыва — до того, как участники прервут ритуальную позу или покинут круг.
+            if (list.Count > 0 && list[list.Count - 1] is PsychicRitualToil_Wait)
+            {
+                list.RemoveAt(list.Count - 1);
+            }
+
+            Pawn initialInvoker = (psychicRitual != null && psychicRitual.assignments != null && InvokerRole != null)
+                ? psychicRitual.assignments.FirstAssignedPawn(InvokerRole)
+                : null;
+            Pawn initialTarget = (psychicRitual != null && psychicRitual.assignments != null && TargetRole != null)
+                ? psychicRitual.assignments.FirstAssignedPawn(TargetRole)
+                : null;
+
             list.Add(new PsychicRitualToil_VitalityDrain(
                 InvokerRole,
                 TargetRole,
+                initialInvoker,
+                initialTarget,
                 brainDamageRange,
                 bonusPerStackPercent,
                 maxAbsorbedStacks,
                 victimDebuffDays
             ));
-            list.Add(new PsychicRitualToil_TargetCleanup(InvokerRole, TargetRole));
+
             return list;
         }
 
@@ -100,7 +118,7 @@ namespace HostileEntropyDump
 
             if (invoker != null && target != null && invoker == target)
             {
-                issues.Add("Заклинатель не может поглотить собственную жизненную силу.");
+                issues.Add("Заклинатель не может поглотить самого себя.");
             }
 
             int maxStacks = maxAbsorbedStacks > 0 ? maxAbsorbedStacks : 10;
@@ -110,16 +128,9 @@ namespace HostileEntropyDump
                 issues.Add(invoker.LabelShortCap + " уже достиг(ла) предела поглощённой жизненной силы (" + maxStacks + " чел., +" + (maxStacks * stepPct) + "%).");
             }
 
-            if (target != null)
+            if (target != null && (target.RaceProps == null || !target.RaceProps.Humanlike))
             {
-                if (target.RaceProps == null || !target.RaceProps.Humanlike)
-                {
-                    issues.Add("Жертвой ритуала должен быть человек.");
-                }
-                else if (IsVictimAlreadyDrained(target))
-                {
-                    issues.Add("Жизненная сила " + target.LabelShortCap + " уже истощена предыдущим ритуалом.");
-                }
+                issues.Add("Жертвой ритуала должен быть человек (гуманоид).");
             }
 
             return issues;
@@ -155,7 +166,7 @@ namespace HostileEntropyDump
             }
 
             string targetName = target != null ? target.LabelShortCap : "Жертва";
-            result += "\n\n" + targetName + " получит психическую травму мозга, впадёт в тёмную кому и получит истощение жизненной силы на " + RoundPos(victimDebuffDays) + " дн.";
+            result += "\n\nПо завершении ритуала и тело, и кости " + (target != null ? targetName : "жертвы") + " будут полностью поглощены без остатка (экипировка и одежда останутся на земле).";
 
             return result;
         }
@@ -165,10 +176,13 @@ namespace HostileEntropyDump
     {
         public PsychicRitualRoleDef invokerRole;
         public PsychicRitualRoleDef targetRole;
+        public Pawn cachedInvoker;
+        public Pawn cachedTarget;
         public FloatRange brainDamageRange = new FloatRange(3f, 6f);
         public float bonusPerStackPercent = 0.10f;
         public int maxAbsorbedStacks = 10;
         public float victimDebuffDays = 15f;
+        private bool outcomeApplied;
 
         protected PsychicRitualToil_VitalityDrain()
         {
@@ -177,6 +191,8 @@ namespace HostileEntropyDump
         public PsychicRitualToil_VitalityDrain(
             PsychicRitualRoleDef invokerRole,
             PsychicRitualRoleDef targetRole,
+            Pawn initialInvoker,
+            Pawn initialTarget,
             FloatRange brainDamageRange,
             float bonusPerStackPercent,
             int maxAbsorbedStacks,
@@ -184,209 +200,516 @@ namespace HostileEntropyDump
         {
             this.invokerRole = invokerRole;
             this.targetRole = targetRole;
+            this.cachedInvoker = initialInvoker;
+            this.cachedTarget = initialTarget;
             this.brainDamageRange = brainDamageRange;
             this.bonusPerStackPercent = bonusPerStackPercent;
             this.maxAbsorbedStacks = maxAbsorbedStacks;
             this.victimDebuffDays = victimDebuffDays;
+            this.outcomeApplied = false;
         }
 
         public override void Start(PsychicRitual psychicRitual, PsychicRitualGraph parent)
         {
             base.Start(psychicRitual, parent);
-            if (psychicRitual == null || psychicRitual.assignments == null)
+            if (outcomeApplied)
             {
                 return;
             }
+            outcomeApplied = true;
 
-            Pawn invoker = invokerRole != null ? psychicRitual.assignments.FirstAssignedPawn(invokerRole) : null;
-            Pawn target = targetRole != null ? psychicRitual.assignments.FirstAssignedPawn(targetRole) : null;
+            Pawn invoker = null;
+            Pawn target = null;
+            if (psychicRitual != null && psychicRitual.assignments != null)
+            {
+                if (invokerRole != null)
+                {
+                    invoker = psychicRitual.assignments.FirstAssignedPawn(invokerRole);
+                }
+                if (targetRole != null)
+                {
+                    target = psychicRitual.assignments.FirstAssignedPawn(targetRole);
+                }
+            }
+
+            if (invoker == null)
+            {
+                invoker = cachedInvoker;
+            }
+            if (target == null)
+            {
+                target = cachedTarget;
+            }
+
+            float quality = psychicRitual != null ? PsychicRitualDef_VitalityDrain.Clamp01(psychicRitual.PowerPercent) : 0.5f;
+            PsychicRitualDef ritualDef = psychicRitual != null ? psychicRitual.def : null;
+            Map map = null;
+            if (invoker != null && invoker.MapHeld != null)
+            {
+                map = invoker.MapHeld;
+            }
+            else if (target != null && target.MapHeld != null)
+            {
+                map = target.MapHeld;
+            }
+            else if (psychicRitual != null)
+            {
+                map = psychicRitual.Map;
+            }
+
             if (invoker == null || target == null)
             {
+                ReleaseRitualSafe(psychicRitual, null);
+                Log.Warning("[HostileEntropyDump] Ритуал «Поглощение жизненной силы»: не удалось определить заклинателя или жертву при завершении.");
                 return;
             }
 
-            ApplyOutcome(psychicRitual, invoker, target);
+            string targetLabel = !string.IsNullOrEmpty(target.LabelShortCap) ? target.LabelShortCap : "Жертва";
+            IntVec3 targetCell = target.PositionHeld;
+            bool targetWasSpawned = target.Spawned;
+            Vector3 targetDrawPos = targetWasSpawned ? target.DrawPos : targetCell.ToVector3Shifted();
+
+            // Сначала аккуратно освобождаем всех участников и постройки от ритуального Lord,
+            // чтобы последующая гибель и полное поглощение тела и костей жертвы не сбивали завершение ритуала.
+            ReleaseRitualSafe(psychicRitual, target);
+
+            ApplyOutcome(psychicRitual, ritualDef, map, quality, invoker, target, targetLabel, targetCell, targetDrawPos, targetWasSpawned);
         }
 
-        public void ApplyOutcome(PsychicRitual psychicRitual, Pawn invoker, Pawn target)
+        public void ApplyOutcome(
+            PsychicRitual psychicRitual,
+            PsychicRitualDef ritualDef,
+            Map map,
+            float quality,
+            Pawn invoker,
+            Pawn target)
         {
-            float quality = psychicRitual != null ? PsychicRitualDef_VitalityDrain.Clamp01(psychicRitual.PowerPercent) : 0.5f;
+            string targetLabel = (target != null && !string.IsNullOrEmpty(target.LabelShortCap)) ? target.LabelShortCap : "Жертва";
+            IntVec3 targetCell = target != null ? target.PositionHeld : IntVec3.Invalid;
+            bool targetWasSpawned = target != null && target.Spawned;
+            Vector3 targetDrawPos = targetWasSpawned ? target.DrawPos : targetCell.ToVector3Shifted();
+            ApplyOutcome(psychicRitual, ritualDef, map, quality, invoker, target, targetLabel, targetCell, targetDrawPos, targetWasSpawned);
+        }
+
+        private void ApplyOutcome(
+            PsychicRitual psychicRitual,
+            PsychicRitualDef ritualDef,
+            Map map,
+            float quality,
+            Pawn invoker,
+            Pawn target,
+            string targetLabel,
+            IntVec3 targetCell,
+            Vector3 targetDrawPos,
+            bool targetWasSpawned)
+        {
             int maxStacks = maxAbsorbedStacks > 0 ? maxAbsorbedStacks : 10;
             int stepPct = PsychicRitualDef_VitalityDrain.RoundPos((bonusPerStackPercent > 0f ? bonusPerStackPercent : 0.10f) * 100f);
 
-            // 1. Вытягиваем жизненную силу из жертвы (психическая травма мозга + тёмный шок + истощение)
-            if (!target.Dead && target.health != null && target.health.hediffSet != null)
+            // 1. Гарантированно передаём поглощённую жизненную силу заклинателю (+10% эффективности всего и обучения за человека) + лечим его
+            int newStacks = PsychicRitualDef_VitalityDrain.GetAbsorbedStacks(invoker);
+            float healedHp = 0f;
+            try
             {
-                BodyPartRecord brain = target.health.hediffSet.GetBrain();
-                if (brain != null && DamageDefOf.Psychic != null)
-                {
-                    // Чем выше качество ритуала, тем точнее извлечение жизненной силы
-                    float rawBrainDmg = brainDamageRange.RandomInRange * (1.15f - 0.30f * quality);
-                    if (rawBrainDmg < 1.5f)
-                    {
-                        rawBrainDmg = 1.5f;
-                    }
-                    CombatPsycastUtility.ApplyDamageToPartSafe(target, DamageDefOf.Psychic, rawBrainDmg, 2f, invoker, brain, true);
-                }
+                newStacks = GrantInvokerAbsorbedVitality(invoker, maxStacks);
+                healedHp = HealInvokerWithDrainedVitality(invoker, 20f + 40f * quality);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("[HostileEntropyDump] Ошибка при усилении заклинателя в ритуале поглощения жизненной силы: " + ex);
             }
 
-            if (!target.Dead && target.health != null && target.health.hediffSet != null)
+            // 2. Визуальные эффекты биопсионического поглощения на карте
+            try
             {
-                if (HediffDefOf.DarkPsychicShock != null)
-                {
-                    Hediff shock = HediffMaker.MakeHediff(HediffDefOf.DarkPsychicShock, target, null);
-                    if (shock != null)
-                    {
-                        target.health.AddHediff(shock, null, null, null);
-                    }
-                }
-
-                HediffDef drainedDef = DefDatabase<HediffDef>.GetNamedSilentFail(PsychicRitualDef_VitalityDrain.DrainedHediffDefName);
-                if (drainedDef != null)
-                {
-                    int debuffTicks = PsychicRitualDef_VitalityDrain.RoundPos((victimDebuffDays > 0.5f ? victimDebuffDays : 15f) * 60000f);
-                    Hediff existingDrained = target.health.hediffSet.GetFirstHediffOfDef(drainedDef, false);
-                    if (existingDrained != null)
-                    {
-                        CombatPsycastUtility.SetDisappearsTicks(existingDrained, debuffTicks);
-                    }
-                    else
-                    {
-                        Hediff createdDrained = HediffMaker.MakeHediff(drainedDef, target, null);
-                        if (createdDrained != null)
-                        {
-                            CombatPsycastUtility.SetDisappearsTicks(createdDrained, debuffTicks);
-                            target.health.AddHediff(createdDrained, null, null, null);
-                        }
-                    }
-                }
-
-                if (target.needs != null && target.needs.mood != null && target.needs.mood.thoughts != null && target.needs.mood.thoughts.memories != null)
-                {
-                    if (ThoughtDefOf.PsychicRitualVictim != null)
-                    {
-                        target.needs.mood.thoughts.memories.TryGainMemory(ThoughtDefOf.PsychicRitualVictim, null, null);
-                    }
-                    if (ThoughtDefOf.UsedMeForPsychicRitual != null && psychicRitual != null && psychicRitual.assignments != null)
-                    {
-                        foreach (Pawn participant in psychicRitual.assignments.AllAssignedPawns)
-                        {
-                            if (participant != null && participant != target)
-                            {
-                                target.needs.mood.thoughts.memories.TryGainMemory(ThoughtDefOf.UsedMeForPsychicRitual, participant, null);
-                            }
-                        }
-                    }
-                }
+                SpawnAbsorptionVfxSafe(map, invoker, targetCell, targetDrawPos, targetWasSpawned, stepPct, newStacks);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[HostileEntropyDump] Предупреждение VFX ритуала поглощения жизненной силы: " + ex.Message);
             }
 
-            // 2. Передаём поглощённую жизненную силу заклинателю (+10% эффективности всего и скорости обучения за человека)
+            // 3. Последствия тёмного ритуала Anomaly (казнь пленника и чувство вины поселенцев) до уничтожения тела жертвы
+            try
+            {
+                RecordPrisonerExecutionSafe(target, invoker);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[HostileEntropyDump] Предупреждение учёта казни пленника: " + ex.Message);
+            }
+
+            try
+            {
+                RecordRitualGuiltSafe(ritualDef, map, target);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[HostileEntropyDump] Предупреждение наложения чувства вины за тёмный ритуал: " + ex.Message);
+            }
+
+            // 4. Полное поглощение и тела, и костей жертвы без остатка (экипировка падает на землю)
+            try
+            {
+                AbsorbVictimBodyAndBones(target, invoker, map, targetCell);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("[HostileEntropyDump] Ошибка при поглощении тела и костей жертвы: " + ex);
+            }
+
+            // 5. Уведомление и письмо об успешном поглощении
+            try
+            {
+                SendCompletionLetterSafe(ritualDef, invoker, targetLabel, newStacks, stepPct, healedHp);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[HostileEntropyDump] Предупреждение отправки письма ритуала: " + ex.Message);
+                SendFallbackMessageSafe(invoker, targetLabel, newStacks, stepPct);
+            }
+
+            Log.Message("[HostileEntropyDump] Ритуал «Поглощение жизненной силы» успешно завершён: " +
+                        invoker.LabelShortCap + " поглотил(а) тело и кости " + targetLabel +
+                        " (поглощено людей: " + newStacks + ", постоянный бонус: +" + (newStacks * stepPct) + "%).");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ReleaseRitualSafe(PsychicRitual psychicRitual, Pawn targetToUnassign)
+        {
+            if (psychicRitual == null)
+            {
+                return;
+            }
+            try
+            {
+                if (targetToUnassign != null && psychicRitual.assignments != null)
+                {
+                    psychicRitual.assignments.RemoveParticipant(targetToUnassign);
+                }
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                psychicRitual.ReleaseAllPawnsAndBuildings();
+            }
+            catch
+            {
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static int GrantInvokerAbsorbedVitality(Pawn invoker, int maxStacks)
+        {
             int prevStacks = PsychicRitualDef_VitalityDrain.GetAbsorbedStacks(invoker);
             int newStacks = prevStacks;
-            if (!invoker.Dead && invoker.health != null && invoker.health.hediffSet != null)
+            if (invoker == null || invoker.Dead || invoker.health == null || invoker.health.hediffSet == null)
             {
-                HediffDef absorbedDef = DefDatabase<HediffDef>.GetNamedSilentFail(PsychicRitualDef_VitalityDrain.AbsorbedHediffDefName);
-                if (absorbedDef != null)
+                return newStacks;
+            }
+
+            HediffDef absorbedDef = DefDatabase<HediffDef>.GetNamedSilentFail(PsychicRitualDef_VitalityDrain.AbsorbedHediffDefName);
+            if (absorbedDef == null)
+            {
+                Log.Error("[HostileEntropyDump] Не найден HediffDef '" + PsychicRitualDef_VitalityDrain.AbsorbedHediffDefName + "'.");
+                return newStacks;
+            }
+
+            Hediff existingAbsorbed = invoker.health.hediffSet.GetFirstHediffOfDef(absorbedDef, false);
+            if (existingAbsorbed == null)
+            {
+                newStacks = 1;
+                Hediff createdAbsorbed = HediffMaker.MakeHediff(absorbedDef, invoker, null);
+                if (createdAbsorbed != null)
                 {
-                    Hediff existingAbsorbed = invoker.health.hediffSet.GetFirstHediffOfDef(absorbedDef, false);
-                    if (existingAbsorbed == null)
+                    createdAbsorbed.Severity = 1f;
+                    invoker.health.AddHediff(createdAbsorbed, null, null, null);
+                }
+            }
+            else
+            {
+                newStacks = prevStacks + 1;
+                if (newStacks > maxStacks)
+                {
+                    newStacks = maxStacks;
+                }
+                existingAbsorbed.Severity = newStacks;
+            }
+
+            return newStacks;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void SpawnAbsorptionVfxSafe(
+            Map map,
+            Pawn invoker,
+            IntVec3 targetCell,
+            Vector3 targetDrawPos,
+            bool targetWasSpawned,
+            int stepPct,
+            int newStacks)
+        {
+            if (map == null)
+            {
+                return;
+            }
+
+            if (targetCell.IsValid && targetCell.InBounds(map))
+            {
+                if (FleckDefOf.PsycastAreaEffect != null)
+                {
+                    FleckMaker.Static(targetCell, map, FleckDefOf.PsycastAreaEffect, 2.2f);
+                }
+                FleckMaker.ThrowLightningGlow(targetDrawPos, map, 1.8f);
+            }
+
+            if (invoker != null && invoker.Spawned && invoker.Map == map)
+            {
+                if (targetWasSpawned && FleckDefOf.LineEMP != null)
+                {
+                    FleckMaker.ConnectingLine(targetDrawPos, invoker.DrawPos, FleckDefOf.LineEMP, map, 1.6f);
+                }
+                if (FleckDefOf.HealingCross != null)
+                {
+                    FleckMaker.ThrowMetaIcon(invoker.Position, map, FleckDefOf.HealingCross, 0.42f);
+                }
+                MoteMaker.ThrowText(
+                    invoker.DrawPos,
+                    map,
+                    "+" + stepPct + "% жизненная сила! (всего +" + (newStacks * stepPct) + "%)",
+                    new Color(0.96f, 0.32f, 0.48f),
+                    3.5f
+                );
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void RecordPrisonerExecutionSafe(Pawn target, Pawn invoker)
+        {
+            if (target == null || invoker == null)
+            {
+                return;
+            }
+            PsychicRitualUtility.RegisterAsExecutionIfPrisoner(target, invoker);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void RecordRitualGuiltSafe(PsychicRitualDef ritualDef, Map map, Pawn target)
+        {
+            if (ritualDef == null || map == null || map.mapPawns == null)
+            {
+                return;
+            }
+            List<Pawn> freeColonists = map.mapPawns.FreeColonistsSpawned;
+            if (freeColonists == null || freeColonists.Count == 0)
+            {
+                return;
+            }
+
+            List<Pawn> guiltRecipients = new List<Pawn>(freeColonists.Count);
+            for (int i = 0; i < freeColonists.Count; i++)
+            {
+                Pawn col = freeColonists[i];
+                if (col != null && col != target && !col.Dead)
+                {
+                    guiltRecipients.Add(col);
+                }
+            }
+
+            if (guiltRecipients.Count > 0)
+            {
+                PsychicRitualUtility.AddPsychicRitualGuiltToPawns(ritualDef, guiltRecipients);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void AbsorbVictimBodyAndBones(Pawn target, Pawn invoker, Map map, IntVec3 targetCell)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            // Убираем отказ от смерти (DeathRefusal), чтобы полностью поглощённое тело не могло воскреснуть из пустоты
+            RemoveDeathRefusalSafe(target);
+
+            // Сбрасываем неорганическую одежду, броню, оружие и предметы на землю в круге ритуала —
+            // поглощаются именно плоть, тело и кости жертвы
+            StripVictimSafe(target);
+
+            // Убиваем жертву корректно через движок RimWorld, чтобы обновились все связи, панели и статусы
+            if (!target.Dead)
+            {
+                KillVictimSafe(target, invoker);
+            }
+
+            // Полностью уничтожаем труп и скелет/кости жертвы без остатка
+            DestroyCorpseAndBonesSafe(target, map, targetCell);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void RemoveDeathRefusalSafe(Pawn target)
+        {
+            if (target.health == null || target.health.hediffSet == null || target.health.hediffSet.hediffs == null)
+            {
+                return;
+            }
+
+            List<Hediff> hediffs = target.health.hediffSet.hediffs;
+            for (int i = hediffs.Count - 1; i >= 0; i--)
+            {
+                Hediff h = hediffs[i];
+                if (h != null && h.def != null && !string.IsNullOrEmpty(h.def.defName) &&
+                    h.def.defName.StartsWith("DeathRefusal", StringComparison.Ordinal))
+                {
+                    target.health.RemoveHediff(h);
+                }
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void StripVictimSafe(Pawn target)
+        {
+            try
+            {
+                if (target.Spawned || target.Corpse != null)
+                {
+                    target.Strip(false);
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void KillVictimSafe(Pawn target, Pawn invoker)
+        {
+            try
+            {
+                BodyPartRecord brain = (target.health != null && target.health.hediffSet != null)
+                    ? target.health.hediffSet.GetBrain()
+                    : null;
+
+                if (DamageDefOf.Psychic != null)
+                {
+                    CombatPsycastUtility.ApplyDamageToPartSafe(target, DamageDefOf.Psychic, 9999f, 2f, invoker, brain, true);
+                }
+            }
+            catch
+            {
+            }
+
+            if (!target.Dead)
+            {
+                target.Kill(null, null);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void DestroyCorpseAndBonesSafe(Pawn target, Map map, IntVec3 targetCell)
+        {
+            // 1. Прямая ссылка target.Corpse
+            Corpse directCorpse = target.Corpse;
+            if (directCorpse != null && !directCorpse.Destroyed)
+            {
+                try
+                {
+                    if (directCorpse.AnythingToStrip())
                     {
-                        newStacks = 1;
-                        Hediff createdAbsorbed = HediffMaker.MakeHediff(absorbedDef, invoker, null);
-                        if (createdAbsorbed != null)
-                        {
-                            createdAbsorbed.Severity = 1f;
-                            invoker.health.AddHediff(createdAbsorbed, null, null, null);
-                        }
+                        directCorpse.Strip(false);
                     }
-                    else
+                }
+                catch
+                {
+                }
+                directCorpse.Destroy(DestroyMode.Vanish);
+            }
+
+            // 2. Дополнительная проверка клетки ритуала на случай нестандартного спавна трупа у модовых рас (AlienRaces)
+            if (map != null && targetCell.IsValid && targetCell.InBounds(map))
+            {
+                List<Thing> thingsAtCell = targetCell.GetThingList(map);
+                if (thingsAtCell != null)
+                {
+                    for (int i = thingsAtCell.Count - 1; i >= 0; i--)
                     {
-                        newStacks = prevStacks + 1;
-                        if (newStacks > maxStacks)
+                        Corpse cellCorpse = thingsAtCell[i] as Corpse;
+                        if (cellCorpse != null && !cellCorpse.Destroyed && cellCorpse.InnerPawn == target)
                         {
-                            newStacks = maxStacks;
+                            try
+                            {
+                                if (cellCorpse.AnythingToStrip())
+                                {
+                                    cellCorpse.Strip(false);
+                                }
+                            }
+                            catch
+                            {
+                            }
+                            cellCorpse.Destroy(DestroyMode.Vanish);
                         }
-                        existingAbsorbed.Severity = newStacks;
                     }
                 }
             }
 
-            // 3. Мгновенное восстановление ран и кровопотери заклинателя жизненной силой жертвы
-            float healedHp = HealInvokerWithDrainedVitality(invoker, 20f + 40f * quality);
-
-            // 4. Визуальные эффекты на карте
-            Map map = invoker.MapHeld != null ? invoker.MapHeld : (psychicRitual != null ? psychicRitual.Map : null);
-            if (map != null)
+            // 3. Если модовая раса не создала Corpse и оставила сам объект Pawn на карте — удаляем без следа
+            if (!target.Destroyed && target.Spawned)
             {
-                if (target.Spawned && target.Map == map && FleckDefOf.LineEMP != null && invoker.Spawned && invoker.Map == map)
+                target.Destroy(DestroyMode.Vanish);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void SendCompletionLetterSafe(
+            PsychicRitualDef ritualDef,
+            Pawn invoker,
+            string targetLabel,
+            int newStacks,
+            int stepPct,
+            float healedHp)
+        {
+            if (Current.Game == null || Find.LetterStack == null || LetterDefOf.PositiveEvent == null)
+            {
+                SendFallbackMessageSafe(invoker, targetLabel, newStacks, stepPct);
+                return;
+            }
+
+            string ritualLabel = (ritualDef != null && !string.IsNullOrEmpty(ritualDef.label))
+                ? ritualDef.label
+                : "поглощение жизненной силы";
+            string letterLabel = "Ритуал завершён: " + ritualLabel;
+            string letterText = invoker.LabelShortCap + " завершил(а) тёмный ритуал за биоферрит и полностью поглотил(а) жизненную силу, плоть и кости " + targetLabel + ".\n\n" +
+                                "Постоянный бонус " + invoker.LabelShortCap + " теперь составляет +" + (newStacks * stepPct) + "% (поглощено людей: " + newStacks + ") ко всем показателям эффективности организма, общей скорости работы и скорости обучения.";
+            if (healedHp >= 0.5f)
+            {
+                letterText += "\nБиопсионическая энергия жертвы также мгновенно исцелила " + PsychicRitualDef_VitalityDrain.RoundPos(healedHp) + " ед. повреждений заклинателя.";
+            }
+            letterText += "\n\nИ тело, и кости " + targetLabel + " растворились и были поглощены без остатка.";
+
+            Find.LetterStack.ReceiveLetter(letterLabel, letterText, LetterDefOf.PositiveEvent, invoker, null, null, null, null, 0, true);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void SendFallbackMessageSafe(Pawn invoker, string targetLabel, int newStacks, int stepPct)
+        {
+            try
+            {
+                if (MessageTypeDefOf.PositiveEvent != null)
                 {
-                    FleckMaker.ConnectingLine(target.DrawPos, invoker.DrawPos, FleckDefOf.LineEMP, map, 1.45f);
-                }
-                if (invoker.Spawned && invoker.Map == map)
-                {
-                    if (FleckDefOf.HealingCross != null)
-                    {
-                        FleckMaker.ThrowMetaIcon(invoker.Position, map, FleckDefOf.HealingCross, 0.42f);
-                    }
-                    MoteMaker.ThrowText(
-                        invoker.DrawPos,
-                        map,
-                        "+" + stepPct + "% жизненная сила! (всего +" + (newStacks * stepPct) + "%)",
-                        new Color(0.95f, 0.32f, 0.48f),
-                        3.2f
+                    Messages.Message(
+                        invoker.LabelShortCap + " поглотил(а) тело и кости " + targetLabel + ": постоянный бонус +" + (newStacks * stepPct) + "%!",
+                        invoker,
+                        MessageTypeDefOf.PositiveEvent,
+                        true
                     );
                 }
             }
-
-            // 5. Ванильные последствия Anomaly (казнь при гибели пленника, чувство вины от тёмного ритуала и письмо)
-            if (target.Dead)
+            catch
             {
-                PsychicRitualUtility.RegisterAsExecutionIfPrisoner(target, invoker);
-            }
-
-            if (psychicRitual != null && psychicRitual.def != null && psychicRitual.Map != null && psychicRitual.Map.mapPawns != null)
-            {
-                List<Pawn> freeColonists = psychicRitual.Map.mapPawns.FreeColonistsSpawned;
-                if (freeColonists != null)
-                {
-                    List<Pawn> guiltRecipients = new List<Pawn>(freeColonists.Count);
-                    for (int i = 0; i < freeColonists.Count; i++)
-                    {
-                        Pawn col = freeColonists[i];
-                        if (col != null && col != target)
-                        {
-                            guiltRecipients.Add(col);
-                        }
-                    }
-                    PsychicRitualUtility.AddPsychicRitualGuiltToPawns(psychicRitual.def, guiltRecipients);
-                }
-            }
-
-            if (Current.Game != null && Find.LetterStack != null && LetterDefOf.PositiveEvent != null)
-            {
-                string ritualLabel = (psychicRitual != null && psychicRitual.def != null && !string.IsNullOrEmpty(psychicRitual.def.label))
-                    ? psychicRitual.def.label
-                    : "поглощение жизненной силы";
-                string letterLabel = "Ритуал завершён: " + ritualLabel;
-                string letterText = invoker.LabelShortCap + " провёл(а) тёмный ритуал за биоферрит и поглотил(а) жизненную силу " + target.LabelShortCap + ".\n\n" +
-                                    "Постоянный бонус " + invoker.LabelShortCap + " теперь составляет +" + (newStacks * stepPct) + "% (поглощено людей: " + newStacks + ") ко всем показателям эффективности организма, общей скорости работы и скорости обучения.";
-                if (healedHp >= 0.5f)
-                {
-                    letterText += "\nЖизненная энергия жертвы также мгновенно исцелила " + PsychicRitualDef_VitalityDrain.RoundPos(healedHp) + " ед. повреждений заклинателя.";
-                }
-                if (target.Dead)
-                {
-                    letterText += "\n\n" + target.LabelShortCap + " не пережил(а) извлечение жизненной силы — мозг жертвы разрушен психическим импульсом.";
-                }
-                else
-                {
-                    letterText += "\n\n" + target.LabelShortCap + " выжил(а), но впал(а) в тёмную психическую кому с тяжёлым истощением жизненной силы.";
-                }
-
-                List<Pawn> lookPawns = new List<Pawn>(2);
-                lookPawns.Add(invoker);
-                lookPawns.Add(target);
-                Find.LetterStack.ReceiveLetter(letterLabel, letterText, LetterDefOf.PositiveEvent, new LookTargets(lookPawns), null, null, null, null, 0, true);
             }
         }
 
@@ -457,10 +780,13 @@ namespace HostileEntropyDump
             base.ExposeData();
             Scribe_Defs.Look(ref invokerRole, "invokerRole");
             Scribe_Defs.Look(ref targetRole, "targetRole");
+            Scribe_References.Look(ref cachedInvoker, "cachedInvoker", false);
+            Scribe_References.Look(ref cachedTarget, "cachedTarget", false);
             Scribe_Values.Look(ref brainDamageRange, "brainDamageRange", default(FloatRange), false);
             Scribe_Values.Look(ref bonusPerStackPercent, "bonusPerStackPercent", 0.10f, false);
             Scribe_Values.Look(ref maxAbsorbedStacks, "maxAbsorbedStacks", 10, false);
             Scribe_Values.Look(ref victimDebuffDays, "victimDebuffDays", 15f, false);
+            Scribe_Values.Look(ref outcomeApplied, "outcomeApplied", false, false);
         }
     }
 }

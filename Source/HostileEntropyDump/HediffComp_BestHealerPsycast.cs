@@ -9,7 +9,7 @@ namespace HostileEntropyDump
     {
         public HostileEntropyDumpMod(ModContentPack content) : base(content)
         {
-            Log.Message("[HostileEntropyDump v1.5.0] Мод инициализирован (ветки Лекаря и Бойца + пси-ритуал «Поглощение жизненной силы» активны).");
+            Log.Message("[HostileEntropyDump v1.5.1] Мод инициализирован (ветки Лекаря и Бойца + пси-ритуал полного поглощения жизненной силы активны).");
         }
     }
 

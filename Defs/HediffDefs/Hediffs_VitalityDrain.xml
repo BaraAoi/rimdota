@@ -6,18 +6,17 @@
     <defName>Hediff_AbsorbedVitality</defName>
     <hediffClass>HediffWithComps</hediffClass>
     <label>поглощённая жизненная сила</label>
-    <description>Поглощённая биопсионическая жизненная энергия людей, принесённых в жертву в тёмном ритуале за биоферрит. Каждая впитанная жизнь навсегда повышает эффективность всех функций организма, общую скорость работы и скорость обучения на +10% за человека (максимум до 10 человек / +100%).</description>
+    <description>Поглощённая биопсионическая энергия плоти, костей и жизненной силы людей, принесённых в жертву в тёмном ритуале за биоферрит. Каждая впитанная жизнь навсегда повышает эффективность всех функций организма, общую скорость работы и скорость обучения на +10% за человека (максимум до 10 человек / +100%).</description>
     <isBad>false</isBad>
     <everCurableByItem>false</everCurableByItem>
     <duplicationAllowed>false</duplicationAllowed>
     <initialSeverity>1</initialSeverity>
-    <minSeverity>0.1</minSeverity>
+    <minSeverity>0.01</minSeverity>
     <maxSeverity>10</maxSeverity>
     <defaultLabelColor>(0.96, 0.36, 0.52)</defaultLabelColor>
     <stages>
       <!-- 1 человек: +10% -->
       <li>
-        <minSeverity>1</minSeverity>
         <label>1 чел. (+10%)</label>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.10</offset></li>
@@ -40,7 +39,7 @@
 
       <!-- 2 человека: +20% -->
       <li>
-        <minSeverity>2</minSeverity>
+        <minSeverity>1.95</minSeverity>
         <label>2 чел. (+20%)</label>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.20</offset></li>
@@ -63,7 +62,7 @@
 
       <!-- 3 человека: +30% -->
       <li>
-        <minSeverity>3</minSeverity>
+        <minSeverity>2.95</minSeverity>
         <label>3 чел. (+30%)</label>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.30</offset></li>
@@ -86,7 +85,7 @@
 
       <!-- 4 человека: +40% -->
       <li>
-        <minSeverity>4</minSeverity>
+        <minSeverity>3.95</minSeverity>
         <label>4 чел. (+40%)</label>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.40</offset></li>
@@ -109,7 +108,7 @@
 
       <!-- 5 человек: +50% -->
       <li>
-        <minSeverity>5</minSeverity>
+        <minSeverity>4.95</minSeverity>
         <label>5 чел. (+50%)</label>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.50</offset></li>
@@ -132,7 +131,7 @@
 
       <!-- 6 человек: +60% -->
       <li>
-        <minSeverity>6</minSeverity>
+        <minSeverity>5.95</minSeverity>
         <label>6 чел. (+60%)</label>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.60</offset></li>
@@ -155,7 +154,7 @@
 
       <!-- 7 человек: +70% -->
       <li>
-        <minSeverity>7</minSeverity>
+        <minSeverity>6.95</minSeverity>
         <label>7 чел. (+70%)</label>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.70</offset></li>
@@ -178,7 +177,7 @@
 
       <!-- 8 человек: +80% -->
       <li>
-        <minSeverity>8</minSeverity>
+        <minSeverity>7.95</minSeverity>
         <label>8 чел. (+80%)</label>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.80</offset></li>
@@ -201,7 +200,7 @@
 
       <!-- 9 человек: +90% -->
       <li>
-        <minSeverity>9</minSeverity>
+        <minSeverity>8.95</minSeverity>
         <label>9 чел. (+90%)</label>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.90</offset></li>
@@ -222,10 +221,10 @@
         </statOffsets>
       </li>
 
-      <!-- 10 человек: +100% -->
+      <!-- 10 человек (максимум): +100% -->
       <li>
-        <minSeverity>10</minSeverity>
-        <label>10 чел. (+100%)</label>
+        <minSeverity>9.95</minSeverity>
+        <label>10 чел. (+100%, предел)</label>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>1.00</offset></li>
           <li><capacity>Moving</capacity><offset>1.00</offset></li>
@@ -247,34 +246,50 @@
     </stages>
   </HediffDef>
 
-  <!-- Истощение на выжившей жертве ритуала (не позволяет повторно выкачивать жизненную силу из одного и того же человека подряд) -->
+  <!-- Сохранено для обратной совместимости старых сохранений v1.5.0 -->
   <HediffDef>
     <defName>Hediff_VitalityDrained</defName>
     <hediffClass>HediffWithComps</hediffClass>
-    <label>истощённая жизненная сила</label>
-    <description>Жизненная сила этого человека была вытянута тёмным псионическим ритуалом за биоферрит. Организм глубоко ослаблен и не может повторно служить источником жизненной силы до полного естественного восстановления.</description>
+    <label>истощение жизненной силы</label>
+    <description>Жизненная энергия этого человека была вытянута тёмным биопсионическим ритуалом за биоферрит. Организм временно ослаблен.</description>
     <isBad>true</isBad>
     <everCurableByItem>false</everCurableByItem>
-    <duplicationAllowed>false</duplicationAllowed>
-    <defaultLabelColor>(0.72, 0.35, 0.35)</defaultLabelColor>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <defaultLabelColor>(0.55, 0.32, 0.42)</defaultLabelColor>
     <comps>
       <li Class="HediffCompProperties_Disappears">
-        <disappearsAfterTicks>900000</disappearsAfterTicks>
+        <disappearsAfterTicks>900000~900000</disappearsAfterTicks>
         <showRemainingTime>true</showRemainingTime>
       </li>
-      <li Class="HediffCompProperties_DisappearsOnDeath" />
     </comps>
     <stages>
       <li>
+        <painOffset>0.15</painOffset>
         <capMods>
-          <li><capacity>Consciousness</capacity><offset>-0.35</offset></li>
-          <li><capacity>Moving</capacity><offset>-0.35</offset></li>
-          <li><capacity>Manipulation</capacity><offset>-0.35</offset></li>
-          <li><capacity>BloodPumping</capacity><offset>-0.25</offset></li>
+          <li>
+            <capacity>Consciousness</capacity>
+            <offset>-0.25</offset>
+          </li>
+          <li>
+            <capacity>Moving</capacity>
+            <offset>-0.30</offset>
+          </li>
+          <li>
+            <capacity>Manipulation</capacity>
+            <offset>-0.30</offset>
+          </li>
+          <li>
+            <capacity>BloodPumping</capacity>
+            <offset>-0.15</offset>
+          </li>
+          <li>
+            <capacity>Metabolism</capacity>
+            <offset>-0.15</offset>
+          </li>
         </capMods>
         <statOffsets>
-          <WorkSpeedGlobal>-0.35</WorkSpeedGlobal>
-          <GlobalLearningFactor>-0.35</GlobalLearningFactor>
+          <GlobalLearningFactor>-0.30</GlobalLearningFactor>
         </statOffsets>
       </li>
     </stages>

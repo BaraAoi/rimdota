@@ -4,17 +4,17 @@
   <PsychicRitualRoleDef MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>VitalityDrainTarget</defName>
     <label>жертва</label>
-    <description>Человек, чья жизненная сила будет поглощена и передана заклинателю. Подходят пленники, рабы, поверженные враги или поселенцы.</description>
+    <description>Человек, чья жизненная сила, плоть и кости будут полностью поглощены и переданы заклинателю. Подходят пленники, рабы, поверженные враги или поселенцы.</description>
     <allowedCount>1</allowedCount>
-    <allowedConditions>Default, Downed, Prisoner, Sleeping, Bleeding, IdeoUnwilling, NoPsychicSensitivity</allowedConditions>
+    <allowedConditions>Default, Downed, Prisoner, Sleeping, Bleeding, Burning, MentalState, ExtremeTemperature, NonPlayerFaction, SubHuman, IdeoUnwilling, NoPsychicSensitivity</allowedConditions>
     <applyPowerOffset>false</applyPowerOffset>
   </PsychicRitualRoleDef>
 
   <HostileEntropyDump.PsychicRitualDef_VitalityDrain MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>VitalityDrain</defName>
     <label>поглощение жизненной силы</label>
-    <description>Тёмный биопсионический ритуал за биоферрит, вытягивающий жизненную силу из человека и навсегда передающий её заклинателю.\n\nКаждый поглощённый человек навсегда даёт заклинателю +10% ко всем показателям эффективности организма (сознание, движение, работа, зрение, слух, речь, приём пищи, дыхание, кровообращение, фильтрация крови, метаболизм), +10% к общей скорости работы и +10% к скорости обучения (суммируется до 10 человек / +100%), а также мгновенно залечивает свежие раны заклинателя.\n\nЖертва получает психическую травму мозга, впадает в тёмную кому и страдает от истощения жизненной силы.</description>
-    <outcomeDescription>При текущем качестве ритуала заклинатель навсегда получит +10% ко всем показателям эффективности и скорости обучения за поглощённого человека.</outcomeDescription>
+    <description>Тёмный биопсионический ритуал за биоферрит, полностью поглощающий жизненную силу, плоть и кости человека-жертвы и навсегда передающий их энергию заклинателю.\n\nКаждый поглощённый человек навсегда даёт заклинателю +10% ко всем показателям эффективности организма (сознание, движение, работа, зрение, слух, речь, приём пищи, дыхание, кровообращение, фильтрация крови, метаболизм), +10% к общей скорости работы и +10% к скорости обучения (суммируется до 10 человек / +100%), а также мгновенно залечивает свежие раны и кровопотерю заклинателя.\n\nВ конце ритуала и тело, и кости жертвы поглощаются без остатка (экипировка и одежда жертвы остаются на земле).</description>
+    <outcomeDescription>При текущем качестве ритуала заклинатель навсегда получит +10% ко всем показателям эффективности и скорости обучения за поглощённого человека, а тело и кости жертвы будут полностью поглощены.</outcomeDescription>
     <targetRole>VitalityDrainTarget</targetRole>
     <chanterRole>ChanterAdvanced</chanterRole>
     <hoursUntilOutcome>3</hoursUntilOutcome>
