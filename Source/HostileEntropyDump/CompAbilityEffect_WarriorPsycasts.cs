@@ -53,6 +53,10 @@ namespace HostileEntropyDump
 
         public static bool IsValidOffensiveSingleTarget(Pawn caster, Pawn victim, bool throwMessages)
         {
+            if (caster != null && SlaveExclusionUtility.IsSlavePawn(caster))
+            {
+                return false;
+            }
             if (victim == null || victim.Dead)
             {
                 return false;
@@ -61,11 +65,11 @@ namespace HostileEntropyDump
             {
                 return false;
             }
-            if (victim.IsSlave && (caster == null || !victim.HostileTo(caster)))
+            if (SlaveExclusionUtility.IsSlavePawn(victim))
             {
                 if (throwMessages)
                 {
-                    Messages.Message("Новые пси-способности не распространяются на рабов.", victim, MessageTypeDefOf.RejectInput, false);
+                    Messages.Message(SlaveExclusionUtility.SlaveTargetRejectMessage, victim, MessageTypeDefOf.RejectInput, false);
                 }
                 return false;
             }
@@ -86,7 +90,11 @@ namespace HostileEntropyDump
             {
                 return false;
             }
-            if (caster == null || candidate == caster)
+            if (SlaveExclusionUtility.IsSlavePawn(candidate))
+            {
+                return false;
+            }
+            if (caster == null || candidate == caster || SlaveExclusionUtility.IsSlavePawn(caster))
             {
                 return false;
             }
@@ -364,11 +372,23 @@ namespace HostileEntropyDump
             get { return (CompProperties_AbilityPsiLance)props; }
         }
 
+        public override bool ShouldHideGizmo
+        {
+            get
+            {
+                return parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn);
+            }
+        }
+
         public override bool CanCast
         {
             get
             {
                 if (!base.CanCast || parent == null || parent.pawn == null)
+                {
+                    return false;
+                }
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
                 {
                     return false;
                 }
@@ -381,6 +401,11 @@ namespace HostileEntropyDump
         {
             if (parent != null && parent.pawn != null)
             {
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+                {
+                    reason = SlaveExclusionUtility.SlaveCasterRejectMessage;
+                    return true;
+                }
                 int req = Props != null ? Props.requiredPsylinkLevel : 2;
                 int cur = HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn);
                 if (cur < req)
@@ -394,6 +419,10 @@ namespace HostileEntropyDump
 
         public override bool Valid(LocalTargetInfo target, bool throwMessages = false)
         {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
             if (!base.Valid(target, throwMessages))
             {
                 return false;
@@ -402,10 +431,35 @@ namespace HostileEntropyDump
             return CombatPsycastUtility.IsValidOffensiveSingleTarget(caster, target.Pawn, throwMessages);
         }
 
+        public override bool CanApplyOn(LocalTargetInfo target, LocalTargetInfo dest)
+        {
+            Pawn caster = parent != null ? parent.pawn : null;
+            if (!CombatPsycastUtility.IsValidOffensiveSingleTarget(caster, target.Pawn, false))
+            {
+                return false;
+            }
+            return base.CanApplyOn(target, dest);
+        }
+
+        public override bool AICanTargetNow(LocalTargetInfo target)
+        {
+            Pawn caster = parent != null ? parent.pawn : null;
+            if (!CombatPsycastUtility.IsValidOffensiveSingleTarget(caster, target.Pawn, false))
+            {
+                return false;
+            }
+            return base.AICanTargetNow(target);
+        }
+
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
             base.Apply(target, dest);
             Pawn caster = parent != null ? parent.pawn : null;
+            if (caster != null && SlaveExclusionUtility.IsSlavePawn(caster))
+            {
+                SlaveExclusionUtility.StripAllModAbilities(caster);
+                return;
+            }
             Pawn victim = target.Pawn;
             if (!CombatPsycastUtility.IsValidOffensiveSingleTarget(caster, victim, false))
             {
@@ -464,7 +518,7 @@ namespace HostileEntropyDump
             list.Add("Требуемый уровень пси-связи: " + requiredPsylinkLevel);
             list.Add("Максимум целей в цепи: до " + maxTargets + " врагов (скачок " + bounceRadius.ToString("0.0") + " кл.)");
             list.Add("Базовый урон 1-й цели: ~" + ((int)(baseDamage + 0.5f)) + " + ЭМИ " + ((int)(empDamage + 0.5f)));
-            list.Add("Оглушение: " + (stunTicks / 60f).ToString("0.0") + " сек. (союзников не задевает)");
+            list.Add("Оглушение: " + (stunTicks / 60f).ToString("0.0") + " сек. (союзников и рабов не задевает)");
             return list;
         }
     }
@@ -476,11 +530,23 @@ namespace HostileEntropyDump
             get { return (CompProperties_AbilityChainLightning)props; }
         }
 
+        public override bool ShouldHideGizmo
+        {
+            get
+            {
+                return parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn);
+            }
+        }
+
         public override bool CanCast
         {
             get
             {
                 if (!base.CanCast || parent == null || parent.pawn == null)
+                {
+                    return false;
+                }
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
                 {
                     return false;
                 }
@@ -493,6 +559,11 @@ namespace HostileEntropyDump
         {
             if (parent != null && parent.pawn != null)
             {
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+                {
+                    reason = SlaveExclusionUtility.SlaveCasterRejectMessage;
+                    return true;
+                }
                 int req = Props != null ? Props.requiredPsylinkLevel : 4;
                 int cur = HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn);
                 if (cur < req)
@@ -506,6 +577,10 @@ namespace HostileEntropyDump
 
         public override bool Valid(LocalTargetInfo target, bool throwMessages = false)
         {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
             if (!base.Valid(target, throwMessages))
             {
                 return false;
@@ -514,10 +589,35 @@ namespace HostileEntropyDump
             return CombatPsycastUtility.IsValidOffensiveSingleTarget(caster, target.Pawn, throwMessages);
         }
 
+        public override bool CanApplyOn(LocalTargetInfo target, LocalTargetInfo dest)
+        {
+            Pawn caster = parent != null ? parent.pawn : null;
+            if (!CombatPsycastUtility.IsValidOffensiveSingleTarget(caster, target.Pawn, false))
+            {
+                return false;
+            }
+            return base.CanApplyOn(target, dest);
+        }
+
+        public override bool AICanTargetNow(LocalTargetInfo target)
+        {
+            Pawn caster = parent != null ? parent.pawn : null;
+            if (!CombatPsycastUtility.IsValidOffensiveSingleTarget(caster, target.Pawn, false))
+            {
+                return false;
+            }
+            return base.AICanTargetNow(target);
+        }
+
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
             base.Apply(target, dest);
             Pawn caster = parent != null ? parent.pawn : null;
+            if (caster != null && SlaveExclusionUtility.IsSlavePawn(caster))
+            {
+                SlaveExclusionUtility.StripAllModAbilities(caster);
+                return;
+            }
             Pawn firstVictim = target.Pawn;
             if (!CombatPsycastUtility.IsValidOffensiveSingleTarget(caster, firstVictim, false))
             {
@@ -544,6 +644,10 @@ namespace HostileEntropyDump
 
             for (int hop = 0; hop < maxHops && current != null; hop++)
             {
+                if (SlaveExclusionUtility.IsSlavePawn(current))
+                {
+                    break;
+                }
                 hitPawns.Add(current);
                 IntVec3 curCell = current.PositionHeld;
                 Vector3 curDrawPos = current.DrawPos;
@@ -643,7 +747,7 @@ namespace HostileEntropyDump
         {
             List<string> list = new List<string>(4);
             list.Add("Требуемый уровень пси-связи: " + requiredPsylinkLevel);
-            list.Add("Кинетический урон по врагам: ~" + ((int)(baseDamage + 0.5f)) + " (союзников не задевает)");
+            list.Add("Кинетический урон по врагам: ~" + ((int)(baseDamage + 0.5f)) + " (союзников и рабов не задевает)");
             list.Add("Отбрасывание от эпицентра: до " + knockbackDistance + " клеток");
             list.Add("Оглушение врагов: " + (stunTicks / 60f).ToString("0.0") + " сек.");
             return list;
@@ -657,11 +761,23 @@ namespace HostileEntropyDump
             get { return (CompProperties_AbilityPsychicWave)props; }
         }
 
+        public override bool ShouldHideGizmo
+        {
+            get
+            {
+                return parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn);
+            }
+        }
+
         public override bool CanCast
         {
             get
             {
                 if (!base.CanCast || parent == null || parent.pawn == null)
+                {
+                    return false;
+                }
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
                 {
                     return false;
                 }
@@ -674,6 +790,11 @@ namespace HostileEntropyDump
         {
             if (parent != null && parent.pawn != null)
             {
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+                {
+                    reason = SlaveExclusionUtility.SlaveCasterRejectMessage;
+                    return true;
+                }
                 int req = Props != null ? Props.requiredPsylinkLevel : 5;
                 int cur = HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn);
                 if (cur < req)
@@ -687,14 +808,78 @@ namespace HostileEntropyDump
 
         public override bool Valid(LocalTargetInfo target, bool throwMessages = false)
         {
-            return target.IsValid;
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
+            if (!target.IsValid)
+            {
+                return false;
+            }
+            if (target.HasThing)
+            {
+                Pawn tp = target.Pawn;
+                if (tp != null && SlaveExclusionUtility.IsSlavePawn(tp))
+                {
+                    if (throwMessages)
+                    {
+                        Messages.Message(SlaveExclusionUtility.SlaveTargetRejectMessage, tp, MessageTypeDefOf.RejectInput, false);
+                    }
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public override bool CanApplyOn(LocalTargetInfo target, LocalTargetInfo dest)
+        {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
+            if (!target.IsValid)
+            {
+                return false;
+            }
+            if (target.HasThing)
+            {
+                Pawn tp = target.Pawn;
+                if (tp != null && SlaveExclusionUtility.IsSlavePawn(tp))
+                {
+                    return false;
+                }
+                return base.CanApplyOn(target, dest);
+            }
+            return true;
+        }
+
+        public override bool AICanTargetNow(LocalTargetInfo target)
+        {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
+            if (target.HasThing && target.Pawn != null && SlaveExclusionUtility.IsSlavePawn(target.Pawn))
+            {
+                return false;
+            }
+            return base.AICanTargetNow(target);
         }
 
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
             base.Apply(target, dest);
             Pawn caster = parent != null ? parent.pawn : null;
+            if (caster != null && SlaveExclusionUtility.IsSlavePawn(caster))
+            {
+                SlaveExclusionUtility.StripAllModAbilities(caster);
+                return;
+            }
             if (caster == null || caster.Map == null || !target.IsValid)
+            {
+                return;
+            }
+            if (target.HasThing && target.Pawn != null && SlaveExclusionUtility.IsSlavePawn(target.Pawn))
             {
                 return;
             }
@@ -730,7 +915,7 @@ namespace HostileEntropyDump
             for (int i = 0; i < hostiles.Count; i++)
             {
                 Pawn enemy = hostiles[i];
-                if (enemy == null || enemy.Dead || enemy.Destroyed)
+                if (enemy == null || enemy.Dead || enemy.Destroyed || SlaveExclusionUtility.IsSlavePawn(enemy))
                 {
                     continue;
                 }
@@ -772,7 +957,7 @@ namespace HostileEntropyDump
             List<string> list = new List<string>(4);
             list.Add("Требуемый уровень пси-связи: " + requiredPsylinkLevel);
             list.Add("Урон шторма по врагам: ~" + ((int)(baseDamage + 0.5f)) + " + ЭМИ " + ((int)(empDamage + 0.5f)));
-            list.Add("Оглушение: " + (stunTicks / 60f).ToString("0.0") + " сек. (союзники защищены)");
+            list.Add("Оглушение: " + (stunTicks / 60f).ToString("0.0") + " сек. (союзники и рабы не затрагиваются)");
             list.Add("Дебафф «Пси-выгорание синапсов»: -30% сознания, -45% движения, +25% боли");
             return list;
         }
@@ -785,11 +970,23 @@ namespace HostileEntropyDump
             get { return (CompProperties_AbilityPsiStorm)props; }
         }
 
+        public override bool ShouldHideGizmo
+        {
+            get
+            {
+                return parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn);
+            }
+        }
+
         public override bool CanCast
         {
             get
             {
                 if (!base.CanCast || parent == null || parent.pawn == null)
+                {
+                    return false;
+                }
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
                 {
                     return false;
                 }
@@ -802,6 +999,11 @@ namespace HostileEntropyDump
         {
             if (parent != null && parent.pawn != null)
             {
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+                {
+                    reason = SlaveExclusionUtility.SlaveCasterRejectMessage;
+                    return true;
+                }
                 int req = Props != null ? Props.requiredPsylinkLevel : 6;
                 int cur = HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn);
                 if (cur < req)
@@ -815,14 +1017,78 @@ namespace HostileEntropyDump
 
         public override bool Valid(LocalTargetInfo target, bool throwMessages = false)
         {
-            return target.IsValid;
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
+            if (!target.IsValid)
+            {
+                return false;
+            }
+            if (target.HasThing)
+            {
+                Pawn tp = target.Pawn;
+                if (tp != null && SlaveExclusionUtility.IsSlavePawn(tp))
+                {
+                    if (throwMessages)
+                    {
+                        Messages.Message(SlaveExclusionUtility.SlaveTargetRejectMessage, tp, MessageTypeDefOf.RejectInput, false);
+                    }
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public override bool CanApplyOn(LocalTargetInfo target, LocalTargetInfo dest)
+        {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
+            if (!target.IsValid)
+            {
+                return false;
+            }
+            if (target.HasThing)
+            {
+                Pawn tp = target.Pawn;
+                if (tp != null && SlaveExclusionUtility.IsSlavePawn(tp))
+                {
+                    return false;
+                }
+                return base.CanApplyOn(target, dest);
+            }
+            return true;
+        }
+
+        public override bool AICanTargetNow(LocalTargetInfo target)
+        {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
+            if (target.HasThing && target.Pawn != null && SlaveExclusionUtility.IsSlavePawn(target.Pawn))
+            {
+                return false;
+            }
+            return base.AICanTargetNow(target);
         }
 
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
             base.Apply(target, dest);
             Pawn caster = parent != null ? parent.pawn : null;
+            if (caster != null && SlaveExclusionUtility.IsSlavePawn(caster))
+            {
+                SlaveExclusionUtility.StripAllModAbilities(caster);
+                return;
+            }
             if (caster == null || caster.Map == null || !target.IsValid)
+            {
+                return;
+            }
+            if (target.HasThing && target.Pawn != null && SlaveExclusionUtility.IsSlavePawn(target.Pawn))
             {
                 return;
             }
@@ -863,7 +1129,7 @@ namespace HostileEntropyDump
             for (int i = 0; i < hostiles.Count; i++)
             {
                 Pawn enemy = hostiles[i];
-                if (enemy == null || enemy.Dead || enemy.Destroyed)
+                if (enemy == null || enemy.Dead || enemy.Destroyed || SlaveExclusionUtility.IsSlavePawn(enemy))
                 {
                     continue;
                 }

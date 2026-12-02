@@ -9,7 +9,285 @@ namespace HostileEntropyDump
     {
         public HostileEntropyDumpMod(ModContentPack content) : base(content)
         {
-            Log.Message("[HostileEntropyDump v1.5.2] Мод инициализирован (ветки Лекаря и Бойца + пси-ритуал полного поглощения жизненной силы и психочувствительности активны).");
+            Log.Message("[HostileEntropyDump v1.5.3] Мод инициализирован (ветки Лекаря и Бойца, ритуал поглощения жизненной силы и полное исключение рабов активны).");
+        }
+    }
+
+    [StaticConstructorOnStartup]
+    public static class SlaveExclusionStartup
+    {
+        static SlaveExclusionStartup()
+        {
+            SlaveExclusionUtility.EnsureStartupExclusionsApplied();
+        }
+    }
+
+    public static class SlaveExclusionUtility
+    {
+        public const string SlaveTargetRejectMessage = "Способности не действуют на рабов.";
+        public const string SlaveCasterRejectMessage = "Рабы не считаются за пешек поселения и не могут владеть новыми способностями.";
+
+        public static readonly string[] ModClassAbilityDefNames = new string[]
+        {
+            "Psycast_PsychicHeal",
+            "Psycast_VitalityPulse",
+            "Psycast_UltraPsychicHeal",
+            "Psycast_PsiLance",
+            "Psycast_ChainLightning",
+            "Psycast_PsychicWave",
+            "Psycast_PsiStorm"
+        };
+
+        public static readonly string[] AllSlaveExcludedAbilityDefNames = new string[]
+        {
+            "EntropyDump",
+            "Psycast_PsychicHeal",
+            "Psycast_VitalityPulse",
+            "Psycast_UltraPsychicHeal",
+            "Psycast_PsiLance",
+            "Psycast_ChainLightning",
+            "Psycast_PsychicWave",
+            "Psycast_PsiStorm"
+        };
+
+        private static readonly List<TargetingParameters> patchedTargetParams = new List<TargetingParameters>(16);
+
+        public static bool IsSlavePawn(Pawn p)
+        {
+            if (p == null)
+            {
+                return false;
+            }
+            if (p.IsSlave || p.IsSlaveOfColony || p.SlaveFaction != null)
+            {
+                return true;
+            }
+            if (p.guest != null && p.guest.IsSlave)
+            {
+                return true;
+            }
+            if (p.health != null && p.health.hediffSet != null && p.health.hediffSet.hediffs != null)
+            {
+                List<Hediff> hediffs = p.health.hediffSet.hediffs;
+                for (int i = 0; i < hediffs.Count; i++)
+                {
+                    Hediff h = hediffs[i];
+                    if (h != null && h.def != null && !string.IsNullOrEmpty(h.def.defName))
+                    {
+                        string dn = h.def.defName;
+                        if (dn == "Enslaved" ||
+                            dn == "SlaveCollar" ||
+                            dn.StartsWith("SimpleSlavery_", StringComparison.OrdinalIgnoreCase))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        public static bool IsNonSlaveTarget(TargetInfo targ)
+        {
+            Pawn p = targ.Thing as Pawn;
+            if (p != null && IsSlavePawn(p))
+            {
+                return false;
+            }
+            return true;
+        }
+
+        public static bool StripAllModAbilities(Pawn p)
+        {
+            if (p == null || p.abilities == null)
+            {
+                return false;
+            }
+            bool strippedAny = false;
+            for (int i = 0; i < ModClassAbilityDefNames.Length; i++)
+            {
+                AbilityDef def = DefDatabase<AbilityDef>.GetNamedSilentFail(ModClassAbilityDefNames[i]);
+                if (def != null && p.abilities.GetAbility(def, false) != null)
+                {
+                    p.abilities.RemoveAbility(def);
+                    strippedAny = true;
+                }
+            }
+            return strippedAny;
+        }
+
+        private static void PatchAbilityTargetParams(AbilityDef abDef)
+        {
+            if (abDef == null || abDef.verbProperties == null || abDef.verbProperties.targetParams == null)
+            {
+                return;
+            }
+            TargetingParameters tp = abDef.verbProperties.targetParams;
+            if (patchedTargetParams.Contains(tp))
+            {
+                return;
+            }
+            patchedTargetParams.Add(tp);
+            Predicate<TargetInfo> prevValidator = tp.validator;
+            if (prevValidator == null)
+            {
+                tp.validator = IsNonSlaveTarget;
+            }
+            else
+            {
+                tp.validator = delegate(TargetInfo targ)
+                {
+                    return IsNonSlaveTarget(targ) && prevValidator(targ);
+                };
+            }
+        }
+
+        public static void EnsureStartupExclusionsApplied()
+        {
+            // 1. Для всех пси-способностей и способностей мода (включая «Перенос перегрева») рабы буквально
+            //    не считаются за пешек при наведении курсора и поиске целей (TargetingParameters.validator).
+            for (int i = 0; i < AllSlaveExcludedAbilityDefNames.Length; i++)
+            {
+                PatchAbilityTargetParams(DefDatabase<AbilityDef>.GetNamedSilentFail(AllSlaveExcludedAbilityDefNames[i]));
+            }
+            List<AbilityDef> allAbilities = DefDatabase<AbilityDef>.AllDefsListForReading;
+            if (allAbilities != null)
+            {
+                for (int i = 0; i < allAbilities.Count; i++)
+                {
+                    AbilityDef abDef = allAbilities[i];
+                    if (abDef != null && abDef.IsPsycast)
+                    {
+                        PatchAbilityTargetParams(abDef);
+                    }
+                }
+            }
+
+            // 2. Автоматически сгенерированные движком пси-тренеры уникальных способностей мода (Psytrainer_Psycast_*)
+            //    скрываются из торговли/наград и блокируются для рабов и не-чемпионов.
+            for (int i = 0; i < ModClassAbilityDefNames.Length; i++)
+            {
+                string trainerDefName = "Psytrainer_" + ModClassAbilityDefNames[i];
+                ThingDef trainerDef = DefDatabase<ThingDef>.GetNamedSilentFail(trainerDefName);
+                if (trainerDef == null)
+                {
+                    continue;
+                }
+                trainerDef.tradeability = Tradeability.None;
+                if (trainerDef.tradeTags != null)
+                {
+                    trainerDef.tradeTags.Clear();
+                }
+                if (trainerDef.thingSetMakerTags != null)
+                {
+                    trainerDef.thingSetMakerTags.Clear();
+                }
+                if (trainerDef.comps != null)
+                {
+                    for (int c = 0; c < trainerDef.comps.Count; c++)
+                    {
+                        CompProperties_UseEffect_GainAbility gainProps = trainerDef.comps[c] as CompProperties_UseEffect_GainAbility;
+                        if (gainProps != null)
+                        {
+                            gainProps.compClass = typeof(CompUseEffect_GainModPsycast);
+                        }
+                    }
+                }
+            }
+
+            // 3. Все остальные пси-тренеры и нейроформер пси-связи (PsychicAmplifier) блокируются для рабов,
+            //    чтобы рабы ни при каких обстоятельствах не могли получить новые способности.
+            List<ThingDef> allThings = DefDatabase<ThingDef>.AllDefsListForReading;
+            if (allThings != null)
+            {
+                for (int i = 0; i < allThings.Count; i++)
+                {
+                    ThingDef td = allThings[i];
+                    if (td == null || td.comps == null)
+                    {
+                        continue;
+                    }
+                    for (int c = 0; c < td.comps.Count; c++)
+                    {
+                        CompProperties cp = td.comps[c];
+                        if (cp == null)
+                        {
+                            continue;
+                        }
+                        if (cp is CompProperties_UseEffect_GainAbility && cp.compClass == typeof(CompUseEffect_GainAbility))
+                        {
+                            cp.compClass = typeof(CompUseEffect_NoSlaveGainAbility);
+                        }
+                        else if (td.defName == "PsychicAmplifier" && cp.compClass == typeof(CompUseEffect_InstallImplant))
+                        {
+                            cp.compClass = typeof(CompUseEffect_NoSlaveInstallPsylink);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public class CompUseEffect_GainModPsycast : CompUseEffect_GainAbility
+    {
+        public override AcceptanceReport CanBeUsedBy(Pawn p)
+        {
+            if (p == null || SlaveExclusionUtility.IsSlavePawn(p))
+            {
+                return SlaveExclusionUtility.SlaveCasterRejectMessage;
+            }
+            return "Уникальные пси-способности Лекаря и Бойца колонии выдаются автоматически только свободным поселенцам-чемпионам.";
+        }
+
+        public override void DoEffect(Pawn user)
+        {
+            if (user == null || SlaveExclusionUtility.IsSlavePawn(user) || !HediffComp_BestHealerPsycast.IsTrueFreeColonist(user))
+            {
+                return;
+            }
+            HediffComp_BestHealerPsycast.SyncColonyChampions(false);
+        }
+    }
+
+    public class CompUseEffect_NoSlaveGainAbility : CompUseEffect_GainAbility
+    {
+        public override AcceptanceReport CanBeUsedBy(Pawn p)
+        {
+            if (p == null || SlaveExclusionUtility.IsSlavePawn(p))
+            {
+                return SlaveExclusionUtility.SlaveCasterRejectMessage;
+            }
+            return base.CanBeUsedBy(p);
+        }
+
+        public override void DoEffect(Pawn user)
+        {
+            if (user == null || SlaveExclusionUtility.IsSlavePawn(user))
+            {
+                return;
+            }
+            base.DoEffect(user);
+        }
+    }
+
+    public class CompUseEffect_NoSlaveInstallPsylink : CompUseEffect_InstallImplant
+    {
+        public override AcceptanceReport CanBeUsedBy(Pawn p)
+        {
+            if (p == null || SlaveExclusionUtility.IsSlavePawn(p))
+            {
+                return SlaveExclusionUtility.SlaveCasterRejectMessage;
+            }
+            return base.CanBeUsedBy(p);
+        }
+
+        public override void DoEffect(Pawn user)
+        {
+            if (user == null || SlaveExclusionUtility.IsSlavePawn(user))
+            {
+                return;
+            }
+            base.DoEffect(user);
         }
     }
 
@@ -26,18 +304,21 @@ namespace HostileEntropyDump
         {
             base.FinalizeInit();
             syncedOnFirstPlayFrame = false;
+            SlaveExclusionUtility.EnsureStartupExclusionsApplied();
             HediffComp_BestHealerPsycast.SyncColonyChampions(false);
         }
 
         public override void StartedNewGame()
         {
             base.StartedNewGame();
+            SlaveExclusionUtility.EnsureStartupExclusionsApplied();
             HediffComp_BestHealerPsycast.SyncColonyChampions(true);
         }
 
         public override void LoadedGame()
         {
             base.LoadedGame();
+            SlaveExclusionUtility.EnsureStartupExclusionsApplied();
             HediffComp_BestHealerPsycast.SyncColonyChampions(true);
         }
 
@@ -47,6 +328,7 @@ namespace HostileEntropyDump
             if (!syncedOnFirstPlayFrame && Current.ProgramState == ProgramState.Playing && Scribe.mode == LoadSaveMode.Inactive)
             {
                 syncedOnFirstPlayFrame = true;
+                SlaveExclusionUtility.EnsureStartupExclusionsApplied();
                 HediffComp_BestHealerPsycast.SyncColonyChampions(false);
             }
         }
@@ -96,6 +378,8 @@ namespace HostileEntropyDump
     {
         private int lastRecordedLevel = -1;
         private int tickCounter = 0;
+        private bool slaveSnapshotTaken = false;
+        private string knownSlaveAbilitiesCsv = "";
 
         public HediffCompProperties_BestHealerPsycast Props
         {
@@ -106,6 +390,8 @@ namespace HostileEntropyDump
         {
             base.CompExposeData();
             Scribe_Values.Look(ref lastRecordedLevel, "lastRecordedLevel", -1, false);
+            Scribe_Values.Look(ref slaveSnapshotTaken, "slaveSnapshotTaken", false, false);
+            Scribe_Values.Look(ref knownSlaveAbilitiesCsv, "knownSlaveAbilitiesCsv", "", false);
         }
 
         public override void CopyFrom(HediffComp other)
@@ -115,12 +401,71 @@ namespace HostileEntropyDump
             if (otherComp != null)
             {
                 lastRecordedLevel = otherComp.lastRecordedLevel;
+                slaveSnapshotTaken = otherComp.slaveSnapshotTaken;
+                knownSlaveAbilitiesCsv = otherComp.knownSlaveAbilitiesCsv;
+            }
+        }
+
+        private void SnapshotOrStripNewSlaveAbilities(Pawn p)
+        {
+            if (p == null || p.abilities == null || p.abilities.abilities == null)
+            {
+                return;
+            }
+            if (!slaveSnapshotTaken)
+            {
+                string csv = "|";
+                List<Ability> list = p.abilities.abilities;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    Ability ab = list[i];
+                    if (ab != null && ab.def != null && !string.IsNullOrEmpty(ab.def.defName))
+                    {
+                        csv = csv + ab.def.defName + "|";
+                    }
+                }
+                knownSlaveAbilitiesCsv = csv;
+                slaveSnapshotTaken = true;
+                return;
+            }
+
+            string allowed = knownSlaveAbilitiesCsv ?? "|";
+            List<Ability> cur = p.abilities.abilities;
+            for (int i = cur.Count - 1; i >= 0; i--)
+            {
+                Ability ab = cur[i];
+                if (ab == null || ab.def == null || string.IsNullOrEmpty(ab.def.defName))
+                {
+                    continue;
+                }
+                string token = "|" + ab.def.defName + "|";
+                if (allowed.IndexOf(token, StringComparison.Ordinal) < 0)
+                {
+                    p.abilities.RemoveAbility(ab.def);
+                }
             }
         }
 
         public override void CompPostPostAdd(DamageInfo? dinfo)
         {
             base.CompPostPostAdd(dinfo);
+            if (parent != null && Pawn != null)
+            {
+                if (SlaveExclusionUtility.IsSlavePawn(Pawn))
+                {
+                    SlaveExclusionUtility.StripAllModAbilities(Pawn);
+                    SnapshotOrStripNewSlaveAbilities(Pawn);
+                    Hediff_Psylink psylink = parent as Hediff_Psylink;
+                    if (psylink != null)
+                    {
+                        psylink.suppressPostAddLetter = true;
+                    }
+                }
+                else if (!IsTrueFreeColonist(Pawn))
+                {
+                    SlaveExclusionUtility.StripAllModAbilities(Pawn);
+                }
+            }
             Hediff_Level hl = parent as Hediff_Level;
             lastRecordedLevel = hl != null ? hl.level : 1;
             if (Current.ProgramState != ProgramState.Entry && Scribe.mode == LoadSaveMode.Inactive)
@@ -132,6 +477,26 @@ namespace HostileEntropyDump
         public override void CompPostTick(ref float severityAdjustment)
         {
             base.CompPostTick(ref severityAdjustment);
+            if (parent != null && Pawn != null && !IsTrueFreeColonist(Pawn))
+            {
+                bool strippedMod = SlaveExclusionUtility.StripAllModAbilities(Pawn);
+                if (SlaveExclusionUtility.IsSlavePawn(Pawn))
+                {
+                    SnapshotOrStripNewSlaveAbilities(Pawn);
+                }
+                if (strippedMod && Current.ProgramState == ProgramState.Playing && Scribe.mode == LoadSaveMode.Inactive)
+                {
+                    SyncColonyChampions(false);
+                }
+                return;
+            }
+
+            if (slaveSnapshotTaken)
+            {
+                slaveSnapshotTaken = false;
+                knownSlaveAbilitiesCsv = "";
+            }
+
             Hediff_Level hl = parent as Hediff_Level;
             if (hl == null)
             {
@@ -161,12 +526,18 @@ namespace HostileEntropyDump
 
         public static bool IsTrueFreeColonist(Pawn p)
         {
-            return p != null && !p.Dead && p.IsColonist && p.IsFreeColonist && !p.IsSlave;
+            return p != null
+                && !p.Dead
+                && p.IsColonist
+                && p.IsFreeColonist
+                && p.IsFreeNonSlaveColonist
+                && !p.IsPrisoner
+                && !SlaveExclusionUtility.IsSlavePawn(p);
         }
 
         public static int GetEffectivePsylinkLevel(Pawn p)
         {
-            if (p == null)
+            if (p == null || SlaveExclusionUtility.IsSlavePawn(p))
             {
                 return 0;
             }
@@ -234,7 +605,7 @@ namespace HostileEntropyDump
 
             List<Pawn> allPlayerPawns = CollectAllPlayerPawns();
 
-            // 1. Рабы и не-колонисты НИКОГДА не считаются за колонистов и немедленно теряют уникальные ветки.
+            // 1. Рабы и не-колонисты НИКОГДА не считаются за пешек поселения и мгновенно теряют любые новые способности.
             //    Пацифисты теряют боевую ветку, неспособные к медицине теряют ветку лекаря.
             List<Pawn> freePsycasters = new List<Pawn>();
             for (int i = 0; i < allPlayerPawns.Count; i++)
@@ -278,7 +649,7 @@ namespace HostileEntropyDump
             {
                 if (logSummary)
                 {
-                    Log.Message("[HostileEntropyDump v1.5.0] Мир загружен: активных свободных псиоников пока нет (ветки Лекаря и Бойца пробудятся автоматически при получении пси-связи).");
+                    Log.Message("[HostileEntropyDump v1.5.3] Мир загружен: активных свободных псиоников пока нет (рабы не учитываются; ветки Лекаря и Бойца пробудятся автоматически у свободных поселенцев).");
                 }
                 return;
             }
@@ -334,8 +705,8 @@ namespace HostileEntropyDump
                 warriorChampion = warriorHolders[0];
             }
 
-            // Если ранее в поселении был всего 1 псионик (и держал обе ветки), а теперь появился второй псионик —
-            // разделяем роли между двумя разными псиониками, чтобы в колонии были отдельные Лекарь и Боец.
+            // Если ранее в поселении был всего 1 свободный псионик (и держал обе ветки), а теперь появился второй свободный псионик —
+            // разделяем роли между двумя разными свободными псиониками (рабы не учитываются).
             if (healerChampion != null && healerChampion == warriorChampion && freePsycasters.Count >= 2)
             {
                 Pawn altHealer = FindBestHealerCandidate(freePsycasters, warriorChampion);
@@ -384,7 +755,7 @@ namespace HostileEntropyDump
                     warriorChampion = FindBestWarriorCandidate(freePsycasters, healerChampion);
                     if (warriorChampion == null)
                     {
-                        // Если в колонии всего 1 способный к бою псионик — выдаём ветку ему
+                        // Если в колонии всего 1 способный к бою свободный псионик — выдаём ветку ему
                         warriorChampion = FindBestWarriorCandidate(freePsycasters, null);
                     }
                 }
@@ -421,12 +792,16 @@ namespace HostileEntropyDump
             {
                 string hName = healerChampion != null ? (healerChampion.LabelShortCap + " [пси " + GetEffectivePsylinkLevel(healerChampion) + "]") : "нет";
                 string wName = warriorChampion != null ? (warriorChampion.LabelShortCap + " [пси " + GetEffectivePsylinkLevel(warriorChampion) + "]") : "нет";
-                Log.Message("[HostileEntropyDump v1.5.0] Чемпионы колонии синхронизированы: Лекарь = " + hName + ", Боец = " + wName + ".");
+                Log.Message("[HostileEntropyDump v1.5.3] Чемпионы колонии синхронизированы: Лекарь = " + hName + ", Боец = " + wName + ".");
             }
         }
 
         private static void SyncHealerAbilitiesOnChampion(Pawn pawn, AbilityDef healBase, AbilityDef healLvl5, AbilityDef healUlt)
         {
+            if (!IsTrueFreeColonist(pawn))
+            {
+                return;
+            }
             int curLvl = GetEffectivePsylinkLevel(pawn);
             if (pawn.abilities.GetAbility(healBase, false) == null)
             {
@@ -445,6 +820,10 @@ namespace HostileEntropyDump
 
         private static void SyncWarriorAbilitiesOnChampion(Pawn pawn, AbilityDef warBase, AbilityDef warLvl4, AbilityDef warLvl5, AbilityDef warUlt)
         {
+            if (!IsTrueFreeColonist(pawn))
+            {
+                return;
+            }
             int curLvl = GetEffectivePsylinkLevel(pawn);
             if (pawn.abilities.GetAbility(warBase, false) == null)
             {
@@ -464,7 +843,7 @@ namespace HostileEntropyDump
 
         private static void GrantHigherTierIfEligible(Pawn pawn, int curPsylinkLevel, AbilityDef tierDef, int reqLevel)
         {
-            if (tierDef == null || curPsylinkLevel < reqLevel)
+            if (tierDef == null || curPsylinkLevel < reqLevel || !IsTrueFreeColonist(pawn))
             {
                 return;
             }
@@ -555,7 +934,7 @@ namespace HostileEntropyDump
             for (int i = 0; i < psycasters.Count; i++)
             {
                 Pawn cand = psycasters[i];
-                if (cand == null || cand == excludePawn)
+                if (cand == null || cand == excludePawn || !IsTrueFreeColonist(cand))
                 {
                     continue;
                 }
@@ -588,7 +967,7 @@ namespace HostileEntropyDump
             for (int i = 0; i < psycasters.Count; i++)
             {
                 Pawn cand = psycasters[i];
-                if (cand == null || cand == excludePawn)
+                if (cand == null || cand == excludePawn || !IsTrueFreeColonist(cand))
                 {
                     continue;
                 }
@@ -617,18 +996,9 @@ namespace HostileEntropyDump
         private static List<Pawn> CollectAllPlayerPawns()
         {
             List<Pawn> result = new List<Pawn>();
-            List<Pawn> globalList = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_Colonists;
-            if (globalList != null)
-            {
-                for (int i = 0; i < globalList.Count; i++)
-                {
-                    Pawn p = globalList[i];
-                    if (p != null && !result.Contains(p))
-                    {
-                        result.Add(p);
-                    }
-                }
-            }
+            AddUniquePawns(result, PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_Colonists);
+            AddUniquePawns(result, PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_OfPlayerFaction);
+            AddUniquePawns(result, PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_SlavesOfColony);
 
             if (Current.Game != null && Current.Game.Maps != null)
             {
@@ -646,7 +1016,7 @@ namespace HostileEntropyDump
                         for (int i = 0; i < allPawns.Count; i++)
                         {
                             Pawn p = allPawns[i];
-                            if (p != null && p.Faction != null && p.Faction.IsPlayer && !result.Contains(p))
+                            if (p != null && ((p.Faction != null && p.Faction.IsPlayer) || SlaveExclusionUtility.IsSlavePawn(p)) && !result.Contains(p))
                             {
                                 result.Add(p);
                             }
@@ -656,6 +1026,22 @@ namespace HostileEntropyDump
             }
 
             return result;
+        }
+
+        private static void AddUniquePawns(List<Pawn> target, List<Pawn> source)
+        {
+            if (source == null)
+            {
+                return;
+            }
+            for (int i = 0; i < source.Count; i++)
+            {
+                Pawn p = source[i];
+                if (p != null && !target.Contains(p))
+                {
+                    target.Add(p);
+                }
+            }
         }
 
         private static bool HasAnyHealerAbility(Pawn pawn, AbilityDef healDef, AbilityDef lvl5Def, AbilityDef ultraDef)
@@ -835,7 +1221,7 @@ namespace HostileEntropyDump
 
         private static int GetMedicineLevel(Pawn p)
         {
-            if (p == null || p.skills == null)
+            if (p == null || p.skills == null || SlaveExclusionUtility.IsSlavePawn(p))
             {
                 return -1;
             }
@@ -849,7 +1235,7 @@ namespace HostileEntropyDump
 
         private static int GetCombatLevel(Pawn p)
         {
-            if (p == null || p.skills == null || p.WorkTagIsDisabled(WorkTags.Violent))
+            if (p == null || p.skills == null || SlaveExclusionUtility.IsSlavePawn(p) || p.WorkTagIsDisabled(WorkTags.Violent))
             {
                 return -1;
             }
@@ -869,7 +1255,7 @@ namespace HostileEntropyDump
 
         private static int GetSecondaryCombatSum(Pawn p)
         {
-            if (p == null || p.skills == null)
+            if (p == null || p.skills == null || SlaveExclusionUtility.IsSlavePawn(p))
             {
                 return 0;
             }

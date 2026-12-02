@@ -33,15 +33,23 @@ namespace HostileEntropyDump
             get { return (CompProperties_AbilityUltraPsychicHeal)props; }
         }
 
+        public override bool ShouldHideGizmo
+        {
+            get
+            {
+                return parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn);
+            }
+        }
+
         public override bool CanCast
         {
             get
             {
-                if (!base.CanCast)
+                if (!base.CanCast || parent == null || parent.pawn == null)
                 {
                     return false;
                 }
-                if (parent == null || parent.pawn == null)
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
                 {
                     return false;
                 }
@@ -54,6 +62,11 @@ namespace HostileEntropyDump
         {
             if (parent != null && parent.pawn != null)
             {
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+                {
+                    reason = SlaveExclusionUtility.SlaveCasterRejectMessage;
+                    return true;
+                }
                 int req = Props != null ? Props.requiredPsylinkLevel : 6;
                 int cur = HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn);
                 if (cur < req)
@@ -67,6 +80,10 @@ namespace HostileEntropyDump
 
         public override bool Valid(LocalTargetInfo target, bool throwMessages = false)
         {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
             if (!base.Valid(target, throwMessages))
             {
                 return false;
@@ -76,11 +93,11 @@ namespace HostileEntropyDump
             {
                 return false;
             }
-            if (pawn.IsSlave)
+            if (SlaveExclusionUtility.IsSlavePawn(pawn))
             {
                 if (throwMessages)
                 {
-                    Messages.Message("Новые пси-способности не распространяются на рабов.", pawn, MessageTypeDefOf.RejectInput, false);
+                    Messages.Message(SlaveExclusionUtility.SlaveTargetRejectMessage, pawn, MessageTypeDefOf.RejectInput, false);
                 }
                 return false;
             }
@@ -103,11 +120,45 @@ namespace HostileEntropyDump
             return true;
         }
 
+        public override bool CanApplyOn(LocalTargetInfo target, LocalTargetInfo dest)
+        {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
+            Pawn pawn = target.Pawn;
+            if (pawn == null || pawn.Dead || SlaveExclusionUtility.IsSlavePawn(pawn))
+            {
+                return false;
+            }
+            return base.CanApplyOn(target, dest);
+        }
+
+        public override bool AICanTargetNow(LocalTargetInfo target)
+        {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
+            Pawn pawn = target.Pawn;
+            if (pawn == null || pawn.Dead || SlaveExclusionUtility.IsSlavePawn(pawn))
+            {
+                return false;
+            }
+            return base.AICanTargetNow(target);
+        }
+
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
             base.Apply(target, dest);
+            Pawn caster = parent != null ? parent.pawn : null;
+            if (caster != null && SlaveExclusionUtility.IsSlavePawn(caster))
+            {
+                SlaveExclusionUtility.StripAllModAbilities(caster);
+                return;
+            }
             Pawn pawn = target.Pawn;
-            if (pawn == null || pawn.Dead || pawn.IsSlave || pawn.health == null || pawn.health.hediffSet == null)
+            if (pawn == null || pawn.Dead || SlaveExclusionUtility.IsSlavePawn(pawn) || pawn.health == null || pawn.health.hediffSet == null)
             {
                 return;
             }

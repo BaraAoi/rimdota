@@ -117,7 +117,23 @@
     </nomatch>
   </Operation>
 
-  <!-- 3. Отмечаем эффект комы как пси-эффект с масштабированием от пси-чувствительности и снимаем запрет на цели в безумии/панике -->
+  <!-- 3. Отмечаем эффект комы как пси-эффект с масштабированием от пси-чувствительности и исключаем рабов -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]/compClass</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]/compClass</xpath>
+      <value>
+        <compClass>HostileEntropyDump.CompAbilityEffect_HostileEntropyGiveHediff</compClass>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]</xpath>
+      <value>
+        <compClass>HostileEntropyDump.CompAbilityEffect_HostileEntropyGiveHediff</compClass>
+      </value>
+    </nomatch>
+  </Operation>
+
   <Operation Class="PatchOperationConditional">
     <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]/psychic</xpath>
     <nomatch Class="PatchOperationAdd">

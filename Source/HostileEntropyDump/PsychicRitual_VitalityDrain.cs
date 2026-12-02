@@ -121,6 +121,11 @@ namespace HostileEntropyDump
                 issues.Add("Заклинатель не может поглотить самого себя.");
             }
 
+            if (invoker != null && SlaveExclusionUtility.IsSlavePawn(invoker))
+            {
+                issues.Add("Рабы не считаются за пешек поселения и не могут проводить ритуал или получать поглощённую жизненную силу.");
+            }
+
             int maxStacks = maxAbsorbedStacks > 0 ? maxAbsorbedStacks : 10;
             int stepPct = RoundPos((bonusPerStackPercent > 0f ? bonusPerStackPercent : 0.10f) * 100f);
             if (invoker != null && GetAbsorbedStacks(invoker) >= maxStacks)
@@ -406,7 +411,7 @@ namespace HostileEntropyDump
         {
             int prevStacks = PsychicRitualDef_VitalityDrain.GetAbsorbedStacks(invoker);
             int newStacks = prevStacks;
-            if (invoker == null || invoker.Dead || invoker.health == null || invoker.health.hediffSet == null)
+            if (invoker == null || invoker.Dead || SlaveExclusionUtility.IsSlavePawn(invoker) || invoker.health == null || invoker.health.hediffSet == null)
             {
                 return newStacks;
             }

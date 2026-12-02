@@ -2,6 +2,25 @@
 <Defs>
 
   <PsychicRitualRoleDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>VitalityDrainInvoker</defName>
+    <label>заклинатель</label>
+    <description>Свободный поселенец, проводящий ритуал и навсегда поглощающий жизненную силу жертвы (рабы не считаются за поселенцев и не могут выступать заклинателем).</description>
+    <allowedCount>1</allowedCount>
+    <canHandleOfferings>true</canHandleOfferings>
+    <showInvocationVfx>true</showInvocationVfx>
+    <allowedConditions>Humanlike, Freeman, Child, Adult</allowedConditions>
+  </PsychicRitualRoleDef>
+
+  <PsychicRitualRoleDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>VitalityDrainChanter</defName>
+    <label>певчий</label>
+    <description>Свободные поселенцы, усиливающие психоэнергетику ритуала (рабы не учитываются).</description>
+    <allowedCount>0~6</allowedCount>
+    <showInvocationVfx>true</showInvocationVfx>
+    <allowedConditions>Humanlike, Freeman, Child, Adult, TemporaryFactionMember</allowedConditions>
+  </PsychicRitualRoleDef>
+
+  <PsychicRitualRoleDef MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>VitalityDrainTarget</defName>
     <label>жертва</label>
     <description>Человек, чья жизненная сила, плоть и кости будут полностью поглощены и переданы заклинателю. Подходят пленники, рабы, поверженные враги или поселенцы.</description>
@@ -13,10 +32,11 @@
   <HostileEntropyDump.PsychicRitualDef_VitalityDrain MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>VitalityDrain</defName>
     <label>поглощение жизненной силы</label>
-    <description>Тёмный биопсионический ритуал за биоферрит, полностью поглощающий жизненную силу, плоть и кости человека-жертвы и навсегда передающий их энергию заклинателю.\n\nКаждый поглощённый человек навсегда даёт заклинателю +10% ко всем показателям эффективности организма (сознание, движение, работа, зрение, слух, речь, приём пищи, дыхание, кровообращение, фильтрация крови, метаболизм), +10% к психочувствительности, +10% к общей скорости работы и +10% к скорости обучения (суммируется до 10 человек / +100%), а также мгновенно залечивает свежие раны и кровопотерю заклинателя.\n\nВ конце ритуала и тело, и кости жертвы поглощаются без остатка (экипировка и одежда жертвы остаются на земле).</description>
+    <description>Тёмный биопсионический ритуал за биоферрит, полностью поглощающий жизненную силу, плоть и кости человека-жертвы и навсегда передающий их энергию свободному поселенцу-заклинателю (рабы не могут выступать заклинателем или певчими).\n\nКаждый поглощённый человек навсегда даёт заклинателю +10% ко всем показателям эффективности организма (сознание, движение, работа, зрение, слух, речь, приём пищи, дыхание, кровообращение, фильтрация крови, метаболизм), +10% к психочувствительности, +10% к общей скорости работы и +10% к скорости обучения (суммируется до 10 человек / +100%), а также мгновенно залечивает свежие раны и кровопотерю заклинателя.\n\nВ конце ритуала и тело, и кости жертвы поглощаются без остатка (экипировка и одежда жертвы остаются на земле).</description>
     <outcomeDescription>При текущем качестве ритуала заклинатель навсегда получит +10% ко всем показателям эффективности, психочувствительности и скорости обучения за поглощённого человека, а тело и кости жертвы будут полностью поглощены.</outcomeDescription>
+    <invokerRole>VitalityDrainInvoker</invokerRole>
     <targetRole>VitalityDrainTarget</targetRole>
-    <chanterRole>ChanterAdvanced</chanterRole>
+    <chanterRole>VitalityDrainChanter</chanterRole>
     <hoursUntilOutcome>3</hoursUntilOutcome>
     <cooldownHours>18</cooldownHours>
     <requiredOffering>

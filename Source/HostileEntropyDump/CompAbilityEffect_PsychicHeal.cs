@@ -34,15 +34,23 @@ namespace HostileEntropyDump
             get { return (CompProperties_AbilityPsychicHeal)props; }
         }
 
+        public override bool ShouldHideGizmo
+        {
+            get
+            {
+                return parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn);
+            }
+        }
+
         public override bool CanCast
         {
             get
             {
-                if (!base.CanCast)
+                if (!base.CanCast || parent == null || parent.pawn == null)
                 {
                     return false;
                 }
-                if (parent == null || parent.pawn == null)
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
                 {
                     return false;
                 }
@@ -52,16 +60,28 @@ namespace HostileEntropyDump
 
         public override bool GizmoDisabled(out string reason)
         {
-            if (parent != null && parent.pawn != null && HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn) < Props.requiredPsylinkLevel)
+            if (parent != null && parent.pawn != null)
             {
-                reason = "Требуется пси-связь " + Props.requiredPsylinkLevel + "-го уровня";
-                return true;
+                if (SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+                {
+                    reason = SlaveExclusionUtility.SlaveCasterRejectMessage;
+                    return true;
+                }
+                if (HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn) < Props.requiredPsylinkLevel)
+                {
+                    reason = "Требуется пси-связь " + Props.requiredPsylinkLevel + "-го уровня";
+                    return true;
+                }
             }
             return base.GizmoDisabled(out reason);
         }
 
         public override bool Valid(LocalTargetInfo target, bool throwMessages = false)
         {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
             if (!base.Valid(target, throwMessages))
             {
                 return false;
@@ -71,11 +91,11 @@ namespace HostileEntropyDump
             {
                 return false;
             }
-            if (patient.IsSlave)
+            if (SlaveExclusionUtility.IsSlavePawn(patient))
             {
                 if (throwMessages)
                 {
-                    Messages.Message("Новые пси-способности не распространяются на рабов.", patient, MessageTypeDefOf.RejectInput, false);
+                    Messages.Message(SlaveExclusionUtility.SlaveTargetRejectMessage, patient, MessageTypeDefOf.RejectInput, false);
                 }
                 return false;
             }
@@ -98,6 +118,34 @@ namespace HostileEntropyDump
             return true;
         }
 
+        public override bool CanApplyOn(LocalTargetInfo target, LocalTargetInfo dest)
+        {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
+            Pawn patient = target.Pawn;
+            if (patient == null || patient.Dead || SlaveExclusionUtility.IsSlavePawn(patient))
+            {
+                return false;
+            }
+            return base.CanApplyOn(target, dest);
+        }
+
+        public override bool AICanTargetNow(LocalTargetInfo target)
+        {
+            if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
+            {
+                return false;
+            }
+            Pawn patient = target.Pawn;
+            if (patient == null || patient.Dead || SlaveExclusionUtility.IsSlavePawn(patient))
+            {
+                return false;
+            }
+            return base.AICanTargetNow(target);
+        }
+
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
             base.Apply(target, dest);
@@ -106,8 +154,13 @@ namespace HostileEntropyDump
                 return;
             }
             Pawn caster = parent.pawn;
+            if (SlaveExclusionUtility.IsSlavePawn(caster))
+            {
+                SlaveExclusionUtility.StripAllModAbilities(caster);
+                return;
+            }
             Pawn patient = target.Pawn;
-            if (patient == null || patient.Dead || patient.IsSlave || patient.health == null || patient.health.hediffSet == null)
+            if (patient == null || patient.Dead || SlaveExclusionUtility.IsSlavePawn(patient) || patient.health == null || patient.health.hediffSet == null)
             {
                 return;
             }
