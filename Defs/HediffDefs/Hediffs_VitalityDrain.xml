@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- Постоянный накапливаемый эффект заклинателя (+10% эффективности всего и скорости обучения за каждого поглощённого человека, до 10 чел. / +100%) -->
+  <!-- Постоянный накапливаемый эффект заклинателя (+10% эффективности всего, психочувствительности, скорости работы и скорости обучения за каждого поглощённого человека, до 10 чел. / +100%) -->
   <HediffDef>
     <defName>Hediff_AbsorbedVitality</defName>
     <hediffClass>HediffWithComps</hediffClass>
     <label>поглощённая жизненная сила</label>
-    <description>Поглощённая биопсионическая энергия плоти, костей и жизненной силы людей, принесённых в жертву в тёмном ритуале за биоферрит. Каждая впитанная жизнь навсегда повышает эффективность всех функций организма, общую скорость работы и скорость обучения на +10% за человека (максимум до 10 человек / +100%).</description>
+    <description>Поглощённая биопсионическая энергия плоти, костей и жизненной силы людей, принесённых в жертву в тёмном ритуале за биоферрит. Каждая впитанная жизнь навсегда повышает эффективность всех функций организма, психочувствительность, общую скорость работы и скорость обучения на +10% за человека (максимум до 10 человек / +100%).</description>
     <isBad>false</isBad>
     <everCurableByItem>false</everCurableByItem>
     <duplicationAllowed>false</duplicationAllowed>
@@ -32,6 +32,7 @@
           <li><capacity>Metabolism</capacity><offset>0.10</offset></li>
         </capMods>
         <statOffsets>
+          <PsychicSensitivity>0.10</PsychicSensitivity>
           <WorkSpeedGlobal>0.10</WorkSpeedGlobal>
           <GlobalLearningFactor>0.10</GlobalLearningFactor>
         </statOffsets>
@@ -55,6 +56,7 @@
           <li><capacity>Metabolism</capacity><offset>0.20</offset></li>
         </capMods>
         <statOffsets>
+          <PsychicSensitivity>0.20</PsychicSensitivity>
           <WorkSpeedGlobal>0.20</WorkSpeedGlobal>
           <GlobalLearningFactor>0.20</GlobalLearningFactor>
         </statOffsets>
@@ -78,6 +80,7 @@
           <li><capacity>Metabolism</capacity><offset>0.30</offset></li>
         </capMods>
         <statOffsets>
+          <PsychicSensitivity>0.30</PsychicSensitivity>
           <WorkSpeedGlobal>0.30</WorkSpeedGlobal>
           <GlobalLearningFactor>0.30</GlobalLearningFactor>
         </statOffsets>
@@ -101,6 +104,7 @@
           <li><capacity>Metabolism</capacity><offset>0.40</offset></li>
         </capMods>
         <statOffsets>
+          <PsychicSensitivity>0.40</PsychicSensitivity>
           <WorkSpeedGlobal>0.40</WorkSpeedGlobal>
           <GlobalLearningFactor>0.40</GlobalLearningFactor>
         </statOffsets>
@@ -124,6 +128,7 @@
           <li><capacity>Metabolism</capacity><offset>0.50</offset></li>
         </capMods>
         <statOffsets>
+          <PsychicSensitivity>0.50</PsychicSensitivity>
           <WorkSpeedGlobal>0.50</WorkSpeedGlobal>
           <GlobalLearningFactor>0.50</GlobalLearningFactor>
         </statOffsets>
@@ -147,6 +152,7 @@
           <li><capacity>Metabolism</capacity><offset>0.60</offset></li>
         </capMods>
         <statOffsets>
+          <PsychicSensitivity>0.60</PsychicSensitivity>
           <WorkSpeedGlobal>0.60</WorkSpeedGlobal>
           <GlobalLearningFactor>0.60</GlobalLearningFactor>
         </statOffsets>
@@ -170,6 +176,7 @@
           <li><capacity>Metabolism</capacity><offset>0.70</offset></li>
         </capMods>
         <statOffsets>
+          <PsychicSensitivity>0.70</PsychicSensitivity>
           <WorkSpeedGlobal>0.70</WorkSpeedGlobal>
           <GlobalLearningFactor>0.70</GlobalLearningFactor>
         </statOffsets>
@@ -193,6 +200,7 @@
           <li><capacity>Metabolism</capacity><offset>0.80</offset></li>
         </capMods>
         <statOffsets>
+          <PsychicSensitivity>0.80</PsychicSensitivity>
           <WorkSpeedGlobal>0.80</WorkSpeedGlobal>
           <GlobalLearningFactor>0.80</GlobalLearningFactor>
         </statOffsets>
@@ -216,6 +224,7 @@
           <li><capacity>Metabolism</capacity><offset>0.90</offset></li>
         </capMods>
         <statOffsets>
+          <PsychicSensitivity>0.90</PsychicSensitivity>
           <WorkSpeedGlobal>0.90</WorkSpeedGlobal>
           <GlobalLearningFactor>0.90</GlobalLearningFactor>
         </statOffsets>
@@ -239,6 +248,7 @@
           <li><capacity>Metabolism</capacity><offset>1.00</offset></li>
         </capMods>
         <statOffsets>
+          <PsychicSensitivity>1.00</PsychicSensitivity>
           <WorkSpeedGlobal>1.00</WorkSpeedGlobal>
           <GlobalLearningFactor>1.00</GlobalLearningFactor>
         </statOffsets>
