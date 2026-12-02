@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- Постоянный накапливаемый эффект заклинателя (+10% эффективности всего, психочувствительности, скорости работы и скорости обучения за каждого поглощённого человека, до 10 чел. / +100%) -->
+  <!-- Постоянный накапливаемый эффект заклинателя (+10% эффективности всего, психочувствительности, скорости работы и скорости обучения за уровень, до 10 ур. / +100% от обычных жертв и до 15 ур. / +150% от жертв с лекарством от смерти) -->
   <HediffDef>
     <defName>Hediff_AbsorbedVitality</defName>
     <hediffClass>HediffWithComps</hediffClass>
     <label>поглощённая жизненная сила</label>
-    <description>Поглощённая биопсионическая энергия плоти, костей и жизненной силы людей, принесённых в жертву в тёмном ритуале за биоферрит. Каждая впитанная жизнь навсегда повышает эффективность всех функций организма, психочувствительность, общую скорость работы и скорость обучения на +10% за человека (максимум до 10 человек / +100%).</description>
+    <description>Поглощённая биопсионическая энергия плоти, костей и жизненной силы людей, принесённых в жертву в тёмном ритуале за биоферрит. Каждый уровень навсегда повышает эффективность всех функций организма, психочувствительность, общую скорость работы и скорость обучения на +10% (максимум до 10 уровней / +100% от обычных жертв и вплоть до 15 уровней / +150% за поглощение жертв с «лекарством от смерти»).</description>
     <isBad>false</isBad>
     <everCurableByItem>false</everCurableByItem>
     <duplicationAllowed>false</duplicationAllowed>
     <initialSeverity>1</initialSeverity>
     <minSeverity>0.01</minSeverity>
-    <maxSeverity>10</maxSeverity>
+    <maxSeverity>15</maxSeverity>
     <defaultLabelColor>(0.96, 0.36, 0.52)</defaultLabelColor>
     <stages>
       <!-- 1 человек: +10% -->
@@ -251,6 +251,121 @@
           <PsychicSensitivity>1.00</PsychicSensitivity>
           <WorkSpeedGlobal>1.00</WorkSpeedGlobal>
           <GlobalLearningFactor>1.00</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+      <!-- Уровень 11: +110% (архо-поглощение лекарства от смерти) -->
+      <li>
+        <minSeverity>10.5</minSeverity>
+        <label>ур. 11 (+110%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>1.10</offset></li>
+          <li><capacity>Moving</capacity><offset>1.10</offset></li>
+          <li><capacity>Manipulation</capacity><offset>1.10</offset></li>
+          <li><capacity>Sight</capacity><offset>1.10</offset></li>
+          <li><capacity>Hearing</capacity><offset>1.10</offset></li>
+          <li><capacity>Talking</capacity><offset>1.10</offset></li>
+          <li><capacity>Eating</capacity><offset>1.10</offset></li>
+          <li><capacity>Breathing</capacity><offset>1.10</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>1.10</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>1.10</offset></li>
+          <li><capacity>Metabolism</capacity><offset>1.10</offset></li>
+        </capMods>
+        <statOffsets>
+          <PsychicSensitivity>1.10</PsychicSensitivity>
+          <WorkSpeedGlobal>1.10</WorkSpeedGlobal>
+          <GlobalLearningFactor>1.10</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+      <!-- Уровень 12: +120% (архо-поглощение лекарства от смерти) -->
+      <li>
+        <minSeverity>11.5</minSeverity>
+        <label>ур. 12 (+120%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>1.20</offset></li>
+          <li><capacity>Moving</capacity><offset>1.20</offset></li>
+          <li><capacity>Manipulation</capacity><offset>1.20</offset></li>
+          <li><capacity>Sight</capacity><offset>1.20</offset></li>
+          <li><capacity>Hearing</capacity><offset>1.20</offset></li>
+          <li><capacity>Talking</capacity><offset>1.20</offset></li>
+          <li><capacity>Eating</capacity><offset>1.20</offset></li>
+          <li><capacity>Breathing</capacity><offset>1.20</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>1.20</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>1.20</offset></li>
+          <li><capacity>Metabolism</capacity><offset>1.20</offset></li>
+        </capMods>
+        <statOffsets>
+          <PsychicSensitivity>1.20</PsychicSensitivity>
+          <WorkSpeedGlobal>1.20</WorkSpeedGlobal>
+          <GlobalLearningFactor>1.20</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+      <!-- Уровень 13: +130% (архо-поглощение лекарства от смерти) -->
+      <li>
+        <minSeverity>12.5</minSeverity>
+        <label>ур. 13 (+130%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>1.30</offset></li>
+          <li><capacity>Moving</capacity><offset>1.30</offset></li>
+          <li><capacity>Manipulation</capacity><offset>1.30</offset></li>
+          <li><capacity>Sight</capacity><offset>1.30</offset></li>
+          <li><capacity>Hearing</capacity><offset>1.30</offset></li>
+          <li><capacity>Talking</capacity><offset>1.30</offset></li>
+          <li><capacity>Eating</capacity><offset>1.30</offset></li>
+          <li><capacity>Breathing</capacity><offset>1.30</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>1.30</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>1.30</offset></li>
+          <li><capacity>Metabolism</capacity><offset>1.30</offset></li>
+        </capMods>
+        <statOffsets>
+          <PsychicSensitivity>1.30</PsychicSensitivity>
+          <WorkSpeedGlobal>1.30</WorkSpeedGlobal>
+          <GlobalLearningFactor>1.30</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+      <!-- Уровень 14: +140% (архо-поглощение лекарства от смерти) -->
+      <li>
+        <minSeverity>13.5</minSeverity>
+        <label>ур. 14 (+140%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>1.40</offset></li>
+          <li><capacity>Moving</capacity><offset>1.40</offset></li>
+          <li><capacity>Manipulation</capacity><offset>1.40</offset></li>
+          <li><capacity>Sight</capacity><offset>1.40</offset></li>
+          <li><capacity>Hearing</capacity><offset>1.40</offset></li>
+          <li><capacity>Talking</capacity><offset>1.40</offset></li>
+          <li><capacity>Eating</capacity><offset>1.40</offset></li>
+          <li><capacity>Breathing</capacity><offset>1.40</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>1.40</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>1.40</offset></li>
+          <li><capacity>Metabolism</capacity><offset>1.40</offset></li>
+        </capMods>
+        <statOffsets>
+          <PsychicSensitivity>1.40</PsychicSensitivity>
+          <WorkSpeedGlobal>1.40</WorkSpeedGlobal>
+          <GlobalLearningFactor>1.40</GlobalLearningFactor>
+        </statOffsets>
+      </li>
+      <!-- Уровень 15: +150% (максимальный архо-предел от лекарства от смерти) -->
+      <li>
+        <minSeverity>14.5</minSeverity>
+        <label>ур. 15 (+150%)</label>
+        <capMods>
+          <li><capacity>Consciousness</capacity><offset>1.50</offset></li>
+          <li><capacity>Moving</capacity><offset>1.50</offset></li>
+          <li><capacity>Manipulation</capacity><offset>1.50</offset></li>
+          <li><capacity>Sight</capacity><offset>1.50</offset></li>
+          <li><capacity>Hearing</capacity><offset>1.50</offset></li>
+          <li><capacity>Talking</capacity><offset>1.50</offset></li>
+          <li><capacity>Eating</capacity><offset>1.50</offset></li>
+          <li><capacity>Breathing</capacity><offset>1.50</offset></li>
+          <li><capacity>BloodFiltration</capacity><offset>1.50</offset></li>
+          <li><capacity>BloodPumping</capacity><offset>1.50</offset></li>
+          <li><capacity>Metabolism</capacity><offset>1.50</offset></li>
+        </capMods>
+        <statOffsets>
+          <PsychicSensitivity>1.50</PsychicSensitivity>
+          <WorkSpeedGlobal>1.50</WorkSpeedGlobal>
+          <GlobalLearningFactor>1.50</GlobalLearningFactor>
         </statOffsets>
       </li>
     </stages>

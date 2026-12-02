@@ -103,14 +103,6 @@ namespace HostileEntropyDump
             {
                 return false;
             }
-            if (SlaveExclusionUtility.IsSlavePawn(pawn))
-            {
-                if (throwMessages)
-                {
-                    Messages.Message(SlaveExclusionUtility.SlaveTargetRejectMessage, pawn, MessageTypeDefOf.RejectInput, false);
-                }
-                return false;
-            }
             if (pawn.RaceProps == null || !pawn.RaceProps.IsFlesh)
             {
                 return false;
@@ -140,22 +132,12 @@ namespace HostileEntropyDump
             {
                 return target.IsValid;
             }
-            Pawn pawn = target.Pawn;
-            if (pawn != null && SlaveExclusionUtility.IsSlavePawn(pawn))
-            {
-                return false;
-            }
             return base.CanApplyOn(target, dest);
         }
 
         public override bool AICanTargetNow(LocalTargetInfo target)
         {
             if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
-            {
-                return false;
-            }
-            Pawn pawn = target.Pawn;
-            if (pawn != null && SlaveExclusionUtility.IsSlavePawn(pawn))
             {
                 return false;
             }
@@ -172,7 +154,7 @@ namespace HostileEntropyDump
                 return;
             }
             Pawn pawn = target.Pawn;
-            if (pawn == null || pawn.Dead || SlaveExclusionUtility.IsSlavePawn(pawn) || pawn.health == null || pawn.health.hediffSet == null)
+            if (pawn == null || pawn.Dead || pawn.health == null || pawn.health.hediffSet == null)
             {
                 return;
             }

@@ -9,7 +9,7 @@ namespace HostileEntropyDump
     {
         public HostileEntropyDumpMod(ModContentPack content) : base(content)
         {
-            Log.Message("[HostileEntropyDump v1.5.3] Мод инициализирован (ветки Лекаря и Бойца, ритуал поглощения жизненной силы и полное исключение рабов активны).");
+            Log.Message("[HostileEntropyDump v1.5.4] Мод инициализирован (ветки Лекаря и Бойца, ритуал поглощения жизненной силы, тёмные искусства и запрет получения способностей рабами активны).");
         }
     }
 
@@ -24,8 +24,7 @@ namespace HostileEntropyDump
 
     public static class SlaveExclusionUtility
     {
-        public const string SlaveTargetRejectMessage = "Способности не действуют на рабов.";
-        public const string SlaveCasterRejectMessage = "Рабы не считаются за пешек поселения и не могут владеть новыми способностями.";
+        public const string SlaveCasterRejectMessage = "Рабы не могут получать новые пси-способности.";
 
         public static readonly string[] ModClassAbilityDefNames = new string[]
         {
@@ -37,20 +36,6 @@ namespace HostileEntropyDump
             "Psycast_PsychicWave",
             "Psycast_PsiStorm"
         };
-
-        public static readonly string[] AllSlaveExcludedAbilityDefNames = new string[]
-        {
-            "EntropyDump",
-            "Psycast_PsychicHeal",
-            "Psycast_VitalityPulse",
-            "Psycast_UltraPsychicHeal",
-            "Psycast_PsiLance",
-            "Psycast_ChainLightning",
-            "Psycast_PsychicWave",
-            "Psycast_PsiStorm"
-        };
-
-        private static readonly List<TargetingParameters> patchedTargetParams = new List<TargetingParameters>(16);
 
         public static bool IsSlavePawn(Pawn p)
         {
@@ -87,16 +72,6 @@ namespace HostileEntropyDump
             return false;
         }
 
-        public static bool IsNonSlaveTarget(TargetInfo targ)
-        {
-            Pawn p = targ.Thing as Pawn;
-            if (p != null && IsSlavePawn(p))
-            {
-                return false;
-            }
-            return true;
-        }
-
         public static bool StripAllModAbilities(Pawn p)
         {
             if (p == null || p.abilities == null)
@@ -116,54 +91,10 @@ namespace HostileEntropyDump
             return strippedAny;
         }
 
-        private static void PatchAbilityTargetParams(AbilityDef abDef)
-        {
-            if (abDef == null || abDef.verbProperties == null || abDef.verbProperties.targetParams == null)
-            {
-                return;
-            }
-            TargetingParameters tp = abDef.verbProperties.targetParams;
-            if (patchedTargetParams.Contains(tp))
-            {
-                return;
-            }
-            patchedTargetParams.Add(tp);
-            Predicate<TargetInfo> prevValidator = tp.validator;
-            if (prevValidator == null)
-            {
-                tp.validator = IsNonSlaveTarget;
-            }
-            else
-            {
-                tp.validator = delegate(TargetInfo targ)
-                {
-                    return IsNonSlaveTarget(targ) && prevValidator(targ);
-                };
-            }
-        }
-
         public static void EnsureStartupExclusionsApplied()
         {
-            // 1. Для всех пси-способностей и способностей мода (включая «Перенос перегрева») рабы буквально
-            //    не считаются за пешек при наведении курсора и поиске целей (TargetingParameters.validator).
-            for (int i = 0; i < AllSlaveExcludedAbilityDefNames.Length; i++)
-            {
-                PatchAbilityTargetParams(DefDatabase<AbilityDef>.GetNamedSilentFail(AllSlaveExcludedAbilityDefNames[i]));
-            }
-            List<AbilityDef> allAbilities = DefDatabase<AbilityDef>.AllDefsListForReading;
-            if (allAbilities != null)
-            {
-                for (int i = 0; i < allAbilities.Count; i++)
-                {
-                    AbilityDef abDef = allAbilities[i];
-                    if (abDef != null && abDef.IsPsycast)
-                    {
-                        PatchAbilityTargetParams(abDef);
-                    }
-                }
-            }
-
-            // 2. Автоматически сгенерированные движком пси-тренеры уникальных способностей мода (Psytrainer_Psycast_*)
+            // Способности РАБОТАЮТ НА рабов как на обычные цели, но сами рабы НЕ могут получить способности:
+            // 1. Автоматически сгенерированные движком пси-тренеры уникальных способностей мода (Psytrainer_Psycast_*)
             //    скрываются из торговли/наград и блокируются для рабов и не-чемпионов.
             for (int i = 0; i < ModClassAbilityDefNames.Length; i++)
             {
@@ -446,6 +377,23 @@ namespace HostileEntropyDump
             }
         }
 
+        private static void StripPsycastAbilitiesFromSlaveNewPsylink(Pawn p)
+        {
+            if (p == null || p.abilities == null || p.abilities.abilities == null)
+            {
+                return;
+            }
+            List<Ability> cur = p.abilities.abilities;
+            for (int i = cur.Count - 1; i >= 0; i--)
+            {
+                Ability ab = cur[i];
+                if (ab != null && ab.def != null && ab.def.IsPsycast)
+                {
+                    p.abilities.RemoveAbility(ab.def);
+                }
+            }
+        }
+
         public override void CompPostPostAdd(DamageInfo? dinfo)
         {
             base.CompPostPostAdd(dinfo);
@@ -454,6 +402,10 @@ namespace HostileEntropyDump
                 if (SlaveExclusionUtility.IsSlavePawn(Pawn))
                 {
                     SlaveExclusionUtility.StripAllModAbilities(Pawn);
+                    if (Current.ProgramState == ProgramState.Playing && Scribe.mode == LoadSaveMode.Inactive && Pawn.Spawned)
+                    {
+                        StripPsycastAbilitiesFromSlaveNewPsylink(Pawn);
+                    }
                     SnapshotOrStripNewSlaveAbilities(Pawn);
                     Hediff_Psylink psylink = parent as Hediff_Psylink;
                     if (psylink != null)

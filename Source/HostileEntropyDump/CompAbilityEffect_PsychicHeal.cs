@@ -91,14 +91,6 @@ namespace HostileEntropyDump
             {
                 return false;
             }
-            if (SlaveExclusionUtility.IsSlavePawn(patient))
-            {
-                if (throwMessages)
-                {
-                    Messages.Message(SlaveExclusionUtility.SlaveTargetRejectMessage, patient, MessageTypeDefOf.RejectInput, false);
-                }
-                return false;
-            }
             if (patient.RaceProps == null || !patient.RaceProps.IsFlesh)
             {
                 if (throwMessages)
@@ -125,7 +117,7 @@ namespace HostileEntropyDump
                 return false;
             }
             Pawn patient = target.Pawn;
-            if (patient == null || patient.Dead || SlaveExclusionUtility.IsSlavePawn(patient))
+            if (patient == null || patient.Dead)
             {
                 return false;
             }
@@ -139,7 +131,7 @@ namespace HostileEntropyDump
                 return false;
             }
             Pawn patient = target.Pawn;
-            if (patient == null || patient.Dead || SlaveExclusionUtility.IsSlavePawn(patient))
+            if (patient == null || patient.Dead)
             {
                 return false;
             }
@@ -160,7 +152,7 @@ namespace HostileEntropyDump
                 return;
             }
             Pawn patient = target.Pawn;
-            if (patient == null || patient.Dead || SlaveExclusionUtility.IsSlavePawn(patient) || patient.health == null || patient.health.hediffSet == null)
+            if (patient == null || patient.Dead || patient.health == null || patient.health.hediffSet == null)
             {
                 return;
             }

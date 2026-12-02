@@ -65,14 +65,6 @@ namespace HostileEntropyDump
             {
                 return false;
             }
-            if (SlaveExclusionUtility.IsSlavePawn(victim))
-            {
-                if (throwMessages)
-                {
-                    Messages.Message(SlaveExclusionUtility.SlaveTargetRejectMessage, victim, MessageTypeDefOf.RejectInput, false);
-                }
-                return false;
-            }
             if (caster != null && victim.IsColonist && !victim.HostileTo(caster))
             {
                 if (throwMessages)
@@ -87,10 +79,6 @@ namespace HostileEntropyDump
         public static bool IsHostileEnemy(Pawn caster, Pawn candidate)
         {
             if (candidate == null || candidate.Dead || candidate.Destroyed)
-            {
-                return false;
-            }
-            if (SlaveExclusionUtility.IsSlavePawn(candidate))
             {
                 return false;
             }
@@ -644,10 +632,6 @@ namespace HostileEntropyDump
 
             for (int hop = 0; hop < maxHops && current != null; hop++)
             {
-                if (SlaveExclusionUtility.IsSlavePawn(current))
-                {
-                    break;
-                }
                 hitPawns.Add(current);
                 IntVec3 curCell = current.PositionHeld;
                 Vector3 curDrawPos = current.DrawPos;
@@ -816,18 +800,6 @@ namespace HostileEntropyDump
             {
                 return false;
             }
-            if (target.HasThing)
-            {
-                Pawn tp = target.Pawn;
-                if (tp != null && SlaveExclusionUtility.IsSlavePawn(tp))
-                {
-                    if (throwMessages)
-                    {
-                        Messages.Message(SlaveExclusionUtility.SlaveTargetRejectMessage, tp, MessageTypeDefOf.RejectInput, false);
-                    }
-                    return false;
-                }
-            }
             return true;
         }
 
@@ -843,11 +815,6 @@ namespace HostileEntropyDump
             }
             if (target.HasThing)
             {
-                Pawn tp = target.Pawn;
-                if (tp != null && SlaveExclusionUtility.IsSlavePawn(tp))
-                {
-                    return false;
-                }
                 return base.CanApplyOn(target, dest);
             }
             return true;
@@ -856,10 +823,6 @@ namespace HostileEntropyDump
         public override bool AICanTargetNow(LocalTargetInfo target)
         {
             if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
-            {
-                return false;
-            }
-            if (target.HasThing && target.Pawn != null && SlaveExclusionUtility.IsSlavePawn(target.Pawn))
             {
                 return false;
             }
@@ -876,10 +839,6 @@ namespace HostileEntropyDump
                 return;
             }
             if (caster == null || caster.Map == null || !target.IsValid)
-            {
-                return;
-            }
-            if (target.HasThing && target.Pawn != null && SlaveExclusionUtility.IsSlavePawn(target.Pawn))
             {
                 return;
             }
@@ -915,7 +874,7 @@ namespace HostileEntropyDump
             for (int i = 0; i < hostiles.Count; i++)
             {
                 Pawn enemy = hostiles[i];
-                if (enemy == null || enemy.Dead || enemy.Destroyed || SlaveExclusionUtility.IsSlavePawn(enemy))
+                if (enemy == null || enemy.Dead || enemy.Destroyed)
                 {
                     continue;
                 }
@@ -1025,18 +984,6 @@ namespace HostileEntropyDump
             {
                 return false;
             }
-            if (target.HasThing)
-            {
-                Pawn tp = target.Pawn;
-                if (tp != null && SlaveExclusionUtility.IsSlavePawn(tp))
-                {
-                    if (throwMessages)
-                    {
-                        Messages.Message(SlaveExclusionUtility.SlaveTargetRejectMessage, tp, MessageTypeDefOf.RejectInput, false);
-                    }
-                    return false;
-                }
-            }
             return true;
         }
 
@@ -1052,11 +999,6 @@ namespace HostileEntropyDump
             }
             if (target.HasThing)
             {
-                Pawn tp = target.Pawn;
-                if (tp != null && SlaveExclusionUtility.IsSlavePawn(tp))
-                {
-                    return false;
-                }
                 return base.CanApplyOn(target, dest);
             }
             return true;
@@ -1065,10 +1007,6 @@ namespace HostileEntropyDump
         public override bool AICanTargetNow(LocalTargetInfo target)
         {
             if (parent != null && parent.pawn != null && SlaveExclusionUtility.IsSlavePawn(parent.pawn))
-            {
-                return false;
-            }
-            if (target.HasThing && target.Pawn != null && SlaveExclusionUtility.IsSlavePawn(target.Pawn))
             {
                 return false;
             }
@@ -1085,10 +1023,6 @@ namespace HostileEntropyDump
                 return;
             }
             if (caster == null || caster.Map == null || !target.IsValid)
-            {
-                return;
-            }
-            if (target.HasThing && target.Pawn != null && SlaveExclusionUtility.IsSlavePawn(target.Pawn))
             {
                 return;
             }
@@ -1129,7 +1063,7 @@ namespace HostileEntropyDump
             for (int i = 0; i < hostiles.Count; i++)
             {
                 Pawn enemy = hostiles[i];
-                if (enemy == null || enemy.Dead || enemy.Destroyed || SlaveExclusionUtility.IsSlavePawn(enemy))
+                if (enemy == null || enemy.Dead || enemy.Destroyed)
                 {
                     continue;
                 }
