@@ -364,7 +364,7 @@ namespace HostileEntropyDump
                     return false;
                 }
                 int req = Props != null ? Props.requiredPsylinkLevel : 2;
-                return parent.pawn.GetPsylinkLevel() >= req;
+                return HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn) >= req;
             }
         }
 
@@ -373,7 +373,7 @@ namespace HostileEntropyDump
             if (parent != null && parent.pawn != null)
             {
                 int req = Props != null ? Props.requiredPsylinkLevel : 2;
-                int cur = parent.pawn.GetPsylinkLevel();
+                int cur = HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn);
                 if (cur < req)
                 {
                     reason = "Требуется " + req + "-й уровень пси-связи (сейчас " + cur + ").";
@@ -476,7 +476,7 @@ namespace HostileEntropyDump
                     return false;
                 }
                 int req = Props != null ? Props.requiredPsylinkLevel : 4;
-                return parent.pawn.GetPsylinkLevel() >= req;
+                return HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn) >= req;
             }
         }
 
@@ -485,7 +485,7 @@ namespace HostileEntropyDump
             if (parent != null && parent.pawn != null)
             {
                 int req = Props != null ? Props.requiredPsylinkLevel : 4;
-                int cur = parent.pawn.GetPsylinkLevel();
+                int cur = HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn);
                 if (cur < req)
                 {
                     reason = "Требуется " + req + "-й уровень пси-связи (сейчас " + cur + ").";
@@ -657,7 +657,7 @@ namespace HostileEntropyDump
                     return false;
                 }
                 int req = Props != null ? Props.requiredPsylinkLevel : 5;
-                return parent.pawn.GetPsylinkLevel() >= req;
+                return HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn) >= req;
             }
         }
 
@@ -666,7 +666,7 @@ namespace HostileEntropyDump
             if (parent != null && parent.pawn != null)
             {
                 int req = Props != null ? Props.requiredPsylinkLevel : 5;
-                int cur = parent.pawn.GetPsylinkLevel();
+                int cur = HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn);
                 if (cur < req)
                 {
                     reason = "Требуется " + req + "-й уровень пси-связи (сейчас " + cur + ").";
@@ -785,7 +785,7 @@ namespace HostileEntropyDump
                     return false;
                 }
                 int req = Props != null ? Props.requiredPsylinkLevel : 6;
-                return parent.pawn.GetPsylinkLevel() >= req;
+                return HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn) >= req;
             }
         }
 
@@ -794,7 +794,7 @@ namespace HostileEntropyDump
             if (parent != null && parent.pawn != null)
             {
                 int req = Props != null ? Props.requiredPsylinkLevel : 6;
-                int cur = parent.pawn.GetPsylinkLevel();
+                int cur = HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn);
                 if (cur < req)
                 {
                     reason = "Требуется " + req + "-й (максимальный) уровень пси-связи (сейчас " + cur + ").";

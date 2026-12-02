@@ -46,13 +46,13 @@ namespace HostileEntropyDump
                 {
                     return false;
                 }
-                return parent.pawn.GetPsylinkLevel() >= Props.requiredPsylinkLevel;
+                return HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn) >= Props.requiredPsylinkLevel;
             }
         }
 
         public override bool GizmoDisabled(out string reason)
         {
-            if (parent != null && parent.pawn != null && parent.pawn.GetPsylinkLevel() < Props.requiredPsylinkLevel)
+            if (parent != null && parent.pawn != null && HediffComp_BestHealerPsycast.GetEffectivePsylinkLevel(parent.pawn) < Props.requiredPsylinkLevel)
             {
                 reason = "Требуется пси-связь " + Props.requiredPsylinkLevel + "-го уровня";
                 return true;
