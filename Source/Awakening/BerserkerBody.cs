@@ -20,9 +20,10 @@ namespace HostileEntropyDump.Awakening
         public int Level => Mathf.Clamp(pawn.GetPsylinkLevel(), 0, 6);
         public bool Burst => burstUntil > OriginState.Now;
         public bool Operational => OriginState.Free(pawn) && !pawn.Dead && !pawn.Downed && pawn.Spawned &&
-            pawn.psychicEntropy != null && pawn.psychicEntropy.CurrentPsyfocus > 0f && OriginState.Now >= exhaustedUntil;
-        public bool SkinActive => skin && Level >= 1 && Operational;
-        public bool RadianceActive => radiance && Level >= 4 && Operational;
+            pawn.psychicEntropy != null && OriginState.Now >= exhaustedUntil;
+        public bool HasFocus => pawn.psychicEntropy != null && pawn.psychicEntropy.CurrentPsyfocus > 0f;
+        public bool SkinActive => skin && Level >= 1 && Operational && HasFocus;
+        public bool RadianceActive => radiance && Level >= 4 && Operational && HasFocus;
 
         public override void ExposeData()
         {
@@ -107,7 +108,7 @@ namespace HostileEntropyDump.Awakening
 
         public void TickModes()
         {
-            if (burstUntil > 0 && OriginState.Now >= burstUntil)
+            if (burstUntil > 0 && (OriginState.Now >= burstUntil || Level < 6))
             {
                 burstUntil = 0;
                 OriginState.AddTimed(pawn, "HED_BurstExhaustion", Rules.BurstExhaustion);
@@ -122,8 +123,17 @@ namespace HostileEntropyDump.Awakening
             if (radiance && (Level < 4 || !EnsureBlade())) { radiance = false; RemoveSummonedBlade(); Dirty(); }
             float focus = (skin ? Rules.SkinFocusPerHour : 0f) + (radiance ? Rules.RadianceFocusPerHour : 0f);
             if (focus > 0f) pawn.psychicEntropy.OffsetPsyfocusDirectly(-focus / Rules.Hour);
-            if (pawn.psychicEntropy.CurrentPsyfocus <= 0f) { StopModes(true); return; }
             if (OriginState.Now % 60 == 0) OriginState.StripPsycasts(pawn);
+            if (!HasFocus)
+            {
+                // Burst has an activation price only. At exactly 30% focus it
+                // must still last its three hours; only upkeep toggles stop.
+                if (skin || radiance || summonedBlade != null)
+                {
+                    skin = false; radiance = false; RemoveSummonedBlade(); Dirty();
+                }
+                return;
+            }
             if (radiance && OriginState.Now % 250 == 0)
             {
                 ThingWithComps primary = pawn.equipment.Primary;
@@ -160,8 +170,8 @@ namespace HostileEntropyDump.Awakening
 
         private bool StartBurst()
         {
-            if (!Operational || Level < 6 || Burst || OriginState.Now < burstReadyAt || pawn.psychicEntropy.CurrentPsyfocus < 0.30f) return false;
-            pawn.psychicEntropy.OffsetPsyfocusDirectly(-0.30f);
+            if (!Rules.CanStartBurst(Operational, Level, Burst, OriginState.Now, burstReadyAt, pawn.psychicEntropy?.CurrentPsyfocus ?? 0f)) return false;
+            pawn.psychicEntropy.OffsetPsyfocusDirectly(-Rules.BurstActivationFocus);
             burstUntil = OriginState.Now + Rules.BurstDuration;
             burstReadyAt = OriginState.Now + Rules.BurstCooldown;
             Dirty();
@@ -177,9 +187,9 @@ namespace HostileEntropyDump.Awakening
                 defaultDesc = "Урон атак становится перегревом: 1 урона / психочувствительность. При переполнении остаток проходит. Фокус: 5% за игровой час. Остывание при включённой коже остановлено.",
                 icon = ContentFinder<Texture2D>.Get("UI/Abilities/UltraPsychicHeal"),
                 isActive = () => skin,
-                toggleAction = () => { if (skin) { skin = false; Dirty(); } else if (Operational && Level >= 1) { skin = true; Dirty(); } }
+                toggleAction = () => { if (skin) { skin = false; Dirty(); } else if (Operational && HasFocus && Level >= 1) { skin = true; Dirty(); } }
             };
-            if (!Operational && !skin) shield.Disable("Нужны сознание, карта, пси-фокус и окончание истощения.");
+            if ((!Operational || !HasFocus) && !skin) shield.Disable("Нужны сознание, карта, пси-фокус и окончание истощения.");
             yield return shield;
             Command_Toggle rad = new Command_Toggle
             {
@@ -190,10 +200,10 @@ namespace HostileEntropyDump.Awakening
                 toggleAction = () =>
                 {
                     if (radiance) { radiance = false; RemoveSummonedBlade(); Dirty(); }
-                    else if (Operational && Level >= 4 && EnsureBlade()) { radiance = true; Dirty(); }
+                    else if (Operational && HasFocus && Level >= 4 && EnsureBlade()) { radiance = true; Dirty(); }
                 }
             };
-            if ((!Operational || Level < 4) && !radiance) rad.Disable("Нужны пси-связь 4, пси-фокус и окончание истощения.");
+            if ((!Operational || !HasFocus || Level < 4) && !radiance) rad.Disable("Нужны пси-связь 4, пси-фокус и окончание истощения.");
             else if (!radiance && pawn.equipment?.Primary != null && !pawn.equipment.Primary.def.IsMeleeWeapon) rad.Disable("Уберите дальнобойное оружие или возьмите оружие ближнего боя.");
             yield return rad;
             Command_Action burst = new Command_Action
@@ -204,7 +214,7 @@ namespace HostileEntropyDump.Awakening
                 icon = ContentFinder<Texture2D>.Get("UI/Abilities/PsiStorm"),
                 action = () => StartBurst()
             };
-            if (!Operational || Level < 6 || Burst || OriginState.Now < burstReadyAt || pawn.psychicEntropy.CurrentPsyfocus < 0.30f)
+            if (!Rules.CanStartBurst(Operational, Level, Burst, OriginState.Now, burstReadyAt, pawn.psychicEntropy?.CurrentPsyfocus ?? 0f))
                 burst.Disable("Нужны пси-связь 6, 30% фокуса и завершение перезарядки/истощения.");
             yield return burst;
         }

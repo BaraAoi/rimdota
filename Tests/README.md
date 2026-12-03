@@ -1,90 +1,94 @@
-# EntropyDump regression checks
+# Regression checks — v1.6.0
 
-`python3 -m unittest discover -s Tests -v` checks XML patch behavior against a
-minimal vanilla-shaped definition, including add/replace branches and repeated
-application. No third-party Python packages are needed.
+## Running
 
-`EntropyDumpTargetingTests.cs` exercises the `Valid` method in the shipped DLL
-against minimal game API test doubles (24 cases). It does **not** run RimWorld
-or simulate its targeting UI, psychic sensitivity, entropy transfer or coma.
-`IsColonist`, `IsShambler` and race properties are supplied as inputs, not computed
-by the real game's faction/mutant systems.
-
-Example with Mono installed (run from the repository root):
+From the repository root, with Python 3, Mono (`mcs`, `mono`) and .NET SDK 8:
 
 ```sh
-mkdir -p /tmp/entropy-tests
-mcs -target:library -out:/tmp/entropy-tests/Assembly-CSharp.dll Tests/Fixtures/EntropyDumpGameApi.cs
-cp Assemblies/HostileEntropyDump.dll /tmp/entropy-tests/
-mcs -r:/tmp/entropy-tests/Assembly-CSharp.dll -r:/tmp/entropy-tests/HostileEntropyDump.dll -out:/tmp/entropy-tests/Checks.exe Tests/EntropyDumpTargetingTests.cs
-mono /tmp/entropy-tests/Checks.exe
-```
-
-Keep the test doubles out of the mod's `Assemblies` directory and out of the
-installation archive. A normal mod build still uses the real reference package
-in `Source/HostileEntropyDump/HostileEntropyDump.csproj`.
-
-## Shock collars (v1.5.7)
-
-`ShockCollarTests.cs` checks the shipped `HostileEntropyDump.Collars.dll` against
-separate game/Unity test doubles: button availability, vanilla PsychicComa with
-a 2500-tick timer (one game hour), protection of existing coma durations,
-1800-tick cooldown, stale-button guards, independent collars and serialized
-cooldown. The fake Scribe checks the component's serialization calls, not actual
-RimWorld save-file loading or the ticking/removal of vanilla hediffs.
-Actual rendering, crafting and coma recovery in-game
-still need a RimWorld smoke test.
-
-With Mono, compile these separately from the entropy tests (the API doubles are
-intentionally different):
-
-```sh
-mkdir -p /tmp/collar-tests
-mcs -target:library -out:/tmp/collar-tests/UnityEngine.CoreModule.dll Tests/Fixtures/CollarUnityApi.cs
-mcs -target:library -r:/tmp/collar-tests/UnityEngine.CoreModule.dll -out:/tmp/collar-tests/Assembly-CSharp.dll Tests/Fixtures/CollarGameApi.cs
-cp Assemblies/HostileEntropyDump.Collars.dll /tmp/collar-tests/
-mcs -r:/tmp/collar-tests/UnityEngine.CoreModule.dll -r:/tmp/collar-tests/Assembly-CSharp.dll -r:/tmp/collar-tests/HostileEntropyDump.Collars.dll -out:/tmp/collar-tests/Checks.exe Tests/ShockCollarTests.cs
-mono /tmp/collar-tests/Checks.exe
-```
-
-To build the actual collar module with .NET SDK + the real reference package:
-
-```sh
-dotnet build Source/ShockCollars/HostileEntropyDump.Collars.csproj -c Release
-```
-
-The collar module is a separate assembly (v1.5.7.0); the existing psycast/ritual
-assembly is intentionally unchanged from v1.5.5. Do not put either of the mock
-`Assembly-CSharp.dll` or `UnityEngine.CoreModule.dll` files in the mod archive.
-
-## Ultra-heal balance (v1.5.8)
-
-The new `HostileEntropyDump.UltraBalance.dll` contains only a subclass of the
-original ultra-heal component. Both original DLLs are retained byte-for-byte.
-Build it against the normal game reference package and the shipped base DLL:
-
-```sh
+bash Tests/run-regressions.sh
+dotnet build Source/Awakening/HostileEntropyDump.Awakening.csproj -c Release
 dotnet build Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj -c Release
+game=$(find ~/.nuget/packages/krafs.rimworld.ref -name Assembly-CSharp.dll | head -1)
+dotnet run --project Tests/MetadataChecks -c Release -- "$game" "$PWD"
 ```
 
-`UltraBalanceTests.cs` checks the shipped subclass using the separate test-only
-`UltraBalanceGameApi.cs` and `UltraBalanceBaseApi.cs` assemblies. These verify
-heat thresholds at 0/60/79/79.99/80/85/100, the UI reason, target and AI checks,
-null trackers, delegation to original restrictions, and rechecking after cooling
-during warmup. They do not simulate the original full-healing implementation,
-real cooldown persistence, psyfocus charging or RimWorld 1.7 compatibility.
+Build before running regressions if you changed the sources. The GitHub Actions
+workflow does exactly that, compiles against **real RimWorld 1.6 references**,
+tests the new modules before publishing them, and saves its output in
+`Tests/LastBuild.txt`. `Lib.Harmony 2.4.2` is a build dependency; the installable
+mod depends on the user's Harmony mod, not a bundled second Harmony copy.
+The two original main/collar DLLs are retained byte-for-byte.
 
-Example with Mono (separate directory from the collar tests):
+## What is checked
 
-```sh
-mkdir -p /tmp/ultra-tests
-mcs -target:library -out:/tmp/ultra-tests/Assembly-CSharp.dll Tests/Fixtures/UltraBalanceGameApi.cs
-mcs -target:library -r:/tmp/ultra-tests/Assembly-CSharp.dll -out:/tmp/ultra-tests/HostileEntropyDump.dll Tests/Fixtures/UltraBalanceBaseApi.cs
-cp Assemblies/HostileEntropyDump.UltraBalance.dll /tmp/ultra-tests/
-mcs -r:/tmp/ultra-tests/Assembly-CSharp.dll -r:/tmp/ultra-tests/HostileEntropyDump.dll -r:/tmp/ultra-tests/HostileEntropyDump.UltraBalance.dll -out:/tmp/ultra-tests/Checks.exe Tests/UltraBalanceTests.cs
-mono /tmp/ultra-tests/Checks.exe
-```
+- Python: XML patches, add/replace/idempotence of EntropyDump, collars and optional
+  Ideology requirement, 150 generated ultra heat / 50% focus / 5-day cooldown,
+  unchanged other healing mechanics, original DLL hashes, new definitions,
+  unique names, temporary blade, anima interaction and Harmony dependency.
+- `EntropyDumpTargetingTests.cs`: 24 checks against the shipped original DLL with
+  minimal game doubles. Inputs such as `IsColonist`/`IsShambler` are supplied by
+  the fixture, not computed by real faction/mutant systems.
+- `ShockCollarTests.cs`: 46 checks against the shipped collar DLL with separate
+  game/Unity doubles: button availability, fixed 2500-tick psychic coma, existing
+  coma protection, 1800-tick cooldown, stale-button guards and Scribe calls.
+- `UltraBalanceTests.cs`: the shipped compatibility subclass delegates all
+  caster/target restrictions and Apply to the old implementation, including at
+  zero heat. It no longer has a preheat override. The fixture does not charge
+  vanilla ability cost or simulate full healing.
+- `AwakeningRulesTests.cs`: runs pure formulas **from the shipped awakening DLL**:
+  first/repeat 1-day delay, cooldown boundaries counted from return, unique
+  holder, inverse-sensitivity absorption and overflow, burst reduction/focus
+  boundary, Radiance formulas and timing constants.
+- `MetadataChecks`: uses Mono.Cecil to inspect **real game reference metadata**,
+  verifying runtime Harmony targets/signatures/field names, XML classes in
+  shipped DLLs, and serialization keys in the compiled ExposeData methods.
+  It does not apply Harmony patches or run the game's Scribe loader.
 
-As with all other test doubles, never include the fake game/base assemblies in
-the mod installation archive. Python tests pin the unchanged binaries and the
-two other healer definitions to their v1.5.7 values.
+These are not an in-game test. Never package fixtures, test executables, game
+reference DLLs, .NET framework DLLs or Mono.Cecil in `Assemblies` or the mod ZIP.
+No RimWorld 1.5/1.7 compatibility claim is established by this 1.6 build.
+
+## In-game smoke checklist (not yet executed here)
+
+Use a **backup save** in RimWorld 1.6 with Royalty and current Harmony enabled
+before this mod. Add Ideology only for collar checks.
+
+1. **Load/migration:** no XML/Harmony errors in Player.log. Existing healer/warrior
+   stay assigned; an unawakened new medic never gets healer spells by waiting.
+2. **Anima healer:** select a free medically capable non-warrior, right-click an
+   anima tree with **zero grass**, take the path. The pawn must walk to it and
+   finish the short interaction; acquire psylink >=2 and basic heal. Check tiers
+   5/6, a second pawn's rejection, canceling/path failure, and save/reload. Slaves
+   and prisoners cannot take the path.
+3. **Ultra:** at zero heat, >=150 free capacity, 50% focus and psylink 6 it should
+   cast; gain 150 heat and start the 300000-tick cooldown. A default 100-capacity
+   pawn cannot cast. Heat **already accumulated** is never a prerequisite.
+4. **First death:** use a free non-class melee fighter, kill with a hostile hit
+   (also check downed weapon drop and bleeding from recent enemy damage). Check
+   the letter, save/reload halfway through the **60000-tick wait**, and return
+   only at the deadline with psylink >=1, body, no ordinary psycasts, 180000-tick
+   exhaustion and 900000-tick resurrection cooldown counted from return.
+5. **Death edge cases:** friendly fire, surgery, disease and last ranged weapon
+   should not awaken; destroy the pending corpse and confirm no return. Preserve
+   it in a grave and check return. Existing/pending holder blocks another. Death
+   before the 15-day deadline must **never** revive when the deadline later passes;
+   a new qualifying death after cooldown waits a full day again.
+6. **Skin:** compare sensitivities 100% and 200%, with/without burst. Check focus
+   loss 5% per 2500 ticks and **no passive cooling**. Near max heat, only the
+   available portion is absorbed, the remainder wounds, and skin switches off.
+   Check a full cap and psychically deaf pawn. Repeat across save/reload.
+7. **Radiance:** at level4 enable while unarmed: summoned 28/50%/1.8s. Disable and
+   confirm no permanent blade. Equip a real melee weapon: test 28+half damage,
+   50%+half AP, 1.8s; disable and confirm the **same original item** is retained.
+   Check wear, focus loss10%/2500 ticks, no generated heat, ranged rejection,
+   equipment switch/drop/death, save/reload with summon or real weapon.
+8. **Aura:** enemy within4 behind wall takes4 burn damage every120 ticks (subject
+   to normal damage processing); friendly/slave/neutral and farther pawns do not.
+9. **Burst:** at level6 and **exactly30% focus**, activation should still last
+   7500 ticks without further focus; skin/Radiance turn off at zero. Check +50%
+   move/attack speed, +30% melee damage, ×0.05 pain, −30% skin heat, 180000-tick
+   cooldown and 30000-tick post-burst ×0.8 moving/manipulation. Save/reload through
+   active/expired burst and cooldown. No mental state or forced AI control.
+10. **Regression:** warrior spell stats/targeting still behave as before, the
+    ritual is unchanged, collars still cause psychic coma for one game hour
+    (not a stun), and per-collar cooldown survives save/reload/equipment changes.

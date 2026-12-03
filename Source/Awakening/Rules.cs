@@ -13,8 +13,14 @@ namespace HostileEntropyDump.Awakening
         public const int BurstDuration = 3 * Hour;
         public const int BurstCooldown = 3 * Day;
         public const int BurstExhaustion = 12 * Hour;
+        public const float BurstActivationFocus = 0.30f;
         public const float SkinFocusPerHour = 0.05f;
         public const float RadianceFocusPerHour = 0.10f;
+
+        public static bool CanStartBurst(bool operational, int level, bool active, int now, int readyAt, float focus)
+        {
+            return operational && level >= 6 && !active && now >= readyAt && focus >= BurstActivationFocus;
+        }
 
         public static float HeatPerDamage(float sensitivity, bool burst)
         {

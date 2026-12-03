@@ -30,7 +30,7 @@ Method("Verse.VerbProperties", "AdjustedCooldown", "System.Single", "Verse.Tool"
 var modules = Directory.GetFiles(Path.Combine(root, "Assemblies"), "HostileEntropyDump*.dll").Select(ModuleDefinition.ReadModule).ToList();
 try
 {
-    var types = modules.SelectMany(m => m.Types).ToDictionary(t => t.FullName);
+    var types = modules.SelectMany(m => m.Types).Where(t => t.Namespace.StartsWith("HostileEntropyDump")).ToDictionary(t => t.FullName);
     Check("old healer private patch target", types["HostileEntropyDump.HediffComp_BestHealerPsycast"].Methods.Any(m => m.Name == "GetMedicineLevel" && m.IsStatic && m.Parameters.Count == 1 && m.Parameters[0].Name == "p"));
     Check("old eligibility patch target", types["HostileEntropyDump.HediffComp_BestHealerPsycast"].Methods.Any(m => m.Name == "IsTrueFreeColonist" && m.Parameters.Count == 1));
     foreach (string file in Directory.GetFiles(Path.Combine(root, "Defs"), "*.xml", SearchOption.AllDirectories)

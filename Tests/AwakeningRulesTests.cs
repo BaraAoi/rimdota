@@ -21,6 +21,13 @@ public class Program
         Check("burst lasts three game hours", Rules.BurstDuration == 7500);
         Check("burst cooldown three days", Rules.BurstCooldown == 180000);
         Check("burst exhaustion twelve hours", Rules.BurstExhaustion == 30000);
+        Check("exactly thirty percent may activate burst", Rules.CanStartBurst(true, 6, false, 100, 100, 0.30f));
+        Check("less than thirty percent cannot activate", !Rules.CanStartBurst(true, 6, false, 100, 100, 0.29999f));
+        Check("no focus cannot activate", !Rules.CanStartBurst(true, 6, false, 100, 100, 0));
+        Check("level five cannot activate", !Rules.CanStartBurst(true, 5, false, 100, 100, 1));
+        Check("downed or exhausted cannot activate", !Rules.CanStartBurst(false, 6, false, 100, 100, 1));
+        Check("burst cannot restart while active", !Rules.CanStartBurst(true, 6, true, 100, 100, 1));
+        Check("burst cannot bypass cooldown", !Rules.CanStartBurst(true, 6, false, 99, 100, 1));
         Check("skin focus five percent per hour", Near(Rules.SkinFocusPerHour, 0.05f));
         Check("radiance focus ten percent per hour", Near(Rules.RadianceFocusPerHour, 0.1f));
         Check("initial qualifying death", Rules.CanSchedule(true, false, false, 0, 0));

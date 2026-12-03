@@ -4,3 +4,6 @@ Thumbs.db
 __pycache__/
 Source/**/bin/
 Source/**/obj/
+
+Tests/**/bin/
+Tests/**/obj/
