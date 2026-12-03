@@ -40,6 +40,16 @@ namespace HostileEntropyDump.Awakening
 
         public override void ExposeData()
         {
+            if (Scribe.mode == LoadSaveMode.Saving)
+            {
+                // A corpse can be destroyed while paused, immediately before
+                // saving: do not write dangling cross-references until next tick.
+                if (pendingPawn != null && (pendingPawn.Destroyed || pendingCorpse == null || pendingCorpse.Destroyed || !pendingPawn.Dead)) CancelPending();
+                if (healer?.Destroyed == true) healer = null;
+                if (berserker?.Destroyed == true) berserker = null;
+                foreach (Pawn p in lastCombatAt.Keys.Where(p => p == null || p.Destroyed || Now - lastCombatAt[p] > Rules.Day).ToList())
+                    lastCombatAt.Remove(p);
+            }
             Scribe_References.Look(ref healer, "hedTreeHealer");
             Scribe_References.Look(ref berserker, "hedBerserker");
             Scribe_References.Look(ref pendingPawn, "hedPendingPawn");
