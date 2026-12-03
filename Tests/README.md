@@ -56,3 +56,35 @@ dotnet build Source/ShockCollars/HostileEntropyDump.Collars.csproj -c Release
 The collar module is a separate assembly (v1.5.7.0); the existing psycast/ritual
 assembly is intentionally unchanged from v1.5.5. Do not put either of the mock
 `Assembly-CSharp.dll` or `UnityEngine.CoreModule.dll` files in the mod archive.
+
+## Ultra-heal balance (v1.5.8)
+
+The new `HostileEntropyDump.UltraBalance.dll` contains only a subclass of the
+original ultra-heal component. Both original DLLs are retained byte-for-byte.
+Build it against the normal game reference package and the shipped base DLL:
+
+```sh
+dotnet build Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj -c Release
+```
+
+`UltraBalanceTests.cs` checks the shipped subclass using the separate test-only
+`UltraBalanceGameApi.cs` and `UltraBalanceBaseApi.cs` assemblies. These verify
+heat thresholds at 0/60/79/79.99/80/85/100, the UI reason, target and AI checks,
+null trackers, delegation to original restrictions, and rechecking after cooling
+during warmup. They do not simulate the original full-healing implementation,
+real cooldown persistence, psyfocus charging or RimWorld 1.7 compatibility.
+
+Example with Mono (separate directory from the collar tests):
+
+```sh
+mkdir -p /tmp/ultra-tests
+mcs -target:library -out:/tmp/ultra-tests/Assembly-CSharp.dll Tests/Fixtures/UltraBalanceGameApi.cs
+mcs -target:library -r:/tmp/ultra-tests/Assembly-CSharp.dll -out:/tmp/ultra-tests/HostileEntropyDump.dll Tests/Fixtures/UltraBalanceBaseApi.cs
+cp Assemblies/HostileEntropyDump.UltraBalance.dll /tmp/ultra-tests/
+mcs -r:/tmp/ultra-tests/Assembly-CSharp.dll -r:/tmp/ultra-tests/HostileEntropyDump.dll -r:/tmp/ultra-tests/HostileEntropyDump.UltraBalance.dll -out:/tmp/ultra-tests/Checks.exe Tests/UltraBalanceTests.cs
+mono /tmp/ultra-tests/Checks.exe
+```
+
+As with all other test doubles, never include the fake game/base assemblies in
+the mod installation archive. Python tests pin the unchanged binaries and the
+two other healer definitions to their v1.5.7 values.
