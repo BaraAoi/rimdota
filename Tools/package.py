@@ -15,6 +15,11 @@ if actual != MODULES:
 files = [ROOT / "README.md"]
 for name in ("About", "Assemblies", "Defs", "Patches", "Textures"):
     files.extend(p for p in (ROOT / name).rglob("*") if p.is_file() and p.suffix.lower() in {".xml", ".png", ".dll"})
+# Preserve the existing archive convention: include inspectable source,
+# but never bin/obj, fixtures, downloaded packages or reference DLLs.
+files.extend(p for p in (ROOT / "Source").rglob("*") if p.is_file()
+             and p.suffix.lower() in {".cs", ".csproj"}
+             and not {"bin", "obj"}.intersection(p.relative_to(ROOT / "Source").parts))
 archive = ROOT / "HostileEntropyDump.zip"
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as out:
     for p in sorted(files):
