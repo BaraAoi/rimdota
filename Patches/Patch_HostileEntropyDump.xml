@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
-  <!-- 1. Снимаем ограничение «только на своих колонистов» у «Переноса перегрева» (EntropyDump) -->
+  <!-- v1.5.5: «Сброс нейроперегрева» (EntropyDump) возвращён к ванильному виду.
+       Враждебный «перенос перегрева» на разумных людей и механоидов убран.
+       Разрешён только на неразумных: животных и некоторых тварей Anomaly
+       (пси-чувствительных), плюс ванильные свои колонисты. -->
+
+  <!-- 1. Снимаем ванильное ограничение «только колонисты» только чтобы пустить неразумных.
+       Разумные по-прежнему фильтруются C# Valid (только IsColonist), поэтому
+       враждебные люди, пленники и нейтралы не проходят. -->
   <Operation Class="PatchOperationConditional">
     <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/onlyTargetColonists</xpath>
     <match Class="PatchOperationRemove">
@@ -8,35 +15,8 @@
     </match>
   </Operation>
 
-  <!-- Разрешаем каст даже пацифистами и без боевого режима -->
-  <Operation Class="PatchOperationConditional">
-    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/casterMustBeCapableOfViolence</xpath>
-    <match Class="PatchOperationReplace">
-      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/casterMustBeCapableOfViolence</xpath>
-      <value>
-        <casterMustBeCapableOfViolence>False</casterMustBeCapableOfViolence>
-      </value>
-    </match>
-    <nomatch Class="PatchOperationAdd">
-      <xpath>/Defs/AbilityDef[defName="EntropyDump"]</xpath>
-      <value>
-        <casterMustBeCapableOfViolence>False</casterMustBeCapableOfViolence>
-      </value>
-    </nomatch>
-  </Operation>
-
-  <Operation Class="PatchOperationConditional">
-    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/displayGizmoWhileUndrafted</xpath>
-    <nomatch Class="PatchOperationAdd">
-      <xpath>/Defs/AbilityDef[defName="EntropyDump"]</xpath>
-      <value>
-        <displayGizmoWhileUndrafted>True</displayGizmoWhileUndrafted>
-        <disableGizmoWhileUndrafted>False</disableGizmoWhileUndrafted>
-      </value>
-    </nomatch>
-  </Operation>
-
-  <!-- 2. Разрешаем наведение на ВСЕХ врагов: людей, животных, тварей из Anomaly (металлических жуков / Metalhorror и др.), упырей и механоидов -->
+  <!-- 2. Разрешаем наведение на неразумных: животных, сущности Anomaly и шамблеров.
+       Механоиды запрещены (canTargetMechs=False), враждебные разумные блокируются Valid. -->
   <Operation Class="PatchOperationConditional">
     <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetAnimals</xpath>
     <match Class="PatchOperationReplace">
@@ -106,48 +86,38 @@
     <match Class="PatchOperationReplace">
       <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/canTargetMechs</xpath>
       <value>
-        <canTargetMechs>True</canTargetMechs>
+        <canTargetMechs>False</canTargetMechs>
       </value>
     </match>
     <nomatch Class="PatchOperationAdd">
       <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams</xpath>
       <value>
-        <canTargetMechs>True</canTargetMechs>
+        <canTargetMechs>False</canTargetMechs>
       </value>
     </nomatch>
   </Operation>
 
-  <!-- 3. Отмечаем эффект комы как пси-эффект с масштабированием от пси-чувствительности и исключаем рабов -->
+  <!-- Разрешаем наведение на сущности Anomaly (Faction.OfEntities враждебна игроку).
+       Враждебные разумные люди при этом блокируются C# Valid, а не этим флагом. -->
   <Operation Class="PatchOperationConditional">
-    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]/compClass</xpath>
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/neverTargetHostileFaction</xpath>
     <match Class="PatchOperationReplace">
-      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]/compClass</xpath>
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams/neverTargetHostileFaction</xpath>
       <value>
-        <compClass>HostileEntropyDump.CompAbilityEffect_HostileEntropyGiveHediff</compClass>
+        <neverTargetHostileFaction>False</neverTargetHostileFaction>
       </value>
     </match>
     <nomatch Class="PatchOperationAdd">
-      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]</xpath>
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/verbProperties/targetParams</xpath>
       <value>
-        <compClass>HostileEntropyDump.CompAbilityEffect_HostileEntropyGiveHediff</compClass>
+        <neverTargetHostileFaction>False</neverTargetHostileFaction>
       </value>
     </nomatch>
   </Operation>
 
-  <Operation Class="PatchOperationConditional">
-    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]/psychic</xpath>
-    <nomatch Class="PatchOperationAdd">
-      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityGiveHediff"]</xpath>
-      <value>
-        <psychic>True</psychic>
-        <durationMultiplier>PsychicSensitivity</durationMultiplier>
-        <replaceExisting>True</replaceExisting>
-        <applicableToMechs>True</applicableToMechs>
-        <canTargetBosses>False</canTargetBosses>
-      </value>
-    </nomatch>
-  </Operation>
-
+  <!-- 3. Ванильный GiveHediff (кома) возвращён без изменений — патч убран.
+       Ванильный TransferEntropy заменён на v1.5.5-вариант с фильтром
+       «только свои колонисты для разумных + неразумные», без механоидов. -->
   <Operation Class="PatchOperationConditional">
     <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]/compClass</xpath>
     <match Class="PatchOperationReplace">
@@ -160,9 +130,35 @@
       <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]</xpath>
       <value>
         <compClass>HostileEntropyDump.CompAbilityEffect_HostileTransferEntropy</compClass>
-        <applicableToMechs>True</applicableToMechs>
-        <canTargetBosses>False</canTargetBosses>
       </value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]/applicableToMechs</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]/applicableToMechs</xpath>
+      <value>
+        <applicableToMechs>False</applicableToMechs>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]</xpath>
+      <value>
+        <applicableToMechs>False</applicableToMechs>
+      </value>
+    </nomatch>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]/canTargetBosses</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]/canTargetBosses</xpath>
+      <value><canTargetBosses>False</canTargetBosses></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/AbilityDef[defName="EntropyDump"]/comps/li[@Class="CompProperties_AbilityTransferEntropy"]</xpath>
+      <value><canTargetBosses>False</canTargetBosses></value>
     </nomatch>
   </Operation>
 
