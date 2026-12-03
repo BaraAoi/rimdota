@@ -29,7 +29,7 @@ namespace HostileEntropyDump.Awakening
         public static bool Free(Pawn p) => p != null && p.Faction == Faction.OfPlayer && p.RaceProps.Humanlike &&
             !SlaveExclusionUtility.IsSlavePawn(p) && !p.IsPrisoner && !p.IsQuestLodger();
         public static List<Pawn> Colonists() => PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_Colonists.ToList();
-        public static bool IsMelee(Thing weapon) => weapon != null && weapon.def.IsMeleeWeapon && weapon.def.defName != "HED_RadianceBlade";
+        public static bool IsMelee(Thing weapon) => weapon != null && weapon.def.IsMeleeWeapon;
         public static bool HasAbility(Pawn p, string name)
         {
             AbilityDef def = DefDatabase<AbilityDef>.GetNamedSilentFail(name);
@@ -88,7 +88,7 @@ namespace HostileEntropyDump.Awakening
 
         public void RememberWeapon(Pawn pawn, Thing weapon)
         {
-            if (Free(pawn) && weapon != null && weapon.def.defName != "HED_RadianceBlade") lastWeapon[pawn] = IsMelee(weapon);
+            if (Free(pawn) && weapon != null) lastWeapon[pawn] = IsMelee(weapon);
         }
 
         public void RecordCombat(Pawn pawn, DamageInfo damage)
