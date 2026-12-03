@@ -24,13 +24,15 @@ Keep the test doubles out of the mod's `Assemblies` directory and out of the
 installation archive. A normal mod build still uses the real reference package
 in `Source/HostileEntropyDump/HostileEntropyDump.csproj`.
 
-## Shock collars (v1.5.6)
+## Shock collars (v1.5.7)
 
 `ShockCollarTests.cs` checks the shipped `HostileEntropyDump.Collars.dll` against
-separate game/Unity test doubles: button availability, 300-tick stun request,
+separate game/Unity test doubles: button availability, vanilla PsychicComa with
+a 2500-tick timer (one game hour), protection of existing coma durations,
 1800-tick cooldown, stale-button guards, independent collars and serialized
 cooldown. The fake Scribe checks the component's serialization calls, not actual
-RimWorld save-file loading. Actual rendering, crafting and stunning in-game
+RimWorld save-file loading or the ticking/removal of vanilla hediffs.
+Actual rendering, crafting and coma recovery in-game
 still need a RimWorld smoke test.
 
 With Mono, compile these separately from the entropy tests (the API doubles are
@@ -51,6 +53,6 @@ To build the actual collar module with .NET SDK + the real reference package:
 dotnet build Source/ShockCollars/HostileEntropyDump.Collars.csproj -c Release
 ```
 
-The collar module is a separate assembly (v1.5.6.0); the existing psycast/ritual
+The collar module is a separate assembly (v1.5.7.0); the existing psycast/ritual
 assembly is intentionally unchanged from v1.5.5. Do not put either of the mock
 `Assembly-CSharp.dll` or `UnityEngine.CoreModule.dll` files in the mod archive.

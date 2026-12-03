@@ -8,7 +8,7 @@ namespace HostileEntropyDump
 {
     public class CompProperties_ShockCollar : CompProperties
     {
-        public int stunTicks = 300;
+        public int comaTicks = 2500; // One in-game hour, not 3600 real-time seconds.
         public int cooldownTicks = 1800;
 
         public CompProperties_ShockCollar()
@@ -25,6 +25,7 @@ namespace HostileEntropyDump
         private CompProperties_ShockCollar Props => (CompProperties_ShockCollar)props;
         private Pawn Wearer => (parent as Apparel)?.Wearer;
         private int TicksNow => Find.TickManager.TicksGame;
+        private HediffDef ComaDef => DefDatabase<HediffDef>.GetNamedSilentFail("PsychicComa");
 
         public override void PostExposeData()
         {
@@ -36,10 +37,13 @@ namespace HostileEntropyDump
         {
             if (wearer == null || wearer != Wearer || parent.Destroyed || !wearer.IsSlaveOfColony)
                 return "Ошейник работает только на рабе вашей колонии.";
+            HediffDef comaDef = ComaDef;
+            if (comaDef == null || wearer.health?.hediffSet == null)
+                return "Психическая кома недоступна для этой цели.";
+            if (wearer.health.hediffSet.HasHediff(comaDef))
+                return "Носитель уже находится в пси-коме.";
             if (wearer.Dead || !wearer.Spawned || wearer.Downed)
                 return "Нужен живой раб на карте, способный стоять.";
-            if (wearer.stances?.stunner == null)
-                return "Эту цель нельзя оглушить.";
             int remaining = nextShockTick - TicksNow;
             if (remaining > 0)
                 return "Перезарядка: " + ((remaining + 59) / 60) + " сек.";
@@ -52,8 +56,16 @@ namespace HostileEntropyDump
             if (DisabledReason(expectedWearer) != null)
                 return false;
 
-            expectedWearer.stances.stunner.StunFor(Math.Max(1, Props.stunTicks), parent,
-                addBattleLog: true, showMote: true, disableRotation: false);
+            // Use the vanilla coma and its saved disappearance timer. Never shorten or
+            // extend a coma from another source, and never add a permanent hediff if a
+            // third-party mod removed its timer. The effect outlives collar removal.
+            Hediff coma = HediffMaker.MakeHediff(ComaDef, expectedWearer);
+            HediffComp_Disappears timer = coma?.TryGetComp<HediffComp_Disappears>();
+            if (timer == null)
+                return false;
+            timer.ticksToDisappear = Math.Max(1, Props.comaTicks);
+            timer.disappearsAfterTicks = timer.ticksToDisappear;
+            expectedWearer.health.AddHediff(coma);
             nextShockTick = TicksNow + Math.Max(1, Props.cooldownTicks);
             return true;
         }
@@ -67,9 +79,9 @@ namespace HostileEntropyDump
             Command_Action command = new Command_Action
             {
                 defaultLabel = "Разряд ошейника",
-                defaultDesc = "Дистанционно оглушить этого раба на " + (Props.stunTicks / 60f).ToString("0.#") +
-                    " сек. Перезарядка — " + (Props.cooldownTicks / 60f).ToString("0.#") +
-                    " сек. игрового времени. Не наносит ран, не вызывает пси-кому и не прекращает ментальный срыв или восстание.",
+                defaultDesc = "Погрузить этого раба в пси-кому на " + (Props.comaTicks / 2500f).ToString("0.#") +
+                    " игровой ч. Перезарядка — " + (Props.cooldownTicks / 60f).ToString("0.#") +
+                    " сек. игрового времени. Не наносит ран. Уже действующая пси-кома не продлевается и не сокращается.",
                 icon = ContentFinder<Texture2D>.Get("UI/Abilities/ChainLightning"),
                 groupable = false,
                 action = () => TryShock(wearer)

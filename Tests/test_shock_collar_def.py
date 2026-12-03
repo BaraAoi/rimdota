@@ -28,13 +28,15 @@ class ShockCollarDefTests(unittest.TestCase):
         self.assertEqual("4", d.findtext("recipeMaker/skillRequirements/Crafting"))
         comp = d.find("comps/li")
         self.assertEqual("HostileEntropyDump.CompProperties_ShockCollar", comp.get("Class"))
-        self.assertEqual("300", comp.findtext("stunTicks"))
+        self.assertEqual("2500", comp.findtext("comaTicks"))
         self.assertEqual("1800", comp.findtext("cooldownTicks"))
         source = (ROOT / "Source/ShockCollars/CompShockCollar.cs").read_text()
-        self.assertIn("public int stunTicks = 300;", source)
+        self.assertIn("public int comaTicks = 2500;", source)
         self.assertIn("public int cooldownTicks = 1800;", source)
         self.assertNotIn("GainAbility", source)
         self.assertNotIn("TakeDamage", source)
+        self.assertNotIn("StunFor", source)
+        self.assertIn('GetNamedSilentFail("PsychicComa")', source)
 
     def test_no_collision_with_vanilla_def_or_other_mod_defs(self):
         names = [n.text for f in (ROOT / "Defs").rglob("*.xml") for n in ET.parse(f).getroot().iter("defName")]

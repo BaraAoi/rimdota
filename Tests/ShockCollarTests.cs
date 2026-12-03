@@ -29,6 +29,7 @@ public class Program
     }
     public static void Main()
     {
+        DefDatabase<HediffDef>.NamedDef = new HediffDef();
         Find.TickManager.TicksGame = 100;
         var pawn = Slave();
         var collar = Collar(pawn);
@@ -37,18 +38,27 @@ public class Program
         Check("not grouped with other collars", !button.groupable);
         Check("comp class configured", collar.props.compClass == typeof(CompShockCollar));
         button.action();
-        Check("click applies 5-second stun", pawn.stances.stunner.Calls == 1 && pawn.stances.stunner.LastTicks == 300);
-        Check("collar recorded as instigator", pawn.stances.stunner.LastInstigator == collar.parent);
+        var coma = pawn.health.hediffSet.hediffs.Single();
+        var timer = coma.TryGetComp<HediffComp_Disappears>();
+        Check("click applies vanilla psychic coma", coma.def == DefDatabase<HediffDef>.NamedDef);
+        Check("one game hour is exactly 2500 ticks", timer.ticksToDisappear == 2500 && timer.disappearsAfterTicks == 2500);
+        Check("no stun applied", pawn.stances.stunner.Calls == 0);
+        Check("existing coma disables button", Button(collar).Disabled && Button(collar).disabledReason.Contains("уже"));
+        timer.ticksToDisappear = 1200;
+        Check("existing coma is not reset", !collar.TryShock(pawn) && timer.ticksToDisappear == 1200 && pawn.health.AddCalls == 1);
+        // Simulate removal (for example by a healer) to test the independent cooldown.
+        pawn.health.hediffSet.hediffs.Clear();
         Check("cooldown disables button with 30 seconds", Button(collar).Disabled && Button(collar).disabledReason.Contains("30"));
         Check("direct repeat rejected", !collar.TryShock(pawn));
         button.action();
-        Check("stale button cannot bypass cooldown", pawn.stances.stunner.Calls == 1);
+        Check("stale button cannot bypass cooldown", pawn.health.AddCalls == 1);
         Find.TickManager.TicksGame = 1899;
         Check("last cooldown tick remains disabled", Button(collar).Disabled);
         Check("remaining time rounded up", Button(collar).disabledReason.Contains("1 сек."));
         Find.TickManager.TicksGame = 1900;
-        Check("cooldown expires exactly", collar.TryShock(pawn) && pawn.stances.stunner.Calls == 2);
+        Check("cooldown expires exactly", collar.TryShock(pawn) && pawn.health.AddCalls == 2);
 
+        pawn.health.hediffSet.hediffs.Clear();
         Scribe_Values.Data.Clear(); Scribe_Values.Loading = false;
         collar.PostExposeData();
         var loaded = Collar(pawn);
@@ -56,6 +66,7 @@ public class Program
         Check("cooldown survives save/load", !loaded.TryShock(pawn));
         Find.TickManager.TicksGame = 3700;
         Check("loaded cooldown expires", loaded.TryShock(pawn));
+        pawn.health.hediffSet.hediffs.Clear();
         var other = Slave();
         ((Apparel)loaded.parent).Wearer = other;
         Check("swapping wearer does not clear cooldown", !loaded.TryShock(other));
@@ -65,7 +76,7 @@ public class Program
         button = Button(collar);
         ((Apparel)collar.parent).Wearer = other;
         button.action();
-        Check("stale button cannot shock former wearer", pawn.stances.stunner.Calls == 3);
+        Check("stale button cannot shock former wearer", pawn.health.AddCalls == 3);
         Check("explicit former wearer rejected", !collar.TryShock(pawn));
         ((Apparel)collar.parent).Wearer = null;
         Check("unworn has no button", !collar.CompGetWornGizmosExtra().Any());
@@ -81,7 +92,7 @@ public class Program
         }
         pawn = Slave(); collar = Collar(pawn); button = Button(collar);
         pawn.IsSlaveOfColony = false; button.action();
-        Check("stale button rechecks slave ownership", pawn.stances.stunner.Calls == 0);
+        Check("stale button rechecks slave ownership", pawn.health.AddCalls == 0);
         pawn.IsSlaveOfColony = true;
         pawn.Dead = true;
         Check("dead wearer no button", !collar.CompGetWornGizmosExtra().Any());
@@ -91,12 +102,29 @@ public class Program
         Check("downed wearer rejected", !collar.TryShock(pawn)); pawn.Downed = false;
         pawn.Spawned = false;
         Check("off-map wearer rejected", !collar.TryShock(pawn)); pawn.Spawned = true;
-        pawn.stances.stunner = null;
-        Check("missing stun handler rejected", !collar.TryShock(pawn));
-        pawn.stances = null;
-        Check("missing stance tracker rejected", !collar.TryShock(pawn));
+        pawn.health = null;
+        Check("missing health tracker rejected", !collar.TryShock(pawn));
+        pawn.health = new Pawn_HealthTracker { hediffSet = null };
+        Check("missing hediff set rejected", !collar.TryShock(pawn));
         pawn = Slave(); collar = Collar(pawn); collar.parent.Destroyed = true;
         Check("destroyed collar rejected", !collar.TryShock(pawn));
+        pawn = Slave(); collar = Collar(pawn);
+        DefDatabase<HediffDef>.NamedDef = null;
+        Check("missing coma definition rejected", !collar.TryShock(pawn) && Button(collar).Disabled);
+        DefDatabase<HediffDef>.NamedDef = new HediffDef();
+        HediffMaker.MissingTimer = true;
+        Check("missing timer cannot create permanent coma", !collar.TryShock(pawn) && pawn.health.AddCalls == 0);
+        HediffMaker.MissingTimer = false;
+        Check("failed application does not spend cooldown", collar.TryShock(pawn));
+        coma = pawn.health.hediffSet.hediffs.Single();
+        timer = coma.TryGetComp<HediffComp_Disappears>();
+        ((Apparel)collar.parent).Wearer = null;
+        Check("removing collar does not remove coma", pawn.health.hediffSet.hediffs.Single() == coma && timer.ticksToDisappear == 2500);
+        ((Apparel)collar.parent).Wearer = pawn;
+        timer.ticksToDisappear = 60000;
+        Find.TickManager.TicksGame += 2000;
+        Check("existing longer coma is not shortened after cooldown", !collar.TryShock(pawn) && timer.ticksToDisappear == 60000);
+        Check("coma not duplicated after cooldown", pawn.health.hediffSet.hediffs.Count == 1);
         Console.WriteLine("TOTAL: " + checks + " collar checks passed");
     }
 }
