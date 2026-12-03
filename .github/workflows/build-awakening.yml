@@ -1,6 +1,9 @@
 name: Build and verify awakening
 on:
   workflow_dispatch:
+  push:
+    branches: [arena/bad0f3c0-rimdota]
+    paths: ["Source/Awakening/**", "Source/UltraHealBalance/**", ".github/workflows/build-awakening.yml", "Tests/**"]
 permissions:
   contents: write
 jobs:
