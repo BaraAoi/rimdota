@@ -1,0 +1,60 @@
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+using System.Xml.Linq;
+
+// Real game reference metadata only: no game execution or Harmony patching.
+int count = 0;
+void Check(string label, bool condition)
+{
+    if (!condition) throw new Exception("FAIL: " + label);
+    Console.WriteLine("PASS: " + label); count++;
+}
+using ModuleDefinition game = ModuleDefinition.ReadModule(args[0]);
+string root = Path.GetFullPath(args[1]);
+TypeDefinition Type(string fullName) => game.Types.Single(t => t.FullName == fullName);
+void Method(string owner, string name, string result, params string[] parameters)
+{
+    var matches = Type(owner).Methods.Where(m => m.Name == name && m.Parameters.Select(p => p.ParameterType.FullName).SequenceEqual(parameters)).ToList();
+    Check(owner + "." + name + " signature", matches.Count == 1 && matches[0].ReturnType.FullName == result);
+}
+Method("Verse.Pawn", "Kill", "System.Void", "System.Nullable`1<Verse.DamageInfo>", "Verse.Hediff");
+Method("Verse.Pawn", "PreApplyDamage", "System.Void", "Verse.DamageInfo&", "System.Boolean&");
+Method("Verse.Pawn", "GetGizmos", "System.Collections.Generic.IEnumerable`1<Verse.Gizmo>");
+Method("Verse.Pawn_EquipmentTracker", "Notify_EquipmentAdded", "System.Void", "Verse.ThingWithComps");
+Method("RimWorld.Pawn_AbilityTracker", "GainAbility", "System.Void", "RimWorld.AbilityDef");
+Check("Harmony injected ability owner field", Type("RimWorld.Pawn_AbilityTracker").Fields.Any(f => f.Name == "pawn" && f.FieldType.FullName == "Verse.Pawn"));
+Check("Kill prefix named culprit matches game", Type("Verse.Pawn").Methods.Single(m => m.Name == "Kill").Parameters[1].Name == "exactCulprit");
+foreach (string name in new[] { "AdjustedMeleeDamageAmount", "AdjustedArmorPenetration" })
+    Method("Verse.VerbProperties", name, "System.Single", "Verse.Tool", "Verse.Pawn", "Verse.Thing", "Verse.HediffComp_VerbGiver");
+Method("Verse.VerbProperties", "AdjustedCooldown", "System.Single", "Verse.Tool", "Verse.Pawn", "Verse.Thing");
+var modules = Directory.GetFiles(Path.Combine(root, "Assemblies"), "HostileEntropyDump*.dll").Select(ModuleDefinition.ReadModule).ToList();
+try
+{
+    var types = modules.SelectMany(m => m.Types).ToDictionary(t => t.FullName);
+    Check("old healer private patch target", types["HostileEntropyDump.HediffComp_BestHealerPsycast"].Methods.Any(m => m.Name == "GetMedicineLevel" && m.IsStatic && m.Parameters.Count == 1 && m.Parameters[0].Name == "p"));
+    Check("old eligibility patch target", types["HostileEntropyDump.HediffComp_BestHealerPsycast"].Methods.Any(m => m.Name == "IsTrueFreeColonist" && m.Parameters.Count == 1));
+    foreach (string file in Directory.GetFiles(Path.Combine(root, "Defs"), "*.xml", SearchOption.AllDirectories)
+        .Concat(Directory.GetFiles(Path.Combine(root, "Patches"), "*.xml", SearchOption.AllDirectories)))
+    {
+        var xml = XDocument.Load(file);
+        var names = xml.Descendants().Attributes("Class").Select(a => a.Value)
+            .Concat(xml.Descendants().Where(e => e.Name.LocalName == "hediffClass" || e.Name.LocalName == "compClass" || e.Name.LocalName == "driverClass").Select(e => e.Value))
+            .Where(n => n.StartsWith("HostileEntropyDump.")).Distinct();
+        foreach (string name in names) Check("XML class exists: " + name, types.ContainsKey(name));
+    }
+    var state = types["HostileEntropyDump.Awakening.OriginState"];
+    var body = types["HostileEntropyDump.Awakening.Hediff_BerserkerBody"];
+    void Saved(TypeDefinition type, params string[] keys)
+    {
+        var literals = type.Methods.Single(m => m.Name == "ExposeData").Body.Instructions
+            .Where(i => i.OpCode == OpCodes.Ldstr).Select(i => (string)i.Operand).ToHashSet();
+        foreach (string key in keys) Check("saved timer/state " + key, literals.Contains(key));
+    }
+    Saved(state, "hedTreeHealer", "hedBerserker", "hedPendingPawn", "hedPendingCorpse", "hedResurrectionAt", "hedNextResurrection", "hedLastWeaponPawns", "hedLastWeaponMelee", "hedLastCombatAt");
+    Saved(body, "hedSkin", "hedRadiance", "hedBurstUntil", "hedBurstReadyAt", "hedExhaustedUntil", "hedSummonedBlade");
+    var ultra = types["HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal"];
+    Check("old preheat override removed from shipped DLL", ultra.Methods.All(m => m.IsConstructor));
+    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 6, 0, 0));
+}
+finally { foreach (var module in modules) module.Dispose(); }
+Console.WriteLine("TOTAL: " + count + " real-reference/XML/serialization metadata checks passed");

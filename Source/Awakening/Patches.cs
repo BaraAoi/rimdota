@@ -58,12 +58,13 @@ namespace HostileEntropyDump.Awakening
     [HarmonyPatch(typeof(Pawn), nameof(Pawn.Kill))]
     public static class DeathAwakeningPatch
     {
-        public static void Prefix(Pawn __instance, DamageInfo? dinfo, out bool __state)
+        public static void Prefix(Pawn __instance, DamageInfo? dinfo, Hediff exactCulprit, out bool __state)
         {
-            __state = OriginState.Current?.QualifiesForDeath(__instance, dinfo) == true;
+            __state = OriginState.Current?.QualifiesForDeath(__instance, dinfo, exactCulprit) == true;
         }
         public static void Postfix(Pawn __instance, bool __state)
         {
+            if (__instance.Dead) OriginState.Body(__instance)?.StopModes(false);
             if (__state) OriginState.Current?.Schedule(__instance);
         }
     }
@@ -73,6 +74,7 @@ namespace HostileEntropyDump.Awakening
     {
         public static bool Prefix(Pawn __instance, ref DamageInfo dinfo, ref bool absorbed)
         {
+            OriginState.Current?.RecordCombat(__instance, dinfo);
             if (OriginState.Body(__instance)?.Absorb(ref dinfo) != true) return true;
             absorbed = true; return false;
         }

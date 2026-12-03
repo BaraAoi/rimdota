@@ -16,6 +16,9 @@ namespace HostileEntropyDump.Awakening
         public int nextResurrection;
         private bool migrated;
         private readonly Dictionary<Pawn, bool> lastWeapon = new Dictionary<Pawn, bool>();
+        private Dictionary<Pawn, int> lastCombatAt = new Dictionary<Pawn, int>();
+        private List<Pawn> combatKeys;
+        private List<int> combatValues;
         private List<Pawn> weaponKeys;
         private List<bool> weaponValues;
 
@@ -24,7 +27,7 @@ namespace HostileEntropyDump.Awakening
         public static int Now => Find.TickManager.TicksGame;
         public static Hediff_BerserkerBody Body(Pawn p) => p?.health?.hediffSet?.hediffs.OfType<Hediff_BerserkerBody>().FirstOrDefault();
         public static bool Free(Pawn p) => p != null && p.Faction == Faction.OfPlayer && p.RaceProps.Humanlike &&
-            !p.IsSlave && !p.IsPrisoner && !p.IsQuestLodger();
+            !SlaveExclusionUtility.IsSlavePawn(p) && !p.IsPrisoner && !p.IsQuestLodger();
         public static List<Pawn> Colonists() => PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_Colonists.ToList();
         public static bool IsMelee(Thing weapon) => weapon != null && weapon.def.IsMeleeWeapon && weapon.def.defName != "HED_RadianceBlade";
         public static bool HasAbility(Pawn p, string name)
@@ -44,6 +47,8 @@ namespace HostileEntropyDump.Awakening
             Scribe_Values.Look(ref resurrectionAt, "hedResurrectionAt", -1);
             Scribe_Values.Look(ref nextResurrection, "hedNextResurrection");
             Scribe_Values.Look(ref migrated, "hedOriginsMigrated");
+            Scribe_Collections.Look(ref lastCombatAt, "hedLastCombatAt", LookMode.Reference, LookMode.Value, ref combatKeys, ref combatValues);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && lastCombatAt == null) lastCombatAt = new Dictionary<Pawn, int>();
             // Dictionary cannot be readonly when passed by ref. Serialize parallel lists instead.
             if (Scribe.mode == LoadSaveMode.Saving)
             {
@@ -86,16 +91,28 @@ namespace HostileEntropyDump.Awakening
             if (Free(pawn) && weapon != null && weapon.def.defName != "HED_RadianceBlade") lastWeapon[pawn] = IsMelee(weapon);
         }
 
-        public bool QualifiesForDeath(Pawn pawn, DamageInfo? damage)
+        public void RecordCombat(Pawn pawn, DamageInfo damage)
         {
-            if (!Free(pawn) || !damage.HasValue || pawn.Dead || pawn.WorkTagIsDisabled(WorkTags.Violent)) return false;
-            Thing attacker = damage.Value.Instigator;
-            if (attacker == null || attacker == pawn || !attacker.HostileTo(pawn) || !damage.Value.Def.ExternalViolenceFor(pawn)) return false;
+            if (Free(pawn) && damage.Amount > 0f && damage.Def.harmsHealth && damage.Def.ExternalViolenceFor(pawn) &&
+                damage.Instigator != null && damage.Instigator != pawn && damage.Instigator.HostileTo(pawn))
+                lastCombatAt[pawn] = Now;
+        }
+
+        public bool QualifiesForDeath(Pawn pawn, DamageInfo? damage, Hediff culprit)
+        {
+            if (!ModsConfig.RoyaltyActive || !Free(pawn) || pawn.Dead || pawn.WorkTagIsDisabled(WorkTags.Violent)) return false;
+            Thing attacker = damage?.Instigator;
+            bool hostileHit = damage.HasValue && attacker != null && attacker != pawn && attacker.HostileTo(pawn) && damage.Value.Def.ExternalViolenceFor(pawn);
+            // Bleeding from a recent enemy attack is a combat death too, not
+            // an invitation to awaken from starvation, surgery or old illness.
+            bool combatBleeding = !damage.HasValue && culprit?.def == HediffDefOf.BloodLoss &&
+                lastCombatAt.TryGetValue(pawn, out int hitAt) && Now - hitAt <= Rules.Day;
+            if (!hostileHit && !combatBleeding) return false;
             RememberWeapon(pawn, pawn.equipment?.Primary);
             if (!lastWeapon.TryGetValue(pawn, out bool melee) || !melee) return false;
             if (pendingPawn != null) return false;
             bool awakened = Body(pawn) != null;
-            bool otherHolder = berserker != null && berserker != pawn && (!berserker.Dead || pendingPawn == berserker);
+            bool otherHolder = berserker != null && berserker != pawn && (!berserker.Dead || (berserker.Corpse != null && !berserker.Corpse.Destroyed));
             if (!awakened && (healer == pawn || HasHealer(pawn) || HasWarrior(pawn))) return false;
             return Rules.CanSchedule(true, otherHolder, awakened, Now, nextResurrection);
         }
@@ -103,6 +120,9 @@ namespace HostileEntropyDump.Awakening
         public void Schedule(Pawn pawn)
         {
             if (!pawn.Dead || pawn.Corpse == null || pawn.Corpse.Destroyed || pendingPawn != null) return;
+            // Release an irrecoverably lost former holder, never a preserved body.
+            if (berserker != null && berserker != pawn && Body(berserker) != null)
+                berserker.health.RemoveHediff(Body(berserker));
             berserker = pawn; pendingPawn = pawn; pendingCorpse = pawn.Corpse;
             resurrectionAt = Now + Rules.ResurrectionDelay;
             Body(pawn)?.StopModes(false);
@@ -184,7 +204,7 @@ namespace HostileEntropyDump.Awakening
 
         public bool AwakenHealer(Pawn p, Thing tree)
         {
-            if (HealerReject(p) != null || tree == null || tree.Destroyed || !tree.Spawned || !p.Spawned || p.Map != tree.Map || p.Position.DistanceTo(tree.Position) > 2f) return false;
+            if (HealerReject(p) != null || tree == null || tree.def.defName != "Plant_TreeAnima" || tree.Destroyed || !tree.Spawned || !p.Spawned || p.Map != tree.Map || p.Position.DistanceTo(tree.Position) > 2f) return false;
             healer = p; // Set BEFORE adding the psylink: original champion hooks may run immediately.
             EnsurePsylink(p, 2);
             AbilityDef heal = DefDatabase<AbilityDef>.GetNamed("Psycast_PsychicHeal");

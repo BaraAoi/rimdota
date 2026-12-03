@@ -8,26 +8,48 @@ permissions:
   contents: write
 jobs:
   build:
+    if: github.ref == 'refs/heads/arena/bad0f3c0-rimdota'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.ref_name }}
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '8.0.x'
       - name: Compile against real RimWorld 1.6 references
         run: |
           dotnet build Source/Awakening/HostileEntropyDump.Awakening.csproj -c Release -o /tmp/awakening
           dotnet build Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj -c Release -o /tmp/ultra
-      - name: Publish compiled modules to this branch
-        run: |
           cp /tmp/awakening/HostileEntropyDump.Awakening.dll Assemblies/
           cp /tmp/ultra/HostileEntropyDump.UltraBalance.dll Assemblies/
+      - name: Install test runner
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mono-mcs mono-runtime
+      - name: Regressions on shipped DLLs and real game metadata
+        run: |
+          set -o pipefail
+          echo "Source commit: $GITHUB_SHA" > /tmp/verification.txt
+          echo 'Compiled against Krafs.Rimworld.Ref 1.6, not API stubs.' >> /tmp/verification.txt
+          if ! bash Tests/run-regressions.sh >> /tmp/verification.txt 2>&1; then
+            cat /tmp/verification.txt
+            echo "::error::$(tail -10 /tmp/verification.txt | tr '\n' ' ')"
+            exit 1
+          fi
+          game=$(find ~/.nuget/packages/krafs.rimworld.ref -name Assembly-CSharp.dll | head -1)
+          echo "Metadata reference: ${game#*/.nuget/packages/}" >> /tmp/verification.txt
+          if ! dotnet run --project Tests/MetadataChecks -c Release -- "$game" "$PWD" >> /tmp/verification.txt 2>&1; then
+            cat /tmp/verification.txt
+            echo "::error::$(tail -10 /tmp/verification.txt | tr '\n' ' ')"
+            exit 1
+          fi
+          cat /tmp/verification.txt
+          cp /tmp/verification.txt Tests/LastBuild.txt
+      - name: Publish verified modules to this branch
+        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add Assemblies/HostileEntropyDump.Awakening.dll Assemblies/HostileEntropyDump.UltraBalance.dll
+          git add Assemblies/HostileEntropyDump.Awakening.dll Assemblies/HostileEntropyDump.UltraBalance.dll Tests/LastBuild.txt
           if ! git diff --cached --quiet; then
-            git commit -m 'Build awakening modules against RimWorld 1.6 reference assemblies'
+            git commit -m 'Build and verify awakening modules against real RimWorld 1.6 references'
             git push origin HEAD:${{ github.ref_name }}
           fi

@@ -13,8 +13,8 @@ class UltraHealBalanceTests(unittest.TestCase):
         ultra = next(n for n in root if n.findtext("defName") == "Psycast_UltraPsychicHeal")
         self.assertEqual(str(5 * 60000), ultra.findtext("cooldownTicksRange"))
         self.assertEqual("0.50", ultra.findtext("statBases/Ability_PsyfocusCost"))
-        # A preheat of 80 + the old 75 gain would make a 100-limit pawn unable to cast.
-        self.assertEqual("0", ultra.findtext("statBases/Ability_EntropyGain"))
+        # Vanilla charges this generated heat; no preheat requirement remains.
+        self.assertEqual("150", ultra.findtext("statBases/Ability_EntropyGain"))
         self.assertEqual("14.9", ultra.findtext("verbProperties/range"))
         self.assertEqual("1.5", ultra.findtext("verbProperties/warmupTime"))
         comp = ultra.find("comps/li[@Class='HostileEntropyDump.CompProperties_AbilityUltraPsychicHeal']")

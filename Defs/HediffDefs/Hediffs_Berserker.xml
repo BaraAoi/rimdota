@@ -16,6 +16,7 @@
     <description>Тело вернулось из смерти, но ещё три игровых дня будет восстанавливаться. Движение и работа рук снижены на 40%, сознание — на 20 процентных пунктов. Защитные режимы Берсерка заблокированы до окончания восстановления.</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
     <everCurableByItem>false</everCurableByItem>
     <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>180000</disappearsAfterTicks></li></comps>
     <stages><li><capMods>
@@ -30,6 +31,7 @@
     <description>После боевого форсажа на 12 игровых часов снижены движение и работа рук на 20%.</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
     <everCurableByItem>false</everCurableByItem>
     <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>30000</disappearsAfterTicks></li></comps>
     <stages><li><capMods>
