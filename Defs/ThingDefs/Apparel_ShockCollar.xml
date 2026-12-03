@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Uses vanilla Ideology collar art. Entire def is absent without Ideology. -->
+  <ThingDef ParentName="ArmorMachineableBase" MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>HED_Apparel_ShockCollar</defName>
+    <label>шоковый ошейник</label>
+    <description>Рабский ошейник с дистанционным разрядником. Наденьте его на раба вашей колонии и выберите раба: кнопка «Разряд ошейника» оглушит носителя на 5 секунд. Перезарядка — 30 секунд игрового времени. Разряд не наносит ран, не вызывает пси-кому и не прекращает ментальный срыв или восстание; он лишь временно обездвиживает носителя. Не работает на свободных поселенцах, пленниках и рабах других фракций. Не требует пси-связи и не выдаёт носителю способностей.</description>
+    <techLevel>Industrial</techLevel>
+    <graphicData>
+      <texPath>Things/Pawn/Humanlike/Apparel/SlaveCollar/SlaveCollar</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.8</drawSize>
+      <color>(0.35, 0.5, 0.65)</color>
+    </graphicData>
+    <thingCategories><li>Headgear</li></thingCategories>
+    <costList>
+      <Steel>30</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <WorkToMake>6000</WorkToMake>
+      <Mass>0.3</Mass>
+      <Flammability>0.3</Flammability>
+      <ArmorRating_Sharp>0</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0</ArmorRating_Blunt>
+      <ArmorRating_Heat>0</ArmorRating_Heat>
+      <EquipDelay>1.5</EquipDelay>
+    </statBases>
+    <equippedStatOffsets><SlaveSuppressionOffset>0.15</SlaveSuppressionOffset></equippedStatOffsets>
+    <apparel>
+      <slaveApparel>true</slaveApparel>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity>
+      <bodyPartGroups><li>Neck</li></bodyPartGroups>
+      <parentTagDef>ApparelHead</parentTagDef>
+      <drawData>
+        <defaultData><layer>48</layer></defaultData>
+        <dataNorth><layer>68</layer></dataNorth>
+      </drawData>
+      <wornGraphicPath>Things/Pawn/Humanlike/Apparel/SlaveCollar/SlaveCollar</wornGraphicPath>
+      <layers><li>Overhead</li></layers>
+      <renderSkipFlags><li>None</li></renderSkipFlags>
+      <canBeDesiredForIdeo>false</canBeDesiredForIdeo>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <defaultOutfitTags><li>Slave</li></defaultOutfitTags>
+    </apparel>
+    <comps>
+      <li Class="HostileEntropyDump.CompProperties_ShockCollar">
+        <stunTicks>300</stunTicks>
+        <cooldownTicks>1800</cooldownTicks>
+      </li>
+    </comps>
+    <recipeMaker>
+      <researchPrerequisite>Machining</researchPrerequisite>
+      <skillRequirements><Crafting>4</Crafting></skillRequirements>
+      <displayPriority>176</displayPriority>
+    </recipeMaker>
+  </ThingDef>
+</Defs>
