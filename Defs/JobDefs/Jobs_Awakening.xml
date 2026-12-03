@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>HED_AwakenHealer</defName>
+    <driverClass>HostileEntropyDump.Awakening.JobDriver_AwakenHealer</driverClass>
+    <reportString>принимает путь Лекаря у TargetA.</reportString>
+    <checkOverrideOnExpire>true</checkOverrideOnExpire>
+  </JobDef>
+</Defs>

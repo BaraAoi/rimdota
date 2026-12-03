@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationFindMod">
+    <mods><li>Royalty</li></mods>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Plant_TreeAnima"]/comps</xpath>
+      <value><li Class="HostileEntropyDump.Awakening.CompProperties_HealerAnima" /></value>
+    </match>
+  </Operation>
+</Patch>

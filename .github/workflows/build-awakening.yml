@@ -1,0 +1,30 @@
+name: Build and verify awakening
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile against real RimWorld 1.6 references
+        run: |
+          dotnet build Source/Awakening/HostileEntropyDump.Awakening.csproj -c Release -o /tmp/awakening
+          dotnet build Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj -c Release -o /tmp/ultra
+      - name: Publish compiled modules to this branch
+        run: |
+          cp /tmp/awakening/HostileEntropyDump.Awakening.dll Assemblies/
+          cp /tmp/ultra/HostileEntropyDump.UltraBalance.dll Assemblies/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Assemblies/HostileEntropyDump.Awakening.dll Assemblies/HostileEntropyDump.UltraBalance.dll
+          if ! git diff --cached --quiet; then
+            git commit -m 'Build awakening modules against RimWorld 1.6 reference assemblies'
+            git push origin HEAD:${{ github.ref_name }}
+          fi

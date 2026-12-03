@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework Condition="'$(GameFramework)' == ''">net472</TargetFramework>
+    <TargetFramework Condition="'$(GameFramework)' != ''">$(GameFramework)</TargetFramework>
+    <GameRefVersion Condition="'$(GameRefVersion)' == ''">1.6.*</GameRefVersion>
+    <AssemblyName>HostileEntropyDump.Awakening</AssemblyName>
+    <Version>1.6.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath Condition="'$(ModOutput)' == ''">../../Assemblies/</OutputPath>
+    <OutputPath Condition="'$(ModOutput)' != ''">$(ModOutput)</OutputPath>
+    <LangVersion>latest</LangVersion>
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="$(GameRefVersion)" PrivateAssets="all" />
+    <PackageReference Include="Lib.Harmony" Version="2.4.2" PrivateAssets="all" />
+    <Reference Include="HostileEntropyDump"><HintPath>../../Assemblies/HostileEntropyDump.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

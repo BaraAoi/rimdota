@@ -1,0 +1,202 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+
+namespace HostileEntropyDump.Awakening
+{
+    public sealed class OriginState : GameComponent
+    {
+        public Pawn healer;
+        public Pawn berserker;
+        public Pawn pendingPawn;
+        public Corpse pendingCorpse;
+        public int resurrectionAt = -1;
+        public int nextResurrection;
+        private bool migrated;
+        private readonly Dictionary<Pawn, bool> lastWeapon = new Dictionary<Pawn, bool>();
+        private List<Pawn> weaponKeys;
+        private List<bool> weaponValues;
+
+        public OriginState(Game game) { }
+        public static OriginState Current => Verse.Current.Game?.GetComponent<OriginState>();
+        public static int Now => Find.TickManager.TicksGame;
+        public static Hediff_BerserkerBody Body(Pawn p) => p?.health?.hediffSet?.hediffs.OfType<Hediff_BerserkerBody>().FirstOrDefault();
+        public static bool Free(Pawn p) => p != null && p.Faction == Faction.OfPlayer && p.RaceProps.Humanlike &&
+            !p.IsSlave && !p.IsPrisoner && !p.IsQuestLodger();
+        public static List<Pawn> Colonists() => PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_Colonists.ToList();
+        public static bool IsMelee(Thing weapon) => weapon != null && weapon.def.IsMeleeWeapon && weapon.def.defName != "HED_RadianceBlade";
+        public static bool HasAbility(Pawn p, string name)
+        {
+            AbilityDef def = DefDatabase<AbilityDef>.GetNamedSilentFail(name);
+            return def != null && p?.abilities?.GetAbility(def) != null;
+        }
+        public static bool HasWarrior(Pawn p) => new[] { "Psycast_PsiLance", "Psycast_ChainLightning", "Psycast_PsychicWave", "Psycast_PsiStorm" }.Any(n => HasAbility(p, n));
+        private static bool HasHealer(Pawn p) => new[] { "Psycast_PsychicHeal", "Psycast_VitalityPulse", "Psycast_UltraPsychicHeal" }.Any(n => HasAbility(p, n));
+
+        public override void ExposeData()
+        {
+            Scribe_References.Look(ref healer, "hedTreeHealer");
+            Scribe_References.Look(ref berserker, "hedBerserker");
+            Scribe_References.Look(ref pendingPawn, "hedPendingPawn");
+            Scribe_References.Look(ref pendingCorpse, "hedPendingCorpse");
+            Scribe_Values.Look(ref resurrectionAt, "hedResurrectionAt", -1);
+            Scribe_Values.Look(ref nextResurrection, "hedNextResurrection");
+            Scribe_Values.Look(ref migrated, "hedOriginsMigrated");
+            // Dictionary cannot be readonly when passed by ref. Serialize parallel lists instead.
+            if (Scribe.mode == LoadSaveMode.Saving)
+            {
+                weaponKeys = lastWeapon.Keys.Where(p => p != null && !p.Destroyed).ToList();
+                weaponValues = weaponKeys.Select(p => lastWeapon[p]).ToList();
+            }
+            Scribe_Collections.Look(ref weaponKeys, "hedLastWeaponPawns", LookMode.Reference);
+            Scribe_Collections.Look(ref weaponValues, "hedLastWeaponMelee", LookMode.Value);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                lastWeapon.Clear();
+                if (weaponKeys != null && weaponValues != null)
+                    for (int i = 0; i < Math.Min(weaponKeys.Count, weaponValues.Count); i++)
+                        if (weaponKeys[i] != null) lastWeapon[weaponKeys[i]] = weaponValues[i];
+            }
+        }
+
+        public override void FinalizeInit()
+        {
+            base.FinalizeInit();
+            if (!migrated)
+            {
+                foreach (Pawn p in Colonists().OrderBy(p => p.thingIDNumber))
+                    if (Free(p) && !p.Dead && Body(p) == null && HasHealer(p)) { healer = p; break; }
+                migrated = true;
+            }
+            foreach (Pawn p in Colonists()) RememberWeapon(p, p.equipment?.Primary);
+        }
+
+        // Called by the narrowly scoped medicine-candidate patch; existing doctors survive upgrades.
+        public bool HealerEligible(Pawn p)
+        {
+            if (!Free(p) || Body(p) != null) return false;
+            if (!migrated && healer == null && HasHealer(p)) healer = p;
+            return healer == p;
+        }
+
+        public void RememberWeapon(Pawn pawn, Thing weapon)
+        {
+            if (Free(pawn) && weapon != null && weapon.def.defName != "HED_RadianceBlade") lastWeapon[pawn] = IsMelee(weapon);
+        }
+
+        public bool QualifiesForDeath(Pawn pawn, DamageInfo? damage)
+        {
+            if (!Free(pawn) || !damage.HasValue || pawn.Dead || pawn.WorkTagIsDisabled(WorkTags.Violent)) return false;
+            Thing attacker = damage.Value.Instigator;
+            if (attacker == null || attacker == pawn || !attacker.HostileTo(pawn) || !damage.Value.Def.ExternalViolenceFor(pawn)) return false;
+            RememberWeapon(pawn, pawn.equipment?.Primary);
+            if (!lastWeapon.TryGetValue(pawn, out bool melee) || !melee) return false;
+            if (pendingPawn != null) return false;
+            bool awakened = Body(pawn) != null;
+            bool otherHolder = berserker != null && berserker != pawn && (!berserker.Dead || pendingPawn == berserker);
+            if (!awakened && (healer == pawn || HasHealer(pawn) || HasWarrior(pawn))) return false;
+            return Rules.CanSchedule(true, otherHolder, awakened, Now, nextResurrection);
+        }
+
+        public void Schedule(Pawn pawn)
+        {
+            if (!pawn.Dead || pawn.Corpse == null || pawn.Corpse.Destroyed || pendingPawn != null) return;
+            berserker = pawn; pendingPawn = pawn; pendingCorpse = pawn.Corpse;
+            resurrectionAt = Now + Rules.ResurrectionDelay;
+            Body(pawn)?.StopModes(false);
+            Notify("Пробуждение Берсерка", pawn.LabelShortCap + " вернётся через одни игровые сутки, если тело сохранится.", pawn.Corpse);
+        }
+
+        public override void GameComponentTick()
+        {
+            if (pendingPawn != null)
+            {
+                if (!pendingPawn.Dead || pendingCorpse == null || pendingCorpse.Destroyed || pendingPawn.Corpse != pendingCorpse)
+                    CancelPending();
+                else if (Now >= resurrectionAt)
+                    Resurrect();
+            }
+            // Modes are ticked globally, including caravans, so off-map travel cannot freeze costs.
+            if (berserker != null && !berserker.Dead)
+            {
+                Hediff_BerserkerBody body = Body(berserker);
+                body?.TickModes();
+            }
+            if (Now % 60 != 0) return;
+            foreach (Pawn p in Colonists()) RememberWeapon(p, p.equipment?.Primary);
+        }
+
+        private void CancelPending()
+        {
+            if (berserker == pendingPawn && Body(berserker) == null) berserker = null;
+            pendingPawn = null; pendingCorpse = null; resurrectionAt = -1;
+        }
+
+        private void Resurrect()
+        {
+            Pawn p = pendingPawn;
+            // Vanilla resurrection handles graves/holders and never fabricates a missing corpse.
+            if (!Free(p) || !ResurrectionUtility.TryResurrect(p)) { CancelPending(); return; }
+            if (Body(p) == null) p.health.AddHediff(HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("HED_BerserkerBody"), p));
+            berserker = p;
+            Hediff_BerserkerBody body = Body(p);
+            body.StopModes(false);
+            body.exhaustedUntil = Now + Rules.ResurrectionExhaustion;
+            EnsurePsylink(p, 1);
+            StripPsycasts(p);
+            AddTimed(p, "HED_ResurrectionExhaustion", Rules.ResurrectionExhaustion);
+            nextResurrection = Now + Rules.ResurrectionCooldown;
+            pendingPawn = null; pendingCorpse = null; resurrectionAt = -1;
+            Notify("Берсерк вернулся", p.LabelShortCap + ": сильное истощение на 3 дня. Новое воскрешение доступно через 15 дней; смерть до окончания КД окончательна для этого дара.", p);
+        }
+
+        public static void EnsurePsylink(Pawn p, int target)
+        {
+            for (int guard = 0; guard < 6 && p.GetPsylinkLevel() < target; guard++) p.ChangePsylinkLevel(1, false);
+        }
+
+        public static void StripPsycasts(Pawn p)
+        {
+            if (p.abilities == null) return;
+            foreach (Ability a in p.abilities.abilities.ToList())
+                if (a.def.abilityClass != null && typeof(Psycast).IsAssignableFrom(a.def.abilityClass)) p.abilities.RemoveAbility(a.def);
+        }
+
+        public static void AddTimed(Pawn p, string name, int ticks)
+        {
+            Hediff h = HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed(name), p);
+            HediffComp_Disappears timer = h.TryGetComp<HediffComp_Disappears>();
+            timer.ticksToDisappear = ticks; timer.disappearsAfterTicks = ticks;
+            p.health.AddHediff(h);
+        }
+
+        public string HealerReject(Pawn p)
+        {
+            if (!Free(p) || p.Dead || Body(p) != null || p.skills?.GetSkill(SkillDefOf.Medicine) == null || p.skills.GetSkill(SkillDefOf.Medicine).TotallyDisabled)
+                return "Нужен свободный поселенец, способный к медицине, без дара Берсерка.";
+            if (HasWarrior(p)) return "Этот поселенец уже владеет веткой Бойца.";
+            if (healer != null && healer != p && !healer.Dead && Free(healer)) return "В колонии уже есть живой Лекарь.";
+            if (healer == p && HasHealer(p)) return "Путь Лекаря уже принят.";
+            return null;
+        }
+
+        public bool AwakenHealer(Pawn p, Thing tree)
+        {
+            if (HealerReject(p) != null || tree == null || tree.Destroyed || !tree.Spawned || !p.Spawned || p.Map != tree.Map || p.Position.DistanceTo(tree.Position) > 2f) return false;
+            healer = p; // Set BEFORE adding the psylink: original champion hooks may run immediately.
+            EnsurePsylink(p, 2);
+            AbilityDef heal = DefDatabase<AbilityDef>.GetNamed("Psycast_PsychicHeal");
+            p.abilities.GainAbility(heal);
+            HediffComp_BestHealerPsycast.SyncColonyChampions(false);
+            Notify("Путь Лекаря", p.LabelShortCap + " принял путь Лекаря у дерева анимы. Пси-связь не ниже 2-го уровня; старшие ступени — на уровнях 5 и 6.", p);
+            return true;
+        }
+
+        public static void Notify(string title, string text, LookTargets target)
+        {
+            Find.LetterStack.ReceiveLetter(title, text, LetterDefOf.NeutralEvent, target);
+        }
+    }
+}

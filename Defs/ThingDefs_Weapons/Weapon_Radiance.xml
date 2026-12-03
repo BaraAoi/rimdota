@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BaseWeapon">
+    <defName>HED_RadianceBlade</defName>
+    <label>клинок Radiance</label>
+    <description>Временный пси-клинок пробуждённого Берсерка. Существует только при активном Radiance; не является настоящим предметом для хранения или продажи.</description>
+    <tickerType>Normal</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <tradeability>None</tradeability>
+    <destroyOnDrop>true</destroyOnDrop>
+    <smeltable>false</smeltable>
+    <relicChance>0</relicChance>
+    <graphicData>
+      <texPath>Things/Item/Equipment/WeaponMelee/LongSword</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <color>(1,0.65,0.1)</color>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <equippedAngleOffset>-65</equippedAngleOffset>
+    <statBases><Mass>0</Mass><MarketValue>0</MarketValue><MeleeWeapon_DamageMultiplier>1</MeleeWeapon_DamageMultiplier></statBases>
+    <comps><li Class="HostileEntropyDump.Awakening.CompProperties_EphemeralBlade" /></comps>
+    <tools><li>
+      <label>пси-лезвие</label>
+      <capacities><li>Cut</li></capacities>
+      <power>28</power>
+      <armorPenetration>0.50</armorPenetration>
+      <cooldownTime>1.8</cooldownTime>
+    </li></tools>
+  </ThingDef>
+</Defs>
