@@ -1,4 +1,4 @@
-Source commit: 7c4194d10cd0c035c0baa8cbb43e6625f2431a64
+Source commit: 83b81a78603f79f0d3d73e7f518493da402bc46c
 Compiled against Krafs.Rimworld.Ref 1.6, not API stubs.
 test_anima_interaction_is_added_without_grass_edits (test_awakening_defs.AwakeningDefsTests.test_anima_interaction_is_added_without_grass_edits) ... ok
 test_blade_not_a_permanent_free_item (test_awakening_defs.AwakeningDefsTests.test_blade_not_a_permanent_free_item) ... ok
@@ -16,7 +16,7 @@ test_existing_binaries_not_modified (test_ultra_heal_balance.UltraHealBalanceTes
 test_other_healer_abilities_unchanged_from_v157 (test_ultra_heal_balance.UltraHealBalanceTests.test_other_healer_abilities_unchanged_from_v157) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 0.016s
+Ran 14 tests in 0.009s
 
 OK
 PASS null
