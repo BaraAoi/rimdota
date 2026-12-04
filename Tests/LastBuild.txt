@@ -1,44 +1,46 @@
-Source commit: 2a645102957aea86a0491322b7e492f4e7c32a47
+Source commit: 929c633a77dbf52b7308975a21624238865da6ba
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 742 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 1.02 sec).
   HostileEntropyDump -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:06.81
+Time Elapsed 00:00:08.24
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 27 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 31 ms).
   HostileEntropyDump.Collars -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Collars.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.53
+Time Elapsed 00:00:00.49
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 37 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 23 ms).
   HostileEntropyDump.UltraBalance -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.UltraBalance.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.41
+Time Elapsed 00:00:00.25
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 483 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 765 ms).
   HostileEntropyDump.Awakening -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Awakening.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.96
+Time Elapsed 00:00:01.07
 Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.
 test_anima_interaction_is_added_without_grass_edits (test_awakening_defs.AwakeningDefsTests.test_anima_interaction_is_added_without_grass_edits) ... ok
 test_blade_not_a_permanent_free_item (test_awakening_defs.AwakeningDefsTests.test_blade_not_a_permanent_free_item) ... ok
 test_body_and_exhaustion (test_awakening_defs.AwakeningDefsTests.test_body_and_exhaustion) ... ok
+test_locked_berserker_modes_are_hidden_before_gizmo_creation (test_awakening_defs.AwakeningDefsTests.test_locked_berserker_modes_are_hidden_before_gizmo_creation) ... ok
+test_radiance_has_a_dedicated_transparent_icon (test_awakening_defs.AwakeningDefsTests.test_radiance_has_a_dedicated_transparent_icon) ... ok
 test_required_dependency_and_dll (test_awakening_defs.AwakeningDefsTests.test_required_dependency_and_dll) ... ok
 test_unique_def_names_and_well_formed_xml (test_awakening_defs.AwakeningDefsTests.test_unique_def_names_and_well_formed_xml) ... ok
 test_all_mod_xml_parses (test_entropy_dump_patch.EntropyDumpPatchTests.test_all_mod_xml_parses) ... ok
@@ -52,7 +54,7 @@ test_cost_and_cooldown (test_ultra_heal_balance.UltraHealBalanceTests.test_cost_
 test_other_healer_abilities_unchanged_from_v157 (test_ultra_heal_balance.UltraHealBalanceTests.test_other_healer_abilities_unchanged_from_v157) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 0.023s
+Ran 16 tests in 0.017s
 
 OK
 
@@ -60,13 +62,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.35
+Time Elapsed 00:00:00.15
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.35
+Time Elapsed 00:00:00.33
 PASS null
 PASS dead animal
 PASS wild animal
@@ -97,19 +99,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.20
+Time Elapsed 00:00:00.09
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.23
+Time Elapsed 00:00:00.12
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.19
+Time Elapsed 00:00:00.12
 PASS: button visible and ready
 PASS: not grouped with other collars
 PASS: comp class configured
@@ -162,19 +164,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.17
+Time Elapsed 00:00:00.09
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.15
+Time Elapsed 00:00:00.11
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.18
+Time Elapsed 00:00:00.11
 PASS: no preheat gate 0
 PASS: no preheat UI restriction 0
 PASS: no preheat gate 60
@@ -196,7 +198,7 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.17
+Time Elapsed 00:00:00.10
 PASS: first resurrection waits a day
 PASS: repeat resurrection waits the same full day
 PASS: resurrection cooldown fifteen days
@@ -262,13 +264,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.16
+Time Elapsed 00:00:00.11
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.18
+Time Elapsed 00:00:00.11
 PASS: first psycaster never auto receives healer
 PASS: first combat-capable psycaster still receives warrior
 PASS: repeated sync cannot assign healer
@@ -398,6 +400,7 @@ PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityPsiStorm
 PASS: XML class exists: HostileEntropyDump.HediffCompProperties_BestHealerPsycast
 PASS: XML class exists: HostileEntropyDump.CompAbilityEffect_HostileTransferEntropy
 PASS: XML class exists: HostileEntropyDump.Awakening.CompProperties_HealerAnima
+PASS: compiled Radiance uses dedicated icon
 PASS: restore old recorded healer during PostLoadInit
 PASS: tree job commits explicit healer ownership
 PASS: ownership committed before psylink hooks
@@ -426,4 +429,4 @@ PASS: saved timer/state hedExhaustedUntil
 PASS: saved timer/state hedSummonedBlade
 PASS: old preheat override removed from shipped DLL
 PASS: awakening assembly version
-TOTAL: 68 real-reference/XML/serialization metadata checks passed
+TOTAL: 69 real-reference/XML/serialization metadata checks passed
