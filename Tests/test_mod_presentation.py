@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path
 import struct
 import unittest
+import zipfile
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,8 +40,9 @@ class ModPresentationTests(unittest.TestCase):
         self.assertLess(text.index('### 1. Уникальная ветка Пси-Лекаря'), text.index('### 7. Унаследованная функция:'))
         self.assertIn('packageId', text)
 
-    def test_presentation_only_runtime_bytes_unchanged_from_174(self):
-        # This release intentionally does NOT rebuild gameplay modules.
+    def test_packaged_runtime_bytes_unchanged_from_174(self):
+        # The cosmetic deliverable keeps 1.7.4 binaries, independently of CI
+        # rebuilding the source for validation (build paths affect DLL bytes).
         # Update/remove these pins when a future gameplay release changes them.
         expected = {
             'HostileEntropyDump.Awakening.dll': '1c211d9b6482d16b5cc8c2079dd36f8e0e6d84815ce3994d72a15a2489ce4dbe',
@@ -48,8 +50,10 @@ class ModPresentationTests(unittest.TestCase):
             'HostileEntropyDump.UltraBalance.dll': '36de8a8143b36d3232d45fd747179a53e7af1c01989ec21f0c8b41524127e151',
             'HostileEntropyDump.dll': 'e6884dac32046e9f88cd3ecca545e50e0b32ba3803a37bf25958d40fa9cfd0f6',
         }
-        for name, digest in expected.items():
-            self.assertEqual(digest, hashlib.sha256((ROOT / 'Assemblies' / name).read_bytes()).hexdigest(), name)
+        with zipfile.ZipFile(ROOT / 'HostileEntropyDump.zip') as archive:
+            for name, digest in expected.items():
+                data = archive.read('HostileEntropyDump/Assemblies/' + name)
+                self.assertEqual(digest, hashlib.sha256(data).hexdigest(), name)
 
 
 if __name__ == '__main__':
