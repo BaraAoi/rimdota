@@ -44,11 +44,35 @@ class AwakeningDefsTests(unittest.TestCase):
 
     def test_required_dependency_and_dll(self):
         about = ET.parse(ROOT / "About/About.xml").getroot()
-        self.assertEqual("1.7.3", about.findtext("modVersion"))
+        self.assertEqual("1.7.4", about.findtext("modVersion"))
         self.assertEqual(["1.7"], [n.text for n in about.findall("supportedVersions/li")])
         self.assertIn("brrainz.harmony", [n.text for n in about.findall("modDependencies/li/packageId")])
         self.assertIn("brrainz.harmony", [n.text for n in about.findall("loadAfter/li")])
         self.assertTrue((ROOT / "Assemblies/HostileEntropyDump.Awakening.dll").is_file())
+
+    def test_locked_berserker_modes_are_hidden_before_gizmo_creation(self):
+        source = (ROOT / "Source/Awakening/BerserkerBody.cs").read_text()
+        commands = source[source.index("public IEnumerable<Gizmo> Commands()"):
+                          source.index("public class CompProperties_EphemeralBlade")]
+        # Guards must precede construction/yield, not merely disable the button.
+        for level, declaration in ((1, "Command_Toggle shield"), (4, "Command_Toggle rad"), (6, "Command_Action burst")):
+            self.assertLess(commands.index(f"if (Level < {level}) yield break;"), commands.index(declaration))
+        self.assertLess(commands.index("yield return shield;"), commands.index("if (Level < 4) yield break;"))
+        self.assertLess(commands.index("yield return rad;"), commands.index("if (Level < 6) yield break;"))
+        self.assertIn("shield.Disable(", commands)
+        self.assertIn("rad.Disable(", commands)
+        self.assertIn("burst.Disable(", commands)
+
+    def test_radiance_has_a_dedicated_transparent_icon(self):
+        import struct
+        icon = (ROOT / "Textures/UI/Abilities/Radiance.png").read_bytes()
+        self.assertEqual(b"\x89PNG\r\n\x1a\n", icon[:8])
+        self.assertEqual((128, 128), struct.unpack(">II", icon[16:24]))
+        self.assertEqual(6, icon[25])  # RGBA: transparent outside the badge.
+        self.assertNotEqual(icon, (ROOT / "Textures/UI/Abilities/PsiLance.png").read_bytes())
+        source = (ROOT / "Source/Awakening/BerserkerBody.cs").read_text()
+        self.assertIn('Get("UI/Abilities/Radiance")', source)
+        self.assertNotIn('Get("UI/Abilities/PsiLance")', source)
 
     def test_unique_def_names_and_well_formed_xml(self):
         names = []

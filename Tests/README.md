@@ -1,4 +1,4 @@
-# Regression checks — v1.7.3
+# Regression checks — v1.7.4
 
 ## Running
 
@@ -25,7 +25,9 @@ are no longer meaningful: executable/definition regressions protect behavior.
 - Python: XML patches, add/replace/idempotence of EntropyDump, collars and optional
   Ideology requirement, 150 generated ultra heat / 50% focus / 5-day cooldown,
   unchanged other healing mechanics, module presence, new definitions,
-  unique names, temporary blade, anima interaction and Harmony dependency.
+  unique names, temporary blade, anima interaction and Harmony dependency. Also
+  checks level guards before gizmo construction and the dedicated RGBA Radiance
+  icon. These are source/asset checks, not a rendering test.
 - `EntropyDumpTargetingTests.cs`: 24 checks against the shipped original DLL with
   minimal game doubles. Inputs such as `IsColonist`/`IsShambler` are supplied by
   the fixture, not computed by real faction/mutant systems.

@@ -181,6 +181,9 @@ namespace HostileEntropyDump.Awakening
         public IEnumerable<Gizmo> Commands()
         {
             if (pawn.Dead || !OriginState.Free(pawn)) yield break;
+            // Locked modes must not appear as disabled buttons. Temporary
+            // restrictions (focus, exhaustion, cooldown) still disable unlocked ones.
+            if (Level < 1) yield break;
             Command_Toggle shield = new Command_Toggle
             {
                 defaultLabel = "Непробиваемая кожа",
@@ -191,11 +194,12 @@ namespace HostileEntropyDump.Awakening
             };
             if ((!Operational || !HasFocus) && !skin) shield.Disable("Нужны сознание, карта, пси-фокус и окончание истощения.");
             yield return shield;
+            if (Level < 4) yield break;
             Command_Toggle rad = new Command_Toggle
             {
                 defaultLabel = "Radiance",
                 defaultDesc = "Уровень 4. Без оружия: пси-меч 28 урона / 50% пробития / 1.8 сек. С обычным оружием ближнего боя: + половина его урона и пробития. Аура: 4 урона каждые 2 сек., радиус 4, сквозь стены, только врагам. Фокус 10%/игр. час; настоящее оружие теряет 10 прочности/игр. час.",
-                icon = ContentFinder<Texture2D>.Get("UI/Abilities/PsiLance"),
+                icon = ContentFinder<Texture2D>.Get("UI/Abilities/Radiance"),
                 isActive = () => radiance,
                 toggleAction = () =>
                 {
@@ -206,6 +210,7 @@ namespace HostileEntropyDump.Awakening
             if ((!Operational || !HasFocus || Level < 4) && !radiance) rad.Disable("Нужны пси-связь 4, пси-фокус и окончание истощения.");
             else if (!radiance && pawn.equipment?.Primary != null && !pawn.equipment.Primary.def.IsMeleeWeapon) rad.Disable("Уберите дальнобойное оружие или возьмите оружие ближнего боя.");
             yield return rad;
+            if (Level < 6) yield break;
             Command_Action burst = new Command_Action
             {
                 defaultLabel = "Берсерк",
