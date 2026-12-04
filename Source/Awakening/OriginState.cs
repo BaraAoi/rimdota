@@ -79,21 +79,16 @@ namespace HostileEntropyDump.Awakening
         public override void FinalizeInit()
         {
             base.FinalizeInit();
-            if (!migrated)
-            {
-                foreach (Pawn p in Colonists().OrderBy(p => p.thingIDNumber))
-                    if (Free(p) && !p.Dead && Body(p) == null && HasHealer(p)) { healer = p; break; }
-                migrated = true;
-            }
+            HediffComp_BestHealerPsycast.SyncColonyChampions(false);
+            RefreshHealer();
+            migrated = true; // Old save key retained, policy migration lives in the base module.
             foreach (Pawn p in Colonists()) RememberWeapon(p, p.equipment?.Primary);
         }
 
-        // Called by the narrowly scoped medicine-candidate patch; existing doctors survive upgrades.
-        public bool HealerEligible(Pawn p)
+        private void RefreshHealer()
         {
-            if (!Free(p) || Body(p) != null) return false;
-            if (!migrated && healer == null && HasHealer(p)) healer = p;
-            return healer == p;
+            healer = Colonists().Where(p => Free(p) && !p.Dead && HealerPathUtility.IsChosen(p))
+                .OrderBy(p => p.thingIDNumber).FirstOrDefault();
         }
 
         public void RememberWeapon(Pawn pawn, Thing weapon)
@@ -204,6 +199,7 @@ namespace HostileEntropyDump.Awakening
 
         public string HealerReject(Pawn p)
         {
+            RefreshHealer();
             if (!Free(p) || p.Dead || Body(p) != null || p.skills?.GetSkill(SkillDefOf.Medicine) == null || p.skills.GetSkill(SkillDefOf.Medicine).TotallyDisabled)
                 return "Нужен свободный поселенец, способный к медицине, без дара Берсерка.";
             if (HasWarrior(p)) return "Этот поселенец уже владеет веткой Бойца.";
@@ -215,7 +211,9 @@ namespace HostileEntropyDump.Awakening
         public bool AwakenHealer(Pawn p, Thing tree)
         {
             if (HealerReject(p) != null || tree == null || tree.def.defName != "Plant_TreeAnima" || tree.Destroyed || !tree.Spawned || !p.Spawned || p.Map != tree.Map || p.Position.DistanceTo(tree.Position) > 2f) return false;
-            healer = p; // Set BEFORE adding the psylink: original champion hooks may run immediately.
+            // Persist designation BEFORE psylink hooks can run class selection.
+            HealerPathUtility.AddDesignation(p);
+            healer = p;
             EnsurePsylink(p, 2);
             AbilityDef heal = DefDatabase<AbilityDef>.GetNamed("Psycast_PsychicHeal");
             p.abilities.GainAbility(heal);

@@ -226,9 +226,28 @@ namespace HostileEntropyDump
     {
         private bool syncedOnFirstPlayFrame = false;
         private int tickCounter = 0;
+        private bool manualHealerPolicyApplied;
 
         public GameComponent_ColonyPsycastChampions(Game game)
         {
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref manualHealerPolicyApplied, "hedManualHealerPolicyApplied");
+        }
+
+        public void MigrateHealerPaths(List<Pawn> pawns)
+        {
+            if (manualHealerPolicyApplied) return;
+            // Preserve an old healer-only holder. A dual-class pawn is the old
+            // automatic fallback, not proof of choosing the healer at a tree.
+            foreach (Pawn p in pawns)
+                if (HediffComp_BestHealerPsycast.IsTrueFreeColonist(p) &&
+                    HealerPathUtility.HasHealerSpells(p) && !HealerPathUtility.HasWarriorSpells(p))
+                    HealerPathUtility.AddDesignation(p);
+            manualHealerPolicyApplied = true;
         }
 
         public override void FinalizeInit()
@@ -484,7 +503,8 @@ namespace HostileEntropyDump
                 && p.IsFreeColonist
                 && p.IsFreeNonSlaveColonist
                 && !p.IsPrisoner
-                && !SlaveExclusionUtility.IsSlavePawn(p);
+                && !SlaveExclusionUtility.IsSlavePawn(p)
+                && !HealerPathUtility.HasBerserkerBody(p);
         }
 
         public static int GetEffectivePsylinkLevel(Pawn p)
@@ -556,6 +576,7 @@ namespace HostileEntropyDump
             }
 
             List<Pawn> allPlayerPawns = CollectAllPlayerPawns();
+            Current.Game.GetComponent<GameComponent_ColonyPsycastChampions>()?.MigrateHealerPaths(allPlayerPawns);
 
             // 1. Рабы и не-колонисты НИКОГДА не считаются за пешек поселения и мгновенно теряют любые новые способности.
             //    Пацифисты теряют боевую ветку, неспособные к медицине теряют ветку лекаря.
@@ -572,15 +593,16 @@ namespace HostileEntropyDump
                 {
                     RemoveHealerAbilities(p, healBase, healLvl5, healUlt);
                     RemoveWarriorAbilities(p, warBase, warLvl4, warLvl5, warUlt);
+                    HealerPathUtility.RemoveDesignation(p);
                     continue;
                 }
 
-                if (p.WorkTagIsDisabled(WorkTags.Violent))
+                if (p.WorkTagIsDisabled(WorkTags.Violent) || HealerPathUtility.IsChosen(p))
                 {
                     RemoveWarriorAbilities(p, warBase, warLvl4, warLvl5, warUlt);
                 }
 
-                if (GetMedicineLevel(p) < 0)
+                if (!HealerPathUtility.IsChosen(p) || GetMedicineLevel(p) < 0)
                 {
                     RemoveHealerAbilities(p, healBase, healLvl5, healUlt);
                 }
@@ -601,7 +623,7 @@ namespace HostileEntropyDump
             {
                 if (logSummary)
                 {
-                    Log.Message("[HostileEntropyDump v1.5.3] Мир загружен: активных свободных псиоников пока нет (рабы не учитываются; ветки Лекаря и Бойца пробудятся автоматически у свободных поселенцев).");
+                    Log.Message("[HostileEntropyDump v1.5.3] Мир загружен: активных свободных псиоников пока нет (рабы не учитываются; Лекаря выбирают у дерева анимы; Боец назначается автоматически).");
                 }
                 return;
             }
@@ -613,7 +635,7 @@ namespace HostileEntropyDump
             for (int i = 0; i < freePsycasters.Count; i++)
             {
                 Pawn p = freePsycasters[i];
-                if (GetMedicineLevel(p) >= 0 && HasAnyHealerAbility(p, healBase, healLvl5, healUlt))
+                if (HealerPathUtility.IsChosen(p) && GetMedicineLevel(p) >= 0)
                 {
                     healerHolders.Add(p);
                 }
@@ -632,6 +654,7 @@ namespace HostileEntropyDump
                     if (healerHolders[i] != healerChampion)
                     {
                         RemoveHealerAbilities(healerHolders[i], healBase, healLvl5, healUlt);
+                        HealerPathUtility.RemoveDesignation(healerHolders[i]);
                     }
                 }
             }
@@ -657,77 +680,11 @@ namespace HostileEntropyDump
                 warriorChampion = warriorHolders[0];
             }
 
-            // Если ранее в поселении был всего 1 свободный псионик (и держал обе ветки), а теперь появился второй свободный псионик —
-            // разделяем роли между двумя разными свободными псиониками (рабы не учитываются).
-            if (healerChampion != null && healerChampion == warriorChampion && freePsycasters.Count >= 2)
-            {
-                Pawn altHealer = FindBestHealerCandidate(freePsycasters, warriorChampion);
-                Pawn altWarrior = FindBestWarriorCandidate(freePsycasters, healerChampion);
-                if (altHealer != null && altWarrior != null)
-                {
-                    int splitKeepWarriorScore = GetCombatLevel(warriorChampion) + GetMedicineLevel(altHealer);
-                    int splitKeepHealerScore = GetMedicineLevel(healerChampion) + GetCombatLevel(altWarrior);
-                    if (splitKeepWarriorScore > splitKeepHealerScore)
-                    {
-                        RemoveHealerAbilities(healerChampion, healBase, healLvl5, healUlt);
-                        healerChampion = altHealer;
-                    }
-                    else
-                    {
-                        RemoveWarriorAbilities(warriorChampion, warBase, warLvl4, warLvl5, warUlt);
-                        warriorChampion = altWarrior;
-                    }
-                }
-                else if (altWarrior != null)
-                {
-                    RemoveWarriorAbilities(warriorChampion, warBase, warLvl4, warLvl5, warUlt);
-                    warriorChampion = altWarrior;
-                }
-                else if (altHealer != null)
-                {
-                    RemoveHealerAbilities(healerChampion, healBase, healLvl5, healUlt);
-                    healerChampion = altHealer;
-                }
-            }
-
-            // 3. Назначаем свободные роли ретроспективно (сразу при входе в сохранение и при получении пси-связи)
-            if (healerChampion == null && warriorChampion == null)
-            {
-                Pawn pairHealer;
-                Pawn pairWarrior;
-                FindOptimalDistinctPair(freePsycasters, out pairHealer, out pairWarrior);
-                if (pairHealer != null && pairWarrior != null)
-                {
-                    healerChampion = pairHealer;
-                    warriorChampion = pairWarrior;
-                }
-                else
-                {
-                    healerChampion = FindBestHealerCandidate(freePsycasters, null);
-                    warriorChampion = FindBestWarriorCandidate(freePsycasters, healerChampion);
-                    if (warriorChampion == null)
-                    {
-                        // Если в колонии всего 1 способный к бою свободный псионик — выдаём ветку ему
-                        warriorChampion = FindBestWarriorCandidate(freePsycasters, null);
-                    }
-                }
-            }
-            else if (healerChampion == null)
-            {
-                healerChampion = FindBestHealerCandidate(freePsycasters, warriorChampion);
-                if (healerChampion == null)
-                {
-                    healerChampion = FindBestHealerCandidate(freePsycasters, null);
-                }
-            }
-            else if (warriorChampion == null)
-            {
+            // A healer is assigned ONLY by the saved tree designation (or
+            // the one-time healer-only migration), never by skill or fallback.
+            // Warrior selection/scoring stays the same, but cannot use a healer.
+            if (warriorChampion == null)
                 warriorChampion = FindBestWarriorCandidate(freePsycasters, healerChampion);
-                if (warriorChampion == null)
-                {
-                    warriorChampion = FindBestWarriorCandidate(freePsycasters, null);
-                }
-            }
 
             // 4. Выдаём базовую способность и 100% все открытые ступени по текущему уровню пси-связи
             if (healerChampion != null && healBase != null)
@@ -750,7 +707,7 @@ namespace HostileEntropyDump
 
         private static void SyncHealerAbilitiesOnChampion(Pawn pawn, AbilityDef healBase, AbilityDef healLvl5, AbilityDef healUlt)
         {
-            if (!IsTrueFreeColonist(pawn))
+            if (!IsTrueFreeColonist(pawn) || !HealerPathUtility.IsChosen(pawn))
             {
                 return;
             }
@@ -812,101 +769,6 @@ namespace HostileEntropyDump
                     );
                 }
             }
-        }
-
-        private static void FindOptimalDistinctPair(List<Pawn> psycasters, out Pawn bestHealer, out Pawn bestWarrior)
-        {
-            bestHealer = null;
-            bestWarrior = null;
-            int bestCombinedScore = -1;
-            int bestCombinedPsylink = -1;
-            int bestSecondaryCombat = -1;
-
-            for (int i = 0; i < psycasters.Count; i++)
-            {
-                Pawn h = psycasters[i];
-                int med = GetMedicineLevel(h);
-                if (med < 0)
-                {
-                    continue;
-                }
-
-                for (int j = 0; j < psycasters.Count; j++)
-                {
-                    if (i == j)
-                    {
-                        continue;
-                    }
-                    Pawn w = psycasters[j];
-                    int comb = GetCombatLevel(w);
-                    if (comb < 0)
-                    {
-                        continue;
-                    }
-
-                    int combined = med + comb;
-                    int psiSum = GetEffectivePsylinkLevel(h) + GetEffectivePsylinkLevel(w);
-                    int secComb = GetSecondaryCombatSum(w);
-
-                    bool better = false;
-                    if (combined > bestCombinedScore)
-                    {
-                        better = true;
-                    }
-                    else if (combined == bestCombinedScore)
-                    {
-                        if (psiSum > bestCombinedPsylink)
-                        {
-                            better = true;
-                        }
-                        else if (psiSum == bestCombinedPsylink && secComb > bestSecondaryCombat)
-                        {
-                            better = true;
-                        }
-                    }
-
-                    if (better)
-                    {
-                        bestCombinedScore = combined;
-                        bestCombinedPsylink = psiSum;
-                        bestSecondaryCombat = secComb;
-                        bestHealer = h;
-                        bestWarrior = w;
-                    }
-                }
-            }
-        }
-
-        private static Pawn FindBestHealerCandidate(List<Pawn> psycasters, Pawn excludePawn)
-        {
-            Pawn best = null;
-            int bestMed = -1;
-            int bestPsi = -1;
-
-            for (int i = 0; i < psycasters.Count; i++)
-            {
-                Pawn cand = psycasters[i];
-                if (cand == null || cand == excludePawn || !IsTrueFreeColonist(cand))
-                {
-                    continue;
-                }
-                int med = GetMedicineLevel(cand);
-                if (med < 0)
-                {
-                    continue;
-                }
-                int psi = GetEffectivePsylinkLevel(cand);
-                if (best == null ||
-                    med > bestMed ||
-                    (med == bestMed && psi > bestPsi) ||
-                    (med == bestMed && psi == bestPsi && cand.thingIDNumber < best.thingIDNumber))
-                {
-                    best = cand;
-                    bestMed = med;
-                    bestPsi = psi;
-                }
-            }
-            return best;
         }
 
         private static Pawn FindBestWarriorCandidate(List<Pawn> psycasters, Pawn excludePawn)
@@ -1187,7 +1049,7 @@ namespace HostileEntropyDump
 
         private static int GetCombatLevel(Pawn p)
         {
-            if (p == null || p.skills == null || SlaveExclusionUtility.IsSlavePawn(p) || p.WorkTagIsDisabled(WorkTags.Violent))
+            if (p == null || p.skills == null || HealerPathUtility.IsChosen(p) || SlaveExclusionUtility.IsSlavePawn(p) || p.WorkTagIsDisabled(WorkTags.Violent))
             {
                 return -1;
             }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>HED_HealerPath</defName>
+    <label>путь Лекаря</label>
+    <description>Этот поселенец принял путь Лекаря у дерева анимы. Лечебная ветка закреплена за ним; ветка Бойца ему недоступна.</description>
+    <hediffClass>Hediff</hediffClass>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+  </HediffDef>
+</Defs>

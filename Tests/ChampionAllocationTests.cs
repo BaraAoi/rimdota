@@ -1,0 +1,131 @@
+using System;
+using System.Linq;
+using HostileEntropyDump;
+using RimWorld;
+using Verse;
+
+// Drives the shipped native allocator, with NO Harmony and no Awakening DLL.
+// Faction/skills/ability tracking and Scribe are test doubles, not the game.
+public static class Program
+{
+    static int checks;
+    static void Check(string name, bool result)
+    { if (!result) throw new Exception("FAIL: " + name); Console.WriteLine("PASS: " + name); checks++; }
+    static AbilityDef Def(string n) => DefDatabase<AbilityDef>.GetNamed(n);
+    static Pawn NewPawn(int id, int medicine = 5, int combat = 5, int level = 2)
+    {
+        var p = new Pawn { thingIDNumber = id, psylink = level, Faction = new Faction() };
+        p.skills.skills[SkillDefOf.Medicine] = new SkillRecord { Level = medicine };
+        p.skills.skills[SkillDefOf.Shooting] = new SkillRecord { Level = combat };
+        p.skills.skills[SkillDefOf.Melee] = new SkillRecord { Level = combat };
+        PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_Colonists.Add(p);
+        return p;
+    }
+    static GameComponent_ColonyPsycastChampions Reset()
+    {
+        Scribe.mode = LoadSaveMode.Inactive;
+        Scribe_Values.Data.Clear();
+        Current.Game = new Game();
+        var comp = new GameComponent_ColonyPsycastChampions(Current.Game);
+        Current.Game.component = comp;
+        PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_Colonists.Clear();
+        return comp;
+    }
+    static void Sync() => HediffComp_BestHealerPsycast.SyncColonyChampions(false);
+    static bool Heal(Pawn p) => HealerPathUtility.HasHealerSpells(p);
+    static bool War(Pawn p) => HealerPathUtility.HasWarriorSpells(p);
+    public static void Main()
+    {
+        foreach (var name in SlaveExclusionUtility.ModClassAbilityDefNames)
+            DefDatabase<AbilityDef>.defs.Add(new AbilityDef { defName = name, label = name });
+        DefDatabase<HediffDef>.defs.Add(new HediffDef { defName = HealerPathUtility.Marker });
+        DefDatabase<HediffDef>.defs.Add(new HediffDef { defName = "HED_BerserkerBody" });
+
+        Reset();
+        var first = NewPawn(1, 20, 10);
+        Sync();
+        Check("first psycaster never auto receives healer", !Heal(first));
+        Check("first combat-capable psycaster still receives warrior", War(first));
+        for (int i = 0; i < 120; i++) Sync();
+        Check("repeated sync cannot assign healer", !Heal(first));
+        var second = NewPawn(2, 20, 20, 6);
+        Sync();
+        Check("second strong medic also not automatically chosen", !Heal(second));
+        Check("existing warrior retained", War(first) && !War(second));
+        HealerPathUtility.AddDesignation(second);
+        Sync();
+        Check("tree designation grants healer", Heal(second));
+        Check("designated healer cannot become warrior", !War(second));
+        Check("healer gets level five tier", second.abilities.GetAbility(Def("Psycast_VitalityPulse")) != null);
+        Check("healer gets level six tier", second.abilities.GetAbility(Def("Psycast_UltraPsychicHeal")) != null);
+
+        Reset();
+        var doctor = NewPawn(3, 20, 20);
+        HealerPathUtility.AddDesignation(doctor);
+        Sync();
+        Check("only marked psycaster does not get warrior fallback", Heal(doctor) && !War(doctor));
+        Sync();
+        Check("single healer remains separate on next sync", !War(doctor));
+        var fighter = NewPawn(4, 0, 10);
+        Sync();
+        Check("warrior assigned to other eligible pawn", War(fighter) && !Heal(fighter));
+
+        Reset();
+        var broken = NewPawn(5, 20, 20, 6);
+        foreach (var name in SlaveExclusionUtility.ModClassAbilityDefNames) broken.abilities.GainAbility(Def(name));
+        Sync();
+        Check("old dual-class save keeps warrior", War(broken));
+        Check("old dual-class save loses all healer tiers", !Heal(broken));
+        Check("dual-class save not silently marked as tree chosen", !HealerPathUtility.IsChosen(broken));
+        for (int i = 0; i < 60; i++) Sync();
+        Check("old fallback cannot regrant heal after repair", !Heal(broken));
+
+        Reset();
+        var legacy = NewPawn(6, 10, 10, 6);
+        legacy.abilities.GainAbility(Def("Psycast_PsychicHeal"));
+        Sync();
+        Check("old healer-only holder preserved", Heal(legacy) && HealerPathUtility.IsChosen(legacy));
+        Check("old healer-only holder not given warrior", !War(legacy));
+        var newcomer = NewPawn(7, 20, 20);
+        newcomer.abilities.GainAbility(Def("Psycast_PsychicHeal"));
+        Sync();
+        Check("migration does not adopt later unmarked spells", !Heal(newcomer));
+
+        Reset();
+        var protectedDoctor = NewPawn(8, 20, 20);
+        HealerPathUtility.AddDesignation(protectedDoctor);
+        protectedDoctor.abilities.GainAbility(Def("Psycast_PsychicHeal"));
+        protectedDoctor.abilities.GainAbility(Def("Psycast_PsiLance"));
+        Sync();
+        Check("explicit designation takes precedence over stray warrior spell", Heal(protectedDoctor) && !War(protectedDoctor));
+        protectedDoctor.IsSlave = true;
+        Sync();
+        Check("enslaved healer loses spells and designation", !Heal(protectedDoctor) && !HealerPathUtility.IsChosen(protectedDoctor));
+        protectedDoctor.IsSlave = false;
+        Sync();
+        Check("freed former healer is not automatically redesignated", !Heal(protectedDoctor));
+
+        Reset();
+        var body = NewPawn(9, 20, 20);
+        body.health.AddHediff(HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("HED_BerserkerBody"), body));
+        Sync();
+        Check("berserker excluded without Harmony", !Heal(body) && !War(body));
+
+        var saved = Reset();
+        NewPawn(10);
+        Sync();
+        Scribe.mode = LoadSaveMode.Saving;
+        saved.ExposeData();
+        Check("migration flag serialized", Scribe_Values.Data.ContainsKey("hedManualHealerPolicyApplied"));
+        var restored = new GameComponent_ColonyPsycastChampions(Current.Game);
+        Scribe.mode = LoadSaveMode.LoadingVars;
+        restored.ExposeData();
+        Scribe.mode = LoadSaveMode.Inactive;
+        Current.Game.component = restored;
+        var unexpected = NewPawn(11);
+        unexpected.abilities.GainAbility(Def("Psycast_PsychicHeal"));
+        Sync();
+        Check("loaded migration flag prevents accidental spell adoption", !Heal(unexpected));
+        Console.WriteLine("TOTAL: " + checks + " native allocation checks passed WITHOUT Harmony");
+    }
+}

@@ -3,7 +3,7 @@
   <name>Сброс нейроперегрева на неразумных + Пси-классы Лекаря и Бойца + Ритуал Жизненной Силы + Шоковые ошейники + Берсерк</name>
   <author>BaraAoi</author>
   <packageId>baraaoi.hostileentropydump</packageId>
-  <modVersion>1.7.0</modVersion>
+  <modVersion>1.7.1</modVersion>
   <url>https://github.com/BaraAoi/rimdota</url>
   <modIconPath IgnoreIfNoMatchingField="True">UI/HostileEntropyDumpIcon</modIconPath>
   <supportedVersions>
@@ -28,7 +28,7 @@
     <li>Ludeon.RimWorld.Biotech</li>
     <li>Ludeon.RimWorld.Anomaly</li>
   </loadAfter>
-  <description>Версия 1.7.0 для RimWorld 1.7 (.NET 10). Все DLL пересобраны; баланс сохранён. Проверки выполнены по доступному API Krafs.Rimworld.Ref 1.7.5028-unstable, без запуска релизной игры. Для обновления замените всю папку мода и используйте Harmony для 1.7. Перед загрузкой колонии сделайте резервную копию сохранения.
+  <description>Версия 1.7.1 для RimWorld 1.7 (.NET 10). Все DLL пересобраны; баланс сохранён. Проверки выполнены по доступному API Krafs.Rimworld.Ref 1.7.5028-unstable, без запуска релизной игры. Для обновления замените всю папку мода и используйте Harmony для 1.7. Перед загрузкой колонии сделайте резервную копию сохранения.
 
 Ванильный сброс нейроперегрева на неразумных, уникальные ветки псиоников колонии (Лекарь и Боец) и тёмный псионический ритуал поглощения жизненной силы для DLC Anomaly (требуется Harmony, полная русская локализация):
 

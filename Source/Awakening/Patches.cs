@@ -13,27 +13,7 @@ namespace HostileEntropyDump.Awakening
         public AwakeningMod(ModContentPack content) : base(content)
         {
             new Harmony("baraaoi.hostileentropydump.awakening").PatchAll(Assembly.GetExecutingAssembly());
-            Log.Message("[HostileEntropyDump 1.7.0] Пробуждения у дерева анимы и Берсерк загружены.");
-        }
-    }
-
-    [HarmonyPatch(typeof(HediffComp_BestHealerPsycast), "GetMedicineLevel")]
-    public static class ManualHealerPatch
-    {
-        public static bool Prefix(Pawn p, ref int __result)
-        {
-            if (OriginState.Current?.HealerEligible(p) == true) return true;
-            __result = -1; return false;
-        }
-    }
-
-    [HarmonyPatch(typeof(HediffComp_BestHealerPsycast), nameof(HediffComp_BestHealerPsycast.IsTrueFreeColonist))]
-    public static class SeparateBerserkerPatch
-    {
-        public static bool Prefix(Pawn p, ref bool __result)
-        {
-            if (OriginState.Body(p) == null) return true;
-            __result = false; return false;
+            Log.Message("[HostileEntropyDump 1.7.1] Пробуждения у дерева анимы и Берсерк загружены.");
         }
     }
 

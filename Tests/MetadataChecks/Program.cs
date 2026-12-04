@@ -35,14 +35,15 @@ try
         Check(module.Name + " .NET 10 target", module.Assembly.CustomAttributes.Any(a =>
             a.AttributeType.FullName == "System.Runtime.Versioning.TargetFrameworkAttribute" &&
             (string)a.ConstructorArguments[0].Value == ".NETCoreApp,Version=v10.0"));
-        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 0, 0));
+        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 1, 0));
         Check(module.Name + " no legacy framework/Unity reference", !module.AssemblyReferences.Any(a =>
             a.Name == "mscorlib" || a.Name == "UnityEngine.CoreModule"));
     }
     Check("no dependencies accidentally bundled", Directory.GetFiles(Path.Combine(root, "Assemblies"), "*.dll").Length == 4);
     var types = modules.SelectMany(m => m.Types).Where(t => t.Namespace.StartsWith("HostileEntropyDump")).ToDictionary(t => t.FullName);
-    Check("old healer private patch target", types["HostileEntropyDump.HediffComp_BestHealerPsycast"].Methods.Any(m => m.Name == "GetMedicineLevel" && m.IsStatic && m.Parameters.Count == 1 && m.Parameters[0].Name == "p"));
-    Check("old eligibility patch target", types["HostileEntropyDump.HediffComp_BestHealerPsycast"].Methods.Any(m => m.Name == "IsTrueFreeColonist" && m.Parameters.Count == 1));
+    var allocator = types["HostileEntropyDump.HediffComp_BestHealerPsycast"];
+    Check("no automatic healer candidate finder remains", !allocator.Methods.Any(m => m.Name == "FindBestHealerCandidate" || m.Name == "FindOptimalDistinctPair"));
+    Check("no Harmony medicine eligibility hook remains", !types.ContainsKey("HostileEntropyDump.Awakening.ManualHealerPatch"));
     foreach (string file in Directory.GetFiles(Path.Combine(root, "Defs"), "*.xml", SearchOption.AllDirectories)
         .Concat(Directory.GetFiles(Path.Combine(root, "Patches"), "*.xml", SearchOption.AllDirectories)))
     {
@@ -64,7 +65,7 @@ try
     Saved(body, "hedSkin", "hedRadiance", "hedBurstUntil", "hedBurstReadyAt", "hedExhaustedUntil", "hedSummonedBlade");
     var ultra = types["HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal"];
     Check("old preheat override removed from shipped DLL", ultra.Methods.All(m => m.IsConstructor));
-    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 0, 0));
+    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 1, 0));
 }
 finally { foreach (var module in modules) module.Dispose(); }
 Console.WriteLine("TOTAL: " + count + " real-reference/XML/serialization metadata checks passed");
