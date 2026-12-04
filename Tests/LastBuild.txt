@@ -1,13 +1,13 @@
-Source commit: 25b6e02f9d7e239bb35577bede056746092027ac
+Source commit: 0fbf097091b7a5406a28103082e688d014b6bceb
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 702 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 951 ms).
   HostileEntropyDump -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:06.91
+Time Elapsed 00:00:11.86
   Determining projects to restore...
   Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 36 ms).
   HostileEntropyDump.Collars -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Collars.dll
@@ -16,7 +16,7 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.59
+Time Elapsed 00:00:00.53
   Determining projects to restore...
   Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 36 ms).
   HostileEntropyDump.UltraBalance -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.UltraBalance.dll
@@ -25,16 +25,16 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.39
+Time Elapsed 00:00:00.35
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 469 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 461 ms).
   HostileEntropyDump.Awakening -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Awakening.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.92
+Time Elapsed 00:00:00.86
 Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.
 test_anima_interaction_is_added_without_grass_edits (test_awakening_defs.AwakeningDefsTests.test_anima_interaction_is_added_without_grass_edits) ... ok
 test_blade_not_a_permanent_free_item (test_awakening_defs.AwakeningDefsTests.test_blade_not_a_permanent_free_item) ... ok
@@ -52,7 +52,7 @@ test_cost_and_cooldown (test_ultra_heal_balance.UltraHealBalanceTests.test_cost_
 test_other_healer_abilities_unchanged_from_v157 (test_ultra_heal_balance.UltraHealBalanceTests.test_other_healer_abilities_unchanged_from_v157) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 0.025s
+Ran 14 tests in 0.026s
 
 OK
 
@@ -60,13 +60,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.29
+Time Elapsed 00:00:00.18
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.37
+Time Elapsed 00:00:00.33
 PASS null
 PASS dead animal
 PASS wild animal
@@ -97,19 +97,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
+Time Elapsed 00:00:00.13
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
 Time Elapsed 00:00:00.16
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.22
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.18
+Time Elapsed 00:00:00.16
 PASS: button visible and ready
 PASS: not grouped with other collars
 PASS: comp class configured
@@ -162,19 +162,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
+Time Elapsed 00:00:00.13
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
 Time Elapsed 00:00:00.15
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.14
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.16
+Time Elapsed 00:00:00.15
 PASS: no preheat gate 0
 PASS: no preheat UI restriction 0
 PASS: no preheat gate 60
@@ -196,7 +196,7 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.16
+Time Elapsed 00:00:00.15
 PASS: first resurrection waits a day
 PASS: repeat resurrection waits the same full day
 PASS: resurrection cooldown fifteen days
@@ -262,13 +262,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.17
+Time Elapsed 00:00:00.15
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.17
+Time Elapsed 00:00:00.15
 PASS: first psycaster never auto receives healer
 PASS: first combat-capable psycaster still receives warrior
 PASS: repeated sync cannot assign healer
@@ -294,7 +294,23 @@ PASS: freed former healer is not automatically redesignated
 PASS: berserker excluded without Harmony
 PASS: migration flag serialized
 PASS: loaded migration flag prevents accidental spell adoption
-TOTAL: 25 native allocation checks passed WITHOUT Harmony
+PASS: zero shooting and melee not warrior-qualified
+PASS: tree healer 0/0 gets no warrior during first psylink hook
+PASS: tree healer 0/0 keeps healing at completed awakening
+PASS: tree healer 0/0 remains healer on later level-ups
+PASS: tree healer 0/0 gets ultra heal
+PASS: other positive-skill pawn gets warrior instead
+PASS: sole unmarked 0/0 pawn is not assigned warrior
+PASS: stray warrior branch stripped from 0/0 pawn
+PASS: same wrongly assigned 0/0 pawn can recover as healer
+PASS: old 0/0 dual-class case keeps HEALER not warrior
+PASS: old 0/0 healer preserved by designation
+PASS: recorded tree choice wins even with positive combat skills
+PASS: recorded tree healer keeps psylink
+PASS: recorded tree healer keeps ordinary psycasts
+PASS: recorded tree healer retains all healing tiers
+PASS: restoring recorded healer is idempotent
+TOTAL: 41 native allocation checks passed WITHOUT Harmony
 Metadata reference: krafs.rimworld.ref/1.7.5028-unstable/ref/net10.0/Assembly-CSharp.dll
 PASS: Verse.Pawn.Kill signature
 PASS: Verse.Pawn.PreApplyDamage signature
@@ -336,6 +352,9 @@ PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityPsiStorm
 PASS: XML class exists: HostileEntropyDump.HediffCompProperties_BestHealerPsycast
 PASS: XML class exists: HostileEntropyDump.CompAbilityEffect_HostileTransferEntropy
 PASS: XML class exists: HostileEntropyDump.Awakening.CompProperties_HealerAnima
+PASS: restore old recorded healer during PostLoadInit
+PASS: tree job commits explicit healer ownership
+PASS: ownership committed before psylink hooks
 PASS: saved timer/state hedTreeHealer
 PASS: saved timer/state hedBerserker
 PASS: saved timer/state hedPendingPawn
@@ -353,4 +372,4 @@ PASS: saved timer/state hedExhaustedUntil
 PASS: saved timer/state hedSummonedBlade
 PASS: old preheat override removed from shipped DLL
 PASS: awakening assembly version
-TOTAL: 57 real-reference/XML/serialization metadata checks passed
+TOTAL: 60 real-reference/XML/serialization metadata checks passed
