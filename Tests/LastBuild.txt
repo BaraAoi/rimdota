@@ -1,40 +1,40 @@
-Source commit: 929c633a77dbf52b7308975a21624238865da6ba
+Source commit: 4afe3328f45447d13839fb5dad2b4d6642895e8a
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 1.02 sec).
+  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 673 ms).
   HostileEntropyDump -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:08.24
+Time Elapsed 00:00:07.03
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 31 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 42 ms).
   HostileEntropyDump.Collars -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Collars.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.49
+Time Elapsed 00:00:00.55
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 23 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 30 ms).
   HostileEntropyDump.UltraBalance -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.UltraBalance.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.25
+Time Elapsed 00:00:00.32
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 765 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 408 ms).
   HostileEntropyDump.Awakening -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Awakening.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:01.07
+Time Elapsed 00:00:00.87
 Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.
 test_anima_interaction_is_added_without_grass_edits (test_awakening_defs.AwakeningDefsTests.test_anima_interaction_is_added_without_grass_edits) ... ok
 test_blade_not_a_permanent_free_item (test_awakening_defs.AwakeningDefsTests.test_blade_not_a_permanent_free_item) ... ok
@@ -46,6 +46,10 @@ test_unique_def_names_and_well_formed_xml (test_awakening_defs.AwakeningDefsTest
 test_all_mod_xml_parses (test_entropy_dump_patch.EntropyDumpPatchTests.test_all_mod_xml_parses) ... ok
 test_targeting_add_replace_and_repeat (test_entropy_dump_patch.EntropyDumpPatchTests.test_targeting_add_replace_and_repeat) ... ok
 test_vanilla_mechanics_unchanged (test_entropy_dump_patch.EntropyDumpPatchTests.test_vanilla_mechanics_unchanged) ... ok
+test_new_cover_and_both_icon_entrypoints (test_mod_presentation.ModPresentationTests.test_new_cover_and_both_icon_entrypoints) ... ok
+test_new_name_keeps_save_identity_and_dependencies (test_mod_presentation.ModPresentationTests.test_new_name_keeps_save_identity_and_dependencies) ... ok
+test_packaged_runtime_bytes_unchanged_from_174 (test_mod_presentation.ModPresentationTests.test_packaged_runtime_bytes_unchanged_from_174) ... ok
+test_readme_leads_with_classes_not_heat_dump (test_mod_presentation.ModPresentationTests.test_readme_leads_with_classes_not_heat_dump) ... ok
 test_no_collision_with_vanilla_def_or_other_mod_defs (test_shock_collar_def.ShockCollarDefTests.test_no_collision_with_vanilla_def_or_other_mod_defs) ... ok
 test_optional_dlc_and_normal_apparel (test_shock_collar_def.ShockCollarDefTests.test_optional_dlc_and_normal_apparel) ... ok
 test_recipe_and_effect_parameters (test_shock_collar_def.ShockCollarDefTests.test_recipe_and_effect_parameters) ... ok
@@ -54,7 +58,7 @@ test_cost_and_cooldown (test_ultra_heal_balance.UltraHealBalanceTests.test_cost_
 test_other_healer_abilities_unchanged_from_v157 (test_ultra_heal_balance.UltraHealBalanceTests.test_other_healer_abilities_unchanged_from_v157) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.017s
+Ran 20 tests in 0.033s
 
 OK
 
@@ -62,13 +66,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.15
+Time Elapsed 00:00:00.22
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.33
+Time Elapsed 00:00:00.29
 PASS null
 PASS dead animal
 PASS wild animal
@@ -99,19 +103,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.09
+Time Elapsed 00:00:00.17
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.12
+Time Elapsed 00:00:00.20
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.12
+Time Elapsed 00:00:00.18
 PASS: button visible and ready
 PASS: not grouped with other collars
 PASS: comp class configured
@@ -164,19 +168,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.09
+Time Elapsed 00:00:00.14
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.11
+Time Elapsed 00:00:00.12
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.11
+Time Elapsed 00:00:00.16
 PASS: no preheat gate 0
 PASS: no preheat UI restriction 0
 PASS: no preheat gate 60
@@ -198,7 +202,7 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.10
+Time Elapsed 00:00:00.18
 PASS: first resurrection waits a day
 PASS: repeat resurrection waits the same full day
 PASS: resurrection cooldown fifteen days
@@ -264,13 +268,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.11
+Time Elapsed 00:00:00.15
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.11
+Time Elapsed 00:00:00.18
 PASS: first psycaster never auto receives healer
 PASS: first combat-capable psycaster still receives warrior
 PASS: repeated sync cannot assign healer
