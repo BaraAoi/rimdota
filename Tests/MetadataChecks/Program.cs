@@ -35,7 +35,7 @@ try
         Check(module.Name + " .NET 10 target", module.Assembly.CustomAttributes.Any(a =>
             a.AttributeType.FullName == "System.Runtime.Versioning.TargetFrameworkAttribute" &&
             (string)a.ConstructorArguments[0].Value == ".NETCoreApp,Version=v10.0"));
-        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 4, 0));
+        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 6, 0));
         Check(module.Name + " no legacy framework/Unity reference", !module.AssemblyReferences.Any(a =>
             a.Name == "mscorlib" || a.Name == "UnityEngine.CoreModule"));
     }
@@ -65,6 +65,11 @@ try
     Check("tree job commits explicit healer ownership", Calls(state, "AwakenHealer", "BeginHealerChoice"));
     var awakening = state.Methods.Single(m => m.Name == "AwakenHealer").Body.Instructions;
     int CallAt(string n) => awakening.Select((i, idx) => (i, idx)).First(x => x.i.Operand is MethodReference r && r.Name == n).idx;
+    Check("final healer grant uses shared anima source validation", awakening.Any(i => i.Operand is MethodReference r
+        && r.DeclaringType.FullName == "HostileEntropyDump.Awakening.HealerAnimaSource" && r.Name == "CanUse"));
+    var sourceValidator = types["HostileEntropyDump.Awakening.HealerAnimaSource"];
+    Check("compiled anima pet def is exact", sourceValidator.Fields.Any(f => f.Name == "PetDefName" && (string)f.Constant == "ATP_Race_AnimaTree"));
+    Check("optional pet assembly not referenced", !body.Module.AssemblyReferences.Any(r => r.Name == "AnimaTreePet"));
     Check("ownership committed before psylink hooks", CallAt("BeginHealerChoice") < CallAt("EnsurePsylink"));
     void Saved(TypeDefinition type, params string[] keys)
     {
@@ -84,7 +89,7 @@ try
     Saved(body, "hedSkin", "hedRadiance", "hedBurstUntil", "hedBurstReadyAt", "hedExhaustedUntil", "hedSummonedBlade");
     var ultra = types["HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal"];
     Check("old preheat override removed from shipped DLL", ultra.Methods.All(m => m.IsConstructor));
-    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 4, 0));
+    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 6, 0));
 }
 finally { foreach (var module in modules) module.Dispose(); }
 Console.WriteLine("TOTAL: " + count + " real-reference/XML/serialization metadata checks passed");

@@ -131,3 +131,29 @@ before this mod. Add Ideology only for collar checks.
 10. **Regression:** warrior spell stats/targeting still behave as before, the
     ritual is unchanged, collars still cause psychic coma for one game hour
     (not a stun), and per-collar cooldown survives save/reload/equipment changes.
+
+
+## Optional Anima Tree Pet integration (1.7.6)
+
+- `test_anima_pet_compat.py` applies the optional XML operation to synthetic
+  defs: absent mod is a no-op, an existing comp list is retained, a missing list
+  is created and a repeat patch does not duplicate the healer comp. Also checks
+  load-after only (no dependency/reference) and menu/job/final-grant validation.
+- Source-linked `ResurrectionStateChecks` additionally runs the real
+  `HealerAnimaSource` and `OriginState.AwakenHealer` against test doubles: vanilla
+  tree/pet, living/dead/despawned/destroyed/wild/foreign/mental pet, other animal,
+  distance/map, shared ownership, level 2, healer ability, and no pet promotion.
+- External identity evidence (not bundled third-party source):
+  `RimWorldKorea/RMK` at tree `674e62ac2a47eac10cb3f10e902bfb702e13fe0a`,
+  `Languages/Korean (한국어)/DefInjected/ThingDef/21597.xml` contains
+  `ATP_Race_AnimaTree`; `ModList.tsv` lists `Pisutatio.AnimaTreePet` for workshop
+  3415778517. We have not executed the actual third-party DLL or RimWorld.
+- **Manual test still required:** with a game-compatible Anima Tree Pet build,
+  convert the tree, select a medically capable colonist, right-click the tame
+  pet, choose the healer path. Verify the pet waits during the interaction,
+  grass is not spent, one healer gets level >=2 and healing, and the second
+  candidate is rejected. Save/load with an already-existing pet and repeat.
+  Check an interrupted job, moving pet, lost ownership/death/mental state;
+  ensure no remote grant. Repeat without Anima Tree Pet at a vanilla tree.
+  Its original kiss/grass/meditation/harvest should remain unchanged. This
+  compatibility does not itself port the external mod to RimWorld 1.7.

@@ -297,7 +297,7 @@ namespace HostileEntropyDump.Awakening
 
         public bool AwakenHealer(Pawn p, Thing tree)
         {
-            if (HealerReject(p) != null || tree == null || tree.def.defName != "Plant_TreeAnima" || tree.Destroyed || !tree.Spawned || !p.Spawned || p.Map != tree.Map || p.Position.DistanceTo(tree.Position) > 2f) return false;
+            if (HealerReject(p) != null || !HealerAnimaSource.CanUse(tree) || !p.Spawned || p.Map != tree.Map || p.Position.DistanceTo(tree.Position) > 2f) return false;
             // Persist designation BEFORE psylink hooks can run class selection.
             HealerPathUtility.BeginHealerChoice(p);
             healer = p;

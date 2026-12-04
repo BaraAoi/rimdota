@@ -152,6 +152,52 @@ public static class Program
         Tick(s, due + Rules.Day);
         Check("legacy recovery cannot replace a living holder", p.Dead && ResurrectionUtility.Calls == 0);
 
-        Console.WriteLine("TOTAL: " + checks + " source-linked resurrection lifecycle checks passed");
+        Check("null anima source rejected", !HealerAnimaSource.CanUse(null));
+        var tree = new Thing { def = new ThingDef { defName = "Plant_TreeAnima" } };
+        Check("vanilla tree works without optional mod", HealerAnimaSource.CanUse(tree));
+        tree.Spawned = false;
+        Check("despawned vanilla tree rejected", !HealerAnimaSource.CanUse(tree));
+        tree.Spawned = true; tree.Destroyed = true;
+        Check("destroyed vanilla tree rejected", !HealerAnimaSource.CanUse(tree));
+        Check("unrelated object rejected", !HealerAnimaSource.CanUse(new Thing()));
+        Check("anima product is not a tree", !HealerAnimaSource.CanUse(new Thing { def = new ThingDef { defName = "ATP_AnimaFruit" } }));
+        Check("non-pawn cannot impersonate pet", !HealerAnimaSource.CanUse(new Thing { def = new ThingDef { defName = HealerAnimaSource.PetDefName } }));
+        var pet = new Pawn { def = new ThingDef { defName = HealerAnimaSource.PetDefName }, RaceProps = new RaceProperties { Humanlike = false } };
+        Check("player anima pet accepted", HealerAnimaSource.CanUse(pet));
+        pet.Faction = null;
+        Check("wild anima pet rejected", !HealerAnimaSource.CanUse(pet));
+        pet.Faction = new Faction();
+        Check("foreign anima pet rejected", !HealerAnimaSource.CanUse(pet));
+        pet.Faction = Faction.OfPlayer; pet.Dead = true;
+        Check("dead anima pet rejected", !HealerAnimaSource.CanUse(pet));
+        pet.Dead = false; pet.InMentalState = true;
+        Check("mental-state anima pet rejected", !HealerAnimaSource.CanUse(pet));
+        pet.InMentalState = false; pet.Spawned = false;
+        Check("despawned anima pet rejected", !HealerAnimaSource.CanUse(pet));
+        pet.Spawned = true; pet.Destroyed = true;
+        Check("destroyed anima pet rejected", !HealerAnimaSource.CanUse(pet));
+        pet.Destroyed = false;
+        Check("other animal rejected", !HealerAnimaSource.CanUse(new Pawn { def = new ThingDef { defName = "Muffalo" } }));
+        foreach (bool usePet in new[] { false, true })
+        {
+            s = Reset(); p = new Pawn { Map = new Map() };
+            PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_Colonists.Add(p);
+            Thing source = usePet ? pet : new Thing { def = new ThingDef { defName = "Plant_TreeAnima" } };
+            source.Map = p.Map;
+            source.Position = new IntVec3 { x = 5 };
+            Check("far source cannot grant path (pet=" + usePet + ")", !s.AwakenHealer(p, source));
+            source.Position = new IntVec3(); source.Map = new Map();
+            Check("other map cannot grant path (pet=" + usePet + ")", !s.AwakenHealer(p, source));
+            source.Map = p.Map;
+            Check("shared awakening accepts source (pet=" + usePet + ")", s.AwakenHealer(p, source));
+            Check("only selected colonist gains level 2 and heal (pet=" + usePet + ")",
+                s.healer == p && p.Link == 2 && OriginState.HasAbility(p, "Psycast_PsychicHeal"));
+            Check("pet does not become healer", s.healer != pet && pet.Link == 0);
+            Check("second source cannot create second healer (pet=" + usePet + ")", !s.AwakenHealer(new Pawn { Map = p.Map }, source));
+        }
+        s = Reset(); p = new Pawn(); pet.Map = p.Map; pet.Faction = null;
+        Check("final grant rechecks lost pet ownership", !s.AwakenHealer(p, pet) && s.healer == null && p.Link == 0);
+
+        Console.WriteLine("TOTAL: " + checks + " source-linked lifecycle/anima compatibility checks passed");
     }
 }

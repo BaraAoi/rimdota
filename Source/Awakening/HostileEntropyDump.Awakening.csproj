@@ -4,7 +4,7 @@
     <TargetFramework Condition="'$(GameFramework)' != ''">$(GameFramework)</TargetFramework>
     <GameRefVersion Condition="'$(GameRefVersion)' == ''">1.7.5028-unstable</GameRefVersion>
     <AssemblyName>HostileEntropyDump.Awakening</AssemblyName>
-    <Version>1.7.4</Version>
+    <Version>1.7.6</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <OutputPath Condition="'$(ModOutput)' == ''">../../Assemblies/</OutputPath>
     <OutputPath Condition="'$(ModOutput)' != ''">$(ModOutput)</OutputPath>

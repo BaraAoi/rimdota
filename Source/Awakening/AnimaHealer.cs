@@ -15,7 +15,7 @@ namespace HostileEntropyDump.Awakening
         public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn selPawn)
         {
             OriginState state = OriginState.Current;
-            if (state == null || !ModsConfig.RoyaltyActive) yield break;
+            if (state == null || !ModsConfig.RoyaltyActive || !HealerAnimaSource.CanUse(parent)) yield break;
             string reject = state.HealerReject(selPawn);
             if (reject != null)
             {
@@ -24,7 +24,7 @@ namespace HostileEntropyDump.Awakening
             }
             yield return new FloatMenuOption("Принять путь Лекаря", () =>
             {
-                if (!parent.Spawned || parent.Destroyed || state.HealerReject(selPawn) != null) return;
+                if (!HealerAnimaSource.CanUse(parent) || state.HealerReject(selPawn) != null) return;
                 Job job = JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("HED_AwakenHealer"), parent);
                 selPawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
             });
@@ -40,9 +40,10 @@ namespace HostileEntropyDump.Awakening
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.FailOnDespawnedNullOrForbidden(TargetIndex.A);
-            this.FailOn(() => OriginState.Current == null || OriginState.Current.HealerReject(pawn) != null);
+            this.FailOn(() => OriginState.Current == null || OriginState.Current.HealerReject(pawn) != null
+                || !HealerAnimaSource.CanUse(job.targetA.Thing));
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
-            yield return Toils_General.Wait(180).WithProgressBarToilDelay(TargetIndex.A);
+            yield return Toils_General.WaitWith(TargetIndex.A, 180, useProgressBar: true, face: TargetIndex.A);
             Toil awaken = ToilMaker.MakeToil("HED_AwakenHealer");
             awaken.initAction = () => OriginState.Current?.AwakenHealer(pawn, job.targetA.Thing);
             awaken.defaultCompleteMode = ToilCompleteMode.Instant;

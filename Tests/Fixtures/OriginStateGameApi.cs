@@ -60,7 +60,7 @@ namespace Verse
         public static T GetNamed(string name) { if (!defs.ContainsKey(name)) defs[name] = new T { defName = name }; return defs[name]; }
     }
     public class Map { }
-    public struct IntVec3 { public float DistanceTo(IntVec3 other) => 0f; }
+    public struct IntVec3 { public int x, z; public float DistanceTo(IntVec3 other) => (float)Math.Sqrt((x-other.x)*(x-other.x)+(z-other.z)*(z-other.z)); }
     public class Thing
     {
         public bool Destroyed, Spawned = true;
@@ -76,7 +76,7 @@ namespace Verse
     {
         public RimWorld.Faction Faction = RimWorld.Faction.OfPlayer;
         public RaceProperties RaceProps = new RaceProperties();
-        public bool Dead, Discarded, IsPrisoner, Quest, Slave, ViolentDisabled;
+        public bool Dead, Discarded, IsPrisoner, Quest, Slave, ViolentDisabled, InMentalState, ChosenHealer;
         public Corpse Corpse;
         public int thingIDNumber, Link;
         public string LabelShortCap = "Test pawn";
@@ -188,10 +188,10 @@ namespace HostileEntropyDump
     public static class HediffComp_BestHealerPsycast { public static void SyncColonyChampions(bool log) { } }
     public static class HealerPathUtility
     {
-        public static bool IsChosen(Verse.Pawn p) => false;
+        public static bool IsChosen(Verse.Pawn p) => p.ChosenHealer;
         public static void RestoreRecordedHealer(Verse.Pawn p) { }
         public static bool HasCombatSkill(Verse.Pawn p) => false;
-        public static void BeginHealerChoice(Verse.Pawn p) { }
+        public static void BeginHealerChoice(Verse.Pawn p) { p.ChosenHealer = true; }
     }
 }
 namespace HostileEntropyDump.Awakening
