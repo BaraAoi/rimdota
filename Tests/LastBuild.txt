@@ -1,41 +1,45 @@
-Source commit: 4afe3328f45447d13839fb5dad2b4d6642895e8a
+Source commit: bf6cc1556289846cc4c7dd3c92a60bc5dd85f690
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 673 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 706 ms).
   HostileEntropyDump -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:07.03
+Time Elapsed 00:00:06.25
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 42 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 28 ms).
   HostileEntropyDump.Collars -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Collars.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.55
+Time Elapsed 00:00:00.47
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 30 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 26 ms).
   HostileEntropyDump.UltraBalance -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.UltraBalance.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.32
+Time Elapsed 00:00:00.29
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 408 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 576 ms).
   HostileEntropyDump.Awakening -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Awakening.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.87
+Time Elapsed 00:00:00.94
 Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.
+test_load_after_but_no_hard_dependency (test_anima_pet_compat.AnimaPetCompatTests.test_load_after_but_no_hard_dependency) ... ok
+test_missing_pet_mod_is_a_noop (test_anima_pet_compat.AnimaPetCompatTests.test_missing_pet_mod_is_a_noop) ... ok
+test_pet_preserves_all_existing_comps_and_is_idempotent (test_anima_pet_compat.AnimaPetCompatTests.test_pet_preserves_all_existing_comps_and_is_idempotent) ... ok
+test_same_validator_covers_menu_job_and_final_grant (test_anima_pet_compat.AnimaPetCompatTests.test_same_validator_covers_menu_job_and_final_grant) ... ok
 test_anima_interaction_is_added_without_grass_edits (test_awakening_defs.AwakeningDefsTests.test_anima_interaction_is_added_without_grass_edits) ... ok
 test_blade_not_a_permanent_free_item (test_awakening_defs.AwakeningDefsTests.test_blade_not_a_permanent_free_item) ... ok
 test_body_and_exhaustion (test_awakening_defs.AwakeningDefsTests.test_body_and_exhaustion) ... ok
@@ -48,7 +52,6 @@ test_targeting_add_replace_and_repeat (test_entropy_dump_patch.EntropyDumpPatchT
 test_vanilla_mechanics_unchanged (test_entropy_dump_patch.EntropyDumpPatchTests.test_vanilla_mechanics_unchanged) ... ok
 test_new_cover_and_both_icon_entrypoints (test_mod_presentation.ModPresentationTests.test_new_cover_and_both_icon_entrypoints) ... ok
 test_new_name_keeps_save_identity_and_dependencies (test_mod_presentation.ModPresentationTests.test_new_name_keeps_save_identity_and_dependencies) ... ok
-test_packaged_runtime_bytes_unchanged_from_174 (test_mod_presentation.ModPresentationTests.test_packaged_runtime_bytes_unchanged_from_174) ... ok
 test_readme_leads_with_classes_not_heat_dump (test_mod_presentation.ModPresentationTests.test_readme_leads_with_classes_not_heat_dump) ... ok
 test_no_collision_with_vanilla_def_or_other_mod_defs (test_shock_collar_def.ShockCollarDefTests.test_no_collision_with_vanilla_def_or_other_mod_defs) ... ok
 test_optional_dlc_and_normal_apparel (test_shock_collar_def.ShockCollarDefTests.test_optional_dlc_and_normal_apparel) ... ok
@@ -58,7 +61,7 @@ test_cost_and_cooldown (test_ultra_heal_balance.UltraHealBalanceTests.test_cost_
 test_other_healer_abilities_unchanged_from_v157 (test_ultra_heal_balance.UltraHealBalanceTests.test_other_healer_abilities_unchanged_from_v157) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 0.033s
+Ran 23 tests in 0.020s
 
 OK
 
@@ -66,13 +69,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.22
+Time Elapsed 00:00:00.18
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.29
+Time Elapsed 00:00:00.28
 PASS null
 PASS dead animal
 PASS wild animal
@@ -103,13 +106,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.17
+Time Elapsed 00:00:00.11
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.20
+Time Elapsed 00:00:00.13
 
 Build succeeded.
     0 Warning(s)
@@ -168,19 +171,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.14
+Time Elapsed 00:00:00.10
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.10
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
 Time Elapsed 00:00:00.12
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.16
 PASS: no preheat gate 0
 PASS: no preheat UI restriction 0
 PASS: no preheat gate 60
@@ -202,7 +205,7 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.18
+Time Elapsed 00:00:00.21
 PASS: first resurrection waits a day
 PASS: repeat resurrection waits the same full day
 PASS: resurrection cooldown fifteen days
@@ -268,13 +271,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.15
+Time Elapsed 00:00:00.12
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.18
+Time Elapsed 00:00:00.16
 PASS: first psycaster never auto receives healer
 PASS: first combat-capable psycaster still receives warrior
 PASS: repeated sync cannot assign healer
@@ -362,7 +365,35 @@ PASS: repeat resurrection not early after save/load
 PASS: repeat resurrection succeeds after saved delay
 PASS: repeat cooldown starts from second return
 PASS: legacy recovery cannot replace a living holder
-TOTAL: 45 source-linked resurrection lifecycle checks passed
+PASS: null anima source rejected
+PASS: vanilla tree works without optional mod
+PASS: despawned vanilla tree rejected
+PASS: destroyed vanilla tree rejected
+PASS: unrelated object rejected
+PASS: anima product is not a tree
+PASS: non-pawn cannot impersonate pet
+PASS: player anima pet accepted
+PASS: wild anima pet rejected
+PASS: foreign anima pet rejected
+PASS: dead anima pet rejected
+PASS: mental-state anima pet rejected
+PASS: despawned anima pet rejected
+PASS: destroyed anima pet rejected
+PASS: other animal rejected
+PASS: far source cannot grant path (pet=False)
+PASS: other map cannot grant path (pet=False)
+PASS: shared awakening accepts source (pet=False)
+PASS: only selected colonist gains level 2 and heal (pet=False)
+PASS: pet does not become healer
+PASS: second source cannot create second healer (pet=False)
+PASS: far source cannot grant path (pet=True)
+PASS: other map cannot grant path (pet=True)
+PASS: shared awakening accepts source (pet=True)
+PASS: only selected colonist gains level 2 and heal (pet=True)
+PASS: pet does not become healer
+PASS: second source cannot create second healer (pet=True)
+PASS: final grant rechecks lost pet ownership
+TOTAL: 73 source-linked lifecycle/anima compatibility checks passed
 Metadata reference: krafs.rimworld.ref/1.7.5028-unstable/ref/net10.0/Assembly-CSharp.dll
 PASS: Verse.Pawn.Kill signature
 PASS: Verse.Pawn.PreApplyDamage signature
@@ -404,9 +435,13 @@ PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityPsiStorm
 PASS: XML class exists: HostileEntropyDump.HediffCompProperties_BestHealerPsycast
 PASS: XML class exists: HostileEntropyDump.CompAbilityEffect_HostileTransferEntropy
 PASS: XML class exists: HostileEntropyDump.Awakening.CompProperties_HealerAnima
+PASS: XML class exists: HostileEntropyDump.Awakening.CompProperties_HealerAnima
 PASS: compiled Radiance uses dedicated icon
 PASS: restore old recorded healer during PostLoadInit
 PASS: tree job commits explicit healer ownership
+PASS: final healer grant uses shared anima source validation
+PASS: compiled anima pet def is exact
+PASS: optional pet assembly not referenced
 PASS: ownership committed before psylink hooks
 PASS: saved timer/state hedManualHealerPolicyApplied
 PASS: saved timer/state hedHealerPolicyRevision
@@ -433,4 +468,4 @@ PASS: saved timer/state hedExhaustedUntil
 PASS: saved timer/state hedSummonedBlade
 PASS: old preheat override removed from shipped DLL
 PASS: awakening assembly version
-TOTAL: 69 real-reference/XML/serialization metadata checks passed
+TOTAL: 73 real-reference/XML/serialization metadata checks passed
