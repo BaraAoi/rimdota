@@ -35,7 +35,7 @@ try
         Check(module.Name + " .NET 10 target", module.Assembly.CustomAttributes.Any(a =>
             a.AttributeType.FullName == "System.Runtime.Versioning.TargetFrameworkAttribute" &&
             (string)a.ConstructorArguments[0].Value == ".NETCoreApp,Version=v10.0"));
-        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 2, 0));
+        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 3, 0));
         Check(module.Name + " no legacy framework/Unity reference", !module.AssemblyReferences.Any(a =>
             a.Name == "mscorlib" || a.Name == "UnityEngine.CoreModule"));
     }
@@ -69,11 +69,18 @@ try
         foreach (string key in keys) Check("saved timer/state " + key, literals.Contains(key));
     }
     Saved(types["HostileEntropyDump.GameComponent_ColonyPsycastChampions"], "hedManualHealerPolicyApplied", "hedHealerPolicyRevision");
+    var exposed = state.Methods.Single(m => m.Name == "ExposeData").Body.Instructions;
+    foreach (string key in new[] { "hedBerserker", "hedPendingPawn", "hedLastWeaponPawns" })
+    {
+        int label = exposed.Select((i, idx) => (i, idx)).Single(x => x.i.OpCode == OpCodes.Ldstr && (string)x.i.Operand == key).idx;
+        Check("corpse-contained destroyed pawn reference saved: " + key, exposed[label + 1].OpCode == OpCodes.Ldc_I4_1);
+    }
+    Saved(state, "hedResurrectionRecovery173", "hedResurrectionRetryAt", "hedResurrectionFailureReported");
     Saved(state, "hedTreeHealer", "hedBerserker", "hedPendingPawn", "hedPendingCorpse", "hedResurrectionAt", "hedNextResurrection", "hedLastWeaponPawns", "hedLastWeaponMelee", "hedLastCombatAt");
     Saved(body, "hedSkin", "hedRadiance", "hedBurstUntil", "hedBurstReadyAt", "hedExhaustedUntil", "hedSummonedBlade");
     var ultra = types["HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal"];
     Check("old preheat override removed from shipped DLL", ultra.Methods.All(m => m.IsConstructor));
-    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 2, 0));
+    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 3, 0));
 }
 finally { foreach (var module in modules) module.Dispose(); }
 Console.WriteLine("TOTAL: " + count + " real-reference/XML/serialization metadata checks passed");

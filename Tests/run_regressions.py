@@ -54,3 +54,5 @@ with tempfile.TemporaryDirectory(prefix="rimdota-tests-") as temp:
     game = build("classes", "Assembly-CSharp", "Tests/Fixtures/ChampionGameApi.cs")
     test = build("classes", "ChampionChecks", "Tests/ChampionAllocationTests.cs", [game, modules / "HostileEntropyDump.dll"], True)
     run("dotnet", str(test))
+
+run("dotnet", "run", "--project", str(ROOT / "Tests/ResurrectionStateChecks"), "-c", "Release")

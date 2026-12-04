@@ -15,6 +15,9 @@ namespace HostileEntropyDump.Awakening
         public int resurrectionAt = -1;
         public int nextResurrection;
         private bool migrated;
+        private bool legacyResurrectionRecoveryDone;
+        private int resurrectionRetryAt;
+        private bool resurrectionFailureReported;
         private readonly Dictionary<Pawn, bool> lastWeapon = new Dictionary<Pawn, bool>();
         private Dictionary<Pawn, int> lastCombatAt = new Dictionary<Pawn, int>();
         private List<Pawn> combatKeys;
@@ -44,28 +47,34 @@ namespace HostileEntropyDump.Awakening
             {
                 // A corpse can be destroyed while paused, immediately before
                 // saving: do not write dangling cross-references until next tick.
-                if (pendingPawn != null && (pendingPawn.Destroyed || pendingCorpse == null || pendingCorpse.Destroyed || !pendingPawn.Dead)) CancelPending();
+                RepairPendingReferences();
+                if (pendingPawn != null && (!pendingPawn.Dead || !HasPendingBody)) CancelPending();
                 if (healer?.Destroyed == true) healer = null;
-                if (berserker?.Destroyed == true) berserker = null;
+                // A killed Pawn is normally Destroyed, while its Corpse is
+                // still valid and deep-saves it. Only loss of that body matters.
+                if (berserker?.Destroyed == true && !HasCorpse(berserker)) berserker = null;
                 foreach (Pawn p in lastCombatAt.Keys.Where(p => p == null || p.Destroyed || Now - lastCombatAt[p] > Rules.Day).ToList())
                     lastCombatAt.Remove(p);
             }
             Scribe_References.Look(ref healer, "hedTreeHealer");
-            Scribe_References.Look(ref berserker, "hedBerserker");
-            Scribe_References.Look(ref pendingPawn, "hedPendingPawn");
+            Scribe_References.Look(ref berserker, "hedBerserker", true);
+            Scribe_References.Look(ref pendingPawn, "hedPendingPawn", true);
             Scribe_References.Look(ref pendingCorpse, "hedPendingCorpse");
             Scribe_Values.Look(ref resurrectionAt, "hedResurrectionAt", -1);
             Scribe_Values.Look(ref nextResurrection, "hedNextResurrection");
             Scribe_Values.Look(ref migrated, "hedOriginsMigrated");
+            Scribe_Values.Look(ref legacyResurrectionRecoveryDone, "hedResurrectionRecovery173");
+            Scribe_Values.Look(ref resurrectionRetryAt, "hedResurrectionRetryAt");
+            Scribe_Values.Look(ref resurrectionFailureReported, "hedResurrectionFailureReported");
             Scribe_Collections.Look(ref lastCombatAt, "hedLastCombatAt", LookMode.Reference, LookMode.Value, ref combatKeys, ref combatValues);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && lastCombatAt == null) lastCombatAt = new Dictionary<Pawn, int>();
             // Dictionary cannot be readonly when passed by ref. Serialize parallel lists instead.
             if (Scribe.mode == LoadSaveMode.Saving)
             {
-                weaponKeys = lastWeapon.Keys.Where(p => p != null && !p.Destroyed).ToList();
+                weaponKeys = lastWeapon.Keys.Where(p => p != null && (!p.Destroyed || HasCorpse(p))).ToList();
                 weaponValues = weaponKeys.Select(p => lastWeapon[p]).ToList();
             }
-            Scribe_Collections.Look(ref weaponKeys, "hedLastWeaponPawns", LookMode.Reference);
+            Scribe_Collections.Look(ref weaponKeys, "hedLastWeaponPawns", true, LookMode.Reference);
             Scribe_Collections.Look(ref weaponValues, "hedLastWeaponMelee", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
@@ -133,17 +142,22 @@ namespace HostileEntropyDump.Awakening
                 berserker.health.RemoveHediff(Body(berserker));
             berserker = pawn; pendingPawn = pawn; pendingCorpse = pawn.Corpse;
             resurrectionAt = Now + Rules.ResurrectionDelay;
+            resurrectionRetryAt = 0; resurrectionFailureReported = false;
             Body(pawn)?.StopModes(false);
             Notify("Пробуждение Берсерка", pawn.LabelShortCap + " вернётся через одни игровые сутки, если тело сохранится.", pawn.Corpse);
         }
 
+        public static bool HasCorpse(Pawn pawn) => pawn?.Corpse != null && !pawn.Corpse.Destroyed && pawn.Corpse.InnerPawn == pawn;
+        private bool HasPendingBody => pendingCorpse != null && !pendingCorpse.Destroyed && pendingCorpse.InnerPawn == pendingPawn;
+
         public override void GameComponentTick()
         {
+            RecoverLegacyResurrection();
             if (pendingPawn != null)
             {
-                if (!pendingPawn.Dead || pendingCorpse == null || pendingCorpse.Destroyed || pendingPawn.Corpse != pendingCorpse)
+                if (!pendingPawn.Dead || !HasPendingBody)
                     CancelPending();
-                else if (Now >= resurrectionAt)
+                else if (Now >= resurrectionAt && Now >= resurrectionRetryAt)
                     Resurrect();
             }
             // Modes are ticked globally, including caravans, so off-map travel cannot freeze costs.
@@ -156,17 +170,73 @@ namespace HostileEntropyDump.Awakening
             foreach (Pawn p in Colonists()) RememberWeapon(p, p.equipment?.Primary);
         }
 
+        private void RepairPendingReferences()
+        {
+            if (pendingPawn == null && pendingCorpse != null && !pendingCorpse.Destroyed)
+                pendingPawn = pendingCorpse.InnerPawn;
+            if (pendingCorpse == null && HasCorpse(pendingPawn)) pendingCorpse = pendingPawn.Corpse;
+        }
+
+        private void RecoverLegacyResurrection()
+        {
+            if (legacyResurrectionRecoveryDone) return;
+            legacyResurrectionRecoveryDone = true;
+            // Repair a missing reference only from the surviving corpse, never
+            // manufacture a body or resurrect a random dead colonist.
+            RepairPendingReferences();
+            if (pendingPawn != null && HasPendingBody)
+            {
+                if (resurrectionAt < 0) resurrectionAt = Now - pendingCorpse.Age + Rules.ResurrectionDelay;
+                return;
+            }
+            if (pendingPawn != null || nextResurrection > Now || (berserker != null && !berserker.Dead)) return;
+
+            // v1.6.0–1.7.2 could erase ALL ticket fields on an autosave. The
+            // original, archived letter still identifies the EXACT corpse and
+            // original deadline. An ordinary death letter is not sufficient.
+            var letters = (Find.Archive?.ArchivablesListForReading?.OfType<Letter>() ?? Enumerable.Empty<Letter>())
+                .Concat(Find.LetterStack?.LettersListForReading ?? new List<Letter>())
+                .Distinct().OrderByDescending(l => l.arrivalTick);
+            foreach (Letter letter in letters)
+            {
+                if ((string)letter.Label != "Пробуждение Берсерка") continue;
+                Corpse corpse = letter.lookTargets?.PrimaryTarget.Thing as Corpse;
+                Pawn p = corpse?.InnerPawn;
+                if (corpse == null || corpse.Destroyed || p == null || !p.Dead || !Free(p) || p.Discarded) continue;
+                if (berserker != null && berserker != p && HasCorpse(berserker)) continue;
+                berserker = p; pendingPawn = p; pendingCorpse = corpse;
+                resurrectionAt = letter.arrivalTick + Rules.ResurrectionDelay;
+                resurrectionRetryAt = 0; resurrectionFailureReported = false;
+                Log.Message("[HostileEntropyDump 1.7.3] Восстановлено ожидание Берсерка из уведомления: " + p.LabelShortCap + ", срок " + resurrectionAt + ", сейчас " + Now);
+                return;
+            }
+        }
+
         private void CancelPending()
         {
             if (berserker == pendingPawn && Body(berserker) == null) berserker = null;
             pendingPawn = null; pendingCorpse = null; resurrectionAt = -1;
+            resurrectionRetryAt = 0; resurrectionFailureReported = false;
         }
 
         private void Resurrect()
         {
             Pawn p = pendingPawn;
-            // Vanilla resurrection handles graves/holders and never fabricates a missing corpse.
-            if (!Free(p) || !ResurrectionUtility.TryResurrect(p)) { CancelPending(); return; }
+            // Never use Pawn.Destroyed here: that is normal for a dead pawn.
+            if (!Free(p)) { CancelPending(); return; }
+            try
+            {
+                // Vanilla handles rot and graves/holders. A false result or
+                // exception must NOT silently erase a valid pending ticket.
+                bool returned = ResurrectionUtility.TryResurrect(p);
+                if (p.Dead)
+                { DeferResurrection(returned ? "пешка всё ещё мертва после попытки" : "игра отклонила попытку"); return; }
+            }
+            catch (Exception error)
+            {
+                if (p.Dead) { DeferResurrection(error.ToString()); return; }
+                Log.Warning("[HostileEntropyDump] Ошибка после возвращения пешки: " + error);
+            }
             if (Body(p) == null) p.health.AddHediff(HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("HED_BerserkerBody"), p));
             berserker = p;
             Hediff_BerserkerBody body = Body(p);
@@ -177,7 +247,18 @@ namespace HostileEntropyDump.Awakening
             AddTimed(p, "HED_ResurrectionExhaustion", Rules.ResurrectionExhaustion);
             nextResurrection = Now + Rules.ResurrectionCooldown;
             pendingPawn = null; pendingCorpse = null; resurrectionAt = -1;
+            resurrectionRetryAt = 0; resurrectionFailureReported = false;
             Notify("Берсерк вернулся", p.LabelShortCap + ": сильное истощение на 3 дня. Новое воскрешение доступно через 15 дней; смерть до окончания КД окончательна для этого дара.", p);
+        }
+
+        private void DeferResurrection(string reason)
+        {
+            resurrectionRetryAt = Now + Rules.Hour;
+            if (resurrectionFailureReported) return;
+            resurrectionFailureReported = true;
+            Log.Warning("[HostileEntropyDump 1.7.3] Не удалось вернуть Берсерка " + pendingPawn?.LabelShortCap + ": " + reason);
+            Notify("Возвращение Берсерка задержано", "Игра не смогла воскресить " + pendingPawn.LabelShortCap +
+                ". Ожидание сохранено; новая попытка через игровой час. Подробности — в Player.log.", pendingCorpse);
         }
 
         public static void EnsurePsylink(Pawn p, int target)
