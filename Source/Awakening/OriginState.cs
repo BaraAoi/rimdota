@@ -69,6 +69,9 @@ namespace HostileEntropyDump.Awakening
             Scribe_Collections.Look(ref weaponValues, "hedLastWeaponMelee", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
+                // Restore the saved healer selection before either game
+                // component's FinalizeInit can run the legacy class allocator.
+                HealerPathUtility.RestoreRecordedHealer(healer);
                 lastWeapon.Clear();
                 if (weaponKeys != null && weaponValues != null)
                     for (int i = 0; i < Math.Min(weaponKeys.Count, weaponValues.Count); i++)
@@ -202,7 +205,10 @@ namespace HostileEntropyDump.Awakening
             RefreshHealer();
             if (!Free(p) || p.Dead || Body(p) != null || p.skills?.GetSkill(SkillDefOf.Medicine) == null || p.skills.GetSkill(SkillDefOf.Medicine).TotallyDisabled)
                 return "Нужен свободный поселенец, способный к медицине, без дара Берсерка.";
-            if (HasWarrior(p)) return "Этот поселенец уже владеет веткой Бойца.";
+            // Permit recovery at the tree if an earlier version wrongly made
+            // a 0/0 pawn a warrior. A genuinely qualified warrior stays blocked.
+            if (HasWarrior(p) && HealerPathUtility.HasCombatSkill(p) && !HealerPathUtility.IsChosen(p))
+                return "Этот поселенец уже владеет веткой Бойца.";
             if (healer != null && healer != p && !healer.Dead && Free(healer)) return "В колонии уже есть живой Лекарь.";
             if (healer == p && HasHealer(p)) return "Путь Лекаря уже принят.";
             return null;
@@ -212,7 +218,7 @@ namespace HostileEntropyDump.Awakening
         {
             if (HealerReject(p) != null || tree == null || tree.def.defName != "Plant_TreeAnima" || tree.Destroyed || !tree.Spawned || !p.Spawned || p.Map != tree.Map || p.Position.DistanceTo(tree.Position) > 2f) return false;
             // Persist designation BEFORE psylink hooks can run class selection.
-            HealerPathUtility.AddDesignation(p);
+            HealerPathUtility.BeginHealerChoice(p);
             healer = p;
             EnsurePsylink(p, 2);
             AbilityDef heal = DefDatabase<AbilityDef>.GetNamed("Psycast_PsychicHeal");

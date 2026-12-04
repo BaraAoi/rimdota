@@ -227,6 +227,7 @@ namespace HostileEntropyDump
         private bool syncedOnFirstPlayFrame = false;
         private int tickCounter = 0;
         private bool manualHealerPolicyApplied;
+        private int healerPolicyRevision;
 
         public GameComponent_ColonyPsycastChampions(Game game)
         {
@@ -236,18 +237,22 @@ namespace HostileEntropyDump
         {
             base.ExposeData();
             Scribe_Values.Look(ref manualHealerPolicyApplied, "hedManualHealerPolicyApplied");
+            Scribe_Values.Look(ref healerPolicyRevision, "hedHealerPolicyRevision");
         }
 
         public void MigrateHealerPaths(List<Pawn> pawns)
         {
-            if (manualHealerPolicyApplied) return;
-            // Preserve an old healer-only holder. A dual-class pawn is the old
-            // automatic fallback, not proof of choosing the healer at a tree.
+            if (manualHealerPolicyApplied && healerPolicyRevision >= 2) return;
+            // Preserve a healer-only holder, and repair the 0/0 healer case by
+            // keeping healing. A recorded tree choice is restored separately
+            // in PostLoadInit, before any allocator/FinalizeInit runs.
             foreach (Pawn p in pawns)
                 if (HediffComp_BestHealerPsycast.IsTrueFreeColonist(p) &&
-                    HealerPathUtility.HasHealerSpells(p) && !HealerPathUtility.HasWarriorSpells(p))
+                    HealerPathUtility.HasHealerSpells(p) &&
+                    (!HealerPathUtility.HasWarriorSpells(p) || !HealerPathUtility.HasCombatSkill(p)))
                     HealerPathUtility.AddDesignation(p);
             manualHealerPolicyApplied = true;
+            healerPolicyRevision = 2;
         }
 
         public override void FinalizeInit()
@@ -597,7 +602,7 @@ namespace HostileEntropyDump
                     continue;
                 }
 
-                if (p.WorkTagIsDisabled(WorkTags.Violent) || HealerPathUtility.IsChosen(p))
+                if (GetCombatLevel(p) < 1)
                 {
                     RemoveWarriorAbilities(p, warBase, warLvl4, warLvl5, warUlt);
                 }
@@ -729,7 +734,7 @@ namespace HostileEntropyDump
 
         private static void SyncWarriorAbilitiesOnChampion(Pawn pawn, AbilityDef warBase, AbilityDef warLvl4, AbilityDef warLvl5, AbilityDef warUlt)
         {
-            if (!IsTrueFreeColonist(pawn))
+            if (!IsTrueFreeColonist(pawn) || GetCombatLevel(pawn) < 1)
             {
                 return;
             }
@@ -1049,7 +1054,7 @@ namespace HostileEntropyDump
 
         private static int GetCombatLevel(Pawn p)
         {
-            if (p == null || p.skills == null || HealerPathUtility.IsChosen(p) || SlaveExclusionUtility.IsSlavePawn(p) || p.WorkTagIsDisabled(WorkTags.Violent))
+            if (p == null || p.skills == null || HealerPathUtility.IsChosen(p) || !HealerPathUtility.HasCombatSkill(p) || SlaveExclusionUtility.IsSlavePawn(p) || p.WorkTagIsDisabled(WorkTags.Violent))
             {
                 return -1;
             }

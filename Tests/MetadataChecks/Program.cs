@@ -35,7 +35,7 @@ try
         Check(module.Name + " .NET 10 target", module.Assembly.CustomAttributes.Any(a =>
             a.AttributeType.FullName == "System.Runtime.Versioning.TargetFrameworkAttribute" &&
             (string)a.ConstructorArguments[0].Value == ".NETCoreApp,Version=v10.0"));
-        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 1, 0));
+        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 2, 0));
         Check(module.Name + " no legacy framework/Unity reference", !module.AssemblyReferences.Any(a =>
             a.Name == "mscorlib" || a.Name == "UnityEngine.CoreModule"));
     }
@@ -55,6 +55,13 @@ try
     }
     var state = types["HostileEntropyDump.Awakening.OriginState"];
     var body = types["HostileEntropyDump.Awakening.Hediff_BerserkerBody"];
+    bool Calls(TypeDefinition type, string method, string called) => type.Methods.Single(m => m.Name == method).Body.Instructions
+        .Any(i => i.Operand is MethodReference r && r.DeclaringType.FullName == "HostileEntropyDump.HealerPathUtility" && r.Name == called);
+    Check("restore old recorded healer during PostLoadInit", Calls(state, "ExposeData", "RestoreRecordedHealer"));
+    Check("tree job commits explicit healer ownership", Calls(state, "AwakenHealer", "BeginHealerChoice"));
+    var awakening = state.Methods.Single(m => m.Name == "AwakenHealer").Body.Instructions;
+    int CallAt(string n) => awakening.Select((i, idx) => (i, idx)).First(x => x.i.Operand is MethodReference r && r.Name == n).idx;
+    Check("ownership committed before psylink hooks", CallAt("BeginHealerChoice") < CallAt("EnsurePsylink"));
     void Saved(TypeDefinition type, params string[] keys)
     {
         var literals = type.Methods.Single(m => m.Name == "ExposeData").Body.Instructions
@@ -65,7 +72,7 @@ try
     Saved(body, "hedSkin", "hedRadiance", "hedBurstUntil", "hedBurstReadyAt", "hedExhaustedUntil", "hedSummonedBlade");
     var ultra = types["HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal"];
     Check("old preheat override removed from shipped DLL", ultra.Methods.All(m => m.IsConstructor));
-    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 1, 0));
+    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 2, 0));
 }
 finally { foreach (var module in modules) module.Dispose(); }
 Console.WriteLine("TOTAL: " + count + " real-reference/XML/serialization metadata checks passed");

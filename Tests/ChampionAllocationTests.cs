@@ -126,6 +126,60 @@ public static class Program
         unexpected.abilities.GainAbility(Def("Psycast_PsychicHeal"));
         Sync();
         Check("loaded migration flag prevents accidental spell adoption", !Heal(unexpected));
+        Reset();
+        var zeroMedic = NewPawn(12, 15, 0, 0);
+        Check("zero shooting and melee not warrior-qualified", !HealerPathUtility.HasCombatSkill(zeroMedic));
+        // Simulate the exact reentrant sequence of choosing a healer at a
+        // tree, then creating/levelling psylink (which calls Sync itself).
+        HealerPathUtility.BeginHealerChoice(zeroMedic);
+        zeroMedic.psylink = 1;
+        Sync();
+        Check("tree healer 0/0 gets no warrior during first psylink hook", Heal(zeroMedic) && !War(zeroMedic));
+        zeroMedic.psylink = 2;
+        Sync();
+        Check("tree healer 0/0 keeps healing at completed awakening", Heal(zeroMedic) && !War(zeroMedic));
+        zeroMedic.psylink = 6;
+        for (int i = 0; i < 120; i++) Sync();
+        Check("tree healer 0/0 remains healer on later level-ups", Heal(zeroMedic) && !War(zeroMedic));
+        Check("tree healer 0/0 gets ultra heal", zeroMedic.abilities.GetAbility(Def("Psycast_UltraPsychicHeal")) != null);
+        var realFighter = NewPawn(13, 0, 5);
+        Sync();
+        Check("other positive-skill pawn gets warrior instead", War(realFighter) && !War(zeroMedic));
+
+        Reset();
+        var unskilled = NewPawn(14, 0, 0);
+        Sync();
+        Check("sole unmarked 0/0 pawn is not assigned warrior", !War(unskilled) && !Heal(unskilled));
+        unskilled.abilities.GainAbility(Def("Psycast_PsiLance"));
+        Sync();
+        Check("stray warrior branch stripped from 0/0 pawn", !War(unskilled));
+        HealerPathUtility.BeginHealerChoice(unskilled);
+        Sync();
+        Check("same wrongly assigned 0/0 pawn can recover as healer", Heal(unskilled) && !War(unskilled));
+
+        Reset();
+        var zeroDual = NewPawn(15, 10, 0, 6);
+        foreach (var name in SlaveExclusionUtility.ModClassAbilityDefNames) zeroDual.abilities.GainAbility(Def(name));
+        Sync();
+        Check("old 0/0 dual-class case keeps HEALER not warrior", Heal(zeroDual) && !War(zeroDual));
+        Check("old 0/0 healer preserved by designation", HealerPathUtility.IsChosen(zeroDual));
+
+        Reset();
+        var savedTreeHealer = NewPawn(16, 15, 20, 6);
+        foreach (var name in SlaveExclusionUtility.ModClassAbilityDefNames) savedTreeHealer.abilities.GainAbility(Def(name));
+        var ordinary = new AbilityDef { defName = "VanillaPsycast", level = 1 };
+        savedTreeHealer.abilities.GainAbility(ordinary);
+        // OriginState calls this with its saved hedTreeHealer reference at
+        // PostLoadInit, BEFORE either component can run FinalizeInit/Sync.
+        HealerPathUtility.RestoreRecordedHealer(savedTreeHealer);
+        Sync();
+        Check("recorded tree choice wins even with positive combat skills", Heal(savedTreeHealer) && !War(savedTreeHealer));
+        Check("recorded tree healer keeps psylink", savedTreeHealer.psylink == 6);
+        Check("recorded tree healer keeps ordinary psycasts", savedTreeHealer.abilities.GetAbility(ordinary) != null);
+        Check("recorded tree healer retains all healing tiers", savedTreeHealer.abilities.GetAbility(Def("Psycast_UltraPsychicHeal")) != null);
+        HealerPathUtility.RestoreRecordedHealer(savedTreeHealer);
+        Sync();
+        Check("restoring recorded healer is idempotent", Heal(savedTreeHealer) && !War(savedTreeHealer));
         Console.WriteLine("TOTAL: " + checks + " native allocation checks passed WITHOUT Harmony");
     }
 }
