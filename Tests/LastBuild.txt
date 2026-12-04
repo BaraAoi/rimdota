@@ -1,24 +1,24 @@
-Source commit: 08147b408a5c73e62b2cb786e79f908da0487978
+Source commit: 25b6e02f9d7e239bb35577bede056746092027ac
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 703 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 702 ms).
   HostileEntropyDump -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:09.42
+Time Elapsed 00:00:06.91
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 31 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 36 ms).
   HostileEntropyDump.Collars -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Collars.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.51
+Time Elapsed 00:00:00.59
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 33 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 36 ms).
   HostileEntropyDump.UltraBalance -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.UltraBalance.dll
 
 Build succeeded.
@@ -27,14 +27,14 @@ Build succeeded.
 
 Time Elapsed 00:00:00.39
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 342 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 469 ms).
   HostileEntropyDump.Awakening -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Awakening.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.90
+Time Elapsed 00:00:00.92
 Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.
 test_anima_interaction_is_added_without_grass_edits (test_awakening_defs.AwakeningDefsTests.test_anima_interaction_is_added_without_grass_edits) ... ok
 test_blade_not_a_permanent_free_item (test_awakening_defs.AwakeningDefsTests.test_blade_not_a_permanent_free_item) ... ok
@@ -52,7 +52,7 @@ test_cost_and_cooldown (test_ultra_heal_balance.UltraHealBalanceTests.test_cost_
 test_other_healer_abilities_unchanged_from_v157 (test_ultra_heal_balance.UltraHealBalanceTests.test_other_healer_abilities_unchanged_from_v157) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 0.024s
+Ran 14 tests in 0.025s
 
 OK
 
@@ -60,13 +60,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.34
+Time Elapsed 00:00:00.29
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.42
+Time Elapsed 00:00:00.37
 PASS null
 PASS dead animal
 PASS wild animal
@@ -103,13 +103,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.16
+Time Elapsed 00:00:00.22
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.16
+Time Elapsed 00:00:00.18
 PASS: button visible and ready
 PASS: not grouped with other collars
 PASS: comp class configured
@@ -162,19 +162,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.11
+Time Elapsed 00:00:00.15
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.10
+Time Elapsed 00:00:00.14
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.13
+Time Elapsed 00:00:00.16
 PASS: no preheat gate 0
 PASS: no preheat UI restriction 0
 PASS: no preheat gate 60
@@ -196,7 +196,7 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.12
+Time Elapsed 00:00:00.16
 PASS: first resurrection waits a day
 PASS: repeat resurrection waits the same full day
 PASS: resurrection cooldown fifteen days
@@ -257,6 +257,44 @@ PASS: summoned penetration
 PASS: real weapon adds half penetration
 PASS: zero original penetration still gives fifty percent
 TOTAL: 59 awakening rule checks passed
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.17
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.17
+PASS: first psycaster never auto receives healer
+PASS: first combat-capable psycaster still receives warrior
+PASS: repeated sync cannot assign healer
+PASS: second strong medic also not automatically chosen
+PASS: existing warrior retained
+PASS: tree designation grants healer
+PASS: designated healer cannot become warrior
+PASS: healer gets level five tier
+PASS: healer gets level six tier
+PASS: only marked psycaster does not get warrior fallback
+PASS: single healer remains separate on next sync
+PASS: warrior assigned to other eligible pawn
+PASS: old dual-class save keeps warrior
+PASS: old dual-class save loses all healer tiers
+PASS: dual-class save not silently marked as tree chosen
+PASS: old fallback cannot regrant heal after repair
+PASS: old healer-only holder preserved
+PASS: old healer-only holder not given warrior
+PASS: migration does not adopt later unmarked spells
+PASS: explicit designation takes precedence over stray warrior spell
+PASS: enslaved healer loses spells and designation
+PASS: freed former healer is not automatically redesignated
+PASS: berserker excluded without Harmony
+PASS: migration flag serialized
+PASS: loaded migration flag prevents accidental spell adoption
+TOTAL: 25 native allocation checks passed WITHOUT Harmony
 Metadata reference: krafs.rimworld.ref/1.7.5028-unstable/ref/net10.0/Assembly-CSharp.dll
 PASS: Verse.Pawn.Kill signature
 PASS: Verse.Pawn.PreApplyDamage signature
@@ -281,8 +319,8 @@ PASS: HostileEntropyDump.Awakening.dll .NET 10 target
 PASS: HostileEntropyDump.Awakening.dll version 1.7
 PASS: HostileEntropyDump.Awakening.dll no legacy framework/Unity reference
 PASS: no dependencies accidentally bundled
-PASS: old healer private patch target
-PASS: old eligibility patch target
+PASS: no automatic healer candidate finder remains
+PASS: no Harmony medicine eligibility hook remains
 PASS: XML class exists: HostileEntropyDump.CompProperties_ShockCollar
 PASS: XML class exists: HostileEntropyDump.Awakening.JobDriver_AwakenHealer
 PASS: XML class exists: HostileEntropyDump.Awakening.CompProperties_EphemeralBlade
