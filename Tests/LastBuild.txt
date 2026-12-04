@@ -1,40 +1,40 @@
-Source commit: 0fbf097091b7a5406a28103082e688d014b6bceb
+Source commit: 8cb28a9128e350655d9a21e4543df9df885581f4
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 951 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 718 ms).
   HostileEntropyDump -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:11.86
+Time Elapsed 00:00:09.44
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 36 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 35 ms).
   HostileEntropyDump.Collars -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Collars.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.53
+Time Elapsed 00:00:00.42
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 36 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 27 ms).
   HostileEntropyDump.UltraBalance -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.UltraBalance.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.35
+Time Elapsed 00:00:00.24
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 461 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 453 ms).
   HostileEntropyDump.Awakening -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Awakening.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.86
+Time Elapsed 00:00:00.79
 Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.
 test_anima_interaction_is_added_without_grass_edits (test_awakening_defs.AwakeningDefsTests.test_anima_interaction_is_added_without_grass_edits) ... ok
 test_blade_not_a_permanent_free_item (test_awakening_defs.AwakeningDefsTests.test_blade_not_a_permanent_free_item) ... ok
@@ -52,7 +52,7 @@ test_cost_and_cooldown (test_ultra_heal_balance.UltraHealBalanceTests.test_cost_
 test_other_healer_abilities_unchanged_from_v157 (test_ultra_heal_balance.UltraHealBalanceTests.test_other_healer_abilities_unchanged_from_v157) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 0.026s
+Ran 14 tests in 0.015s
 
 OK
 
@@ -60,13 +60,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.18
+Time Elapsed 00:00:00.15
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.33
+Time Elapsed 00:00:00.20
 PASS null
 PASS dead animal
 PASS wild animal
@@ -97,19 +97,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.13
+Time Elapsed 00:00:00.14
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.16
+Time Elapsed 00:00:00.11
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.16
+Time Elapsed 00:00:00.10
 PASS: button visible and ready
 PASS: not grouped with other collars
 PASS: comp class configured
@@ -162,19 +162,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
+Time Elapsed 00:00:00.10
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
 Time Elapsed 00:00:00.13
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.15
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.15
+Time Elapsed 00:00:00.10
 PASS: no preheat gate 0
 PASS: no preheat UI restriction 0
 PASS: no preheat gate 60
@@ -196,7 +196,7 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.15
+Time Elapsed 00:00:00.10
 PASS: first resurrection waits a day
 PASS: repeat resurrection waits the same full day
 PASS: resurrection cooldown fifteen days
@@ -268,7 +268,7 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.15
+Time Elapsed 00:00:00.12
 PASS: first psycaster never auto receives healer
 PASS: first combat-capable psycaster still receives warrior
 PASS: repeated sync cannot assign healer
@@ -322,39 +322,41 @@ PASS: Kill prefix named culprit matches game
 PASS: Verse.VerbProperties.AdjustedMeleeDamageAmount signature
 PASS: Verse.VerbProperties.AdjustedArmorPenetration signature
 PASS: Verse.VerbProperties.AdjustedCooldown signature
-PASS: HostileEntropyDump.Collars.dll .NET 10 target
-PASS: HostileEntropyDump.Collars.dll version 1.7
-PASS: HostileEntropyDump.Collars.dll no legacy framework/Unity reference
-PASS: HostileEntropyDump.UltraBalance.dll .NET 10 target
-PASS: HostileEntropyDump.UltraBalance.dll version 1.7
-PASS: HostileEntropyDump.UltraBalance.dll no legacy framework/Unity reference
 PASS: HostileEntropyDump.dll .NET 10 target
 PASS: HostileEntropyDump.dll version 1.7
 PASS: HostileEntropyDump.dll no legacy framework/Unity reference
 PASS: HostileEntropyDump.Awakening.dll .NET 10 target
 PASS: HostileEntropyDump.Awakening.dll version 1.7
 PASS: HostileEntropyDump.Awakening.dll no legacy framework/Unity reference
+PASS: HostileEntropyDump.Collars.dll .NET 10 target
+PASS: HostileEntropyDump.Collars.dll version 1.7
+PASS: HostileEntropyDump.Collars.dll no legacy framework/Unity reference
+PASS: HostileEntropyDump.UltraBalance.dll .NET 10 target
+PASS: HostileEntropyDump.UltraBalance.dll version 1.7
+PASS: HostileEntropyDump.UltraBalance.dll no legacy framework/Unity reference
 PASS: no dependencies accidentally bundled
 PASS: no automatic healer candidate finder remains
 PASS: no Harmony medicine eligibility hook remains
-PASS: XML class exists: HostileEntropyDump.CompProperties_ShockCollar
-PASS: XML class exists: HostileEntropyDump.Awakening.JobDriver_AwakenHealer
-PASS: XML class exists: HostileEntropyDump.Awakening.CompProperties_EphemeralBlade
-PASS: XML class exists: HostileEntropyDump.Awakening.Hediff_BerserkerBody
-PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityPsychicHeal
-PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityVitalityPulse
-PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityUltraPsychicHeal
-PASS: XML class exists: HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal
 PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityPsiLance
 PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityChainLightning
 PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityPsychicWave
 PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityPsiStorm
+PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityPsychicHeal
+PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityVitalityPulse
+PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityUltraPsychicHeal
+PASS: XML class exists: HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal
+PASS: XML class exists: HostileEntropyDump.Awakening.CompProperties_EphemeralBlade
+PASS: XML class exists: HostileEntropyDump.Awakening.JobDriver_AwakenHealer
+PASS: XML class exists: HostileEntropyDump.CompProperties_ShockCollar
+PASS: XML class exists: HostileEntropyDump.Awakening.Hediff_BerserkerBody
+PASS: XML class exists: HostileEntropyDump.Awakening.CompProperties_HealerAnima
 PASS: XML class exists: HostileEntropyDump.HediffCompProperties_BestHealerPsycast
 PASS: XML class exists: HostileEntropyDump.CompAbilityEffect_HostileTransferEntropy
-PASS: XML class exists: HostileEntropyDump.Awakening.CompProperties_HealerAnima
 PASS: restore old recorded healer during PostLoadInit
 PASS: tree job commits explicit healer ownership
 PASS: ownership committed before psylink hooks
+PASS: saved timer/state hedManualHealerPolicyApplied
+PASS: saved timer/state hedHealerPolicyRevision
 PASS: saved timer/state hedTreeHealer
 PASS: saved timer/state hedBerserker
 PASS: saved timer/state hedPendingPawn
@@ -372,4 +374,4 @@ PASS: saved timer/state hedExhaustedUntil
 PASS: saved timer/state hedSummonedBlade
 PASS: old preheat override removed from shipped DLL
 PASS: awakening assembly version
-TOTAL: 60 real-reference/XML/serialization metadata checks passed
+TOTAL: 62 real-reference/XML/serialization metadata checks passed
