@@ -129,6 +129,29 @@ public static class Program
         p.Dead = false; p.Destroyed = false; Tick(s, due);
         Check("external resurrection cancels old ticket", s.pendingPawn == null && ResurrectionUtility.Calls == 0);
 
+        s = Reset(); p = Dead();
+        s.RememberWeapon(p, new ThingWithComps { def = new ThingDef { IsMeleeWeapon = true } });
+        s.Schedule(p); due = s.resurrectionAt; Save(s); s = Reload(); Tick(s, due);
+        var damage = new DamageInfo { Instigator = new Thing(), Def = new DamageDef(), Amount = 10f };
+        Tick(s, due + 1);
+        Check("death during cooldown does not qualify", !s.QualifiesForDeath(p, damage, null));
+        int ready = s.nextResurrection;
+        Tick(s, ready);
+        Check("saved last melee survives first death and cooldown", s.QualifiesForDeath(p, damage, null));
+        p.Dead = true; p.Destroyed = true; p.Corpse = new Corpse { InnerPawn = p };
+        s.Schedule(p); int secondDue = s.resurrectionAt;
+        Check("repeat resurrection still waits full day", secondDue == ready + Rules.Day);
+        Save(s); s = Reload(); Tick(s, secondDue - 1);
+        Check("repeat resurrection not early after save/load", p.Dead);
+        Tick(s, secondDue);
+        Check("repeat resurrection succeeds after saved delay", !p.Dead && ResurrectionUtility.Calls == 2);
+        Check("repeat cooldown starts from second return", s.nextResurrection == secondDue + Rules.ResurrectionCooldown);
+
+        s = Reset(); p = Dead(); s.Schedule(p); due = s.resurrectionAt;
+        s.pendingPawn = null; s.pendingCorpse = null; s.berserker = new Pawn(); s.resurrectionAt = -1;
+        Tick(s, due + Rules.Day);
+        Check("legacy recovery cannot replace a living holder", p.Dead && ResurrectionUtility.Calls == 0);
+
         Console.WriteLine("TOTAL: " + checks + " source-linked resurrection lifecycle checks passed");
     }
 }

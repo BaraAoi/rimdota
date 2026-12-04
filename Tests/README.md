@@ -1,4 +1,4 @@
-# Regression checks — v1.7.2
+# Regression checks — v1.7.3
 
 ## Running
 
@@ -24,7 +24,7 @@ are no longer meaningful: executable/definition regressions protect behavior.
 
 - Python: XML patches, add/replace/idempotence of EntropyDump, collars and optional
   Ideology requirement, 150 generated ultra heat / 50% focus / 5-day cooldown,
-  unchanged other healing mechanics, original DLL hashes, new definitions,
+  unchanged other healing mechanics, module presence, new definitions,
   unique names, temporary blade, anima interaction and Harmony dependency.
 - `EntropyDumpTargetingTests.cs`: 24 checks against the shipped original DLL with
   minimal game doubles. Inputs such as `IsColonist`/`IsShambler` are supplied by
@@ -50,6 +50,17 @@ are no longer meaningful: executable/definition regressions protect behavior.
   with accidental warrior spells, keeping ordinary psycasts/psylink, and
   recovery at the tree after the old repair. It does not simulate a real
   RimWorld save file or an actual anima-tree job.
+- `ResurrectionStateChecks`: source-links the production `OriginState.cs` and
+  `Rules.cs` with separate game/Scribe/vanilla resurrection doubles. Crucially,
+  the dead pawn is **Destroyed=true while its corpse remains valid**. Exercises
+  schedule → autosave → reload → tick at 60000, multiple autosaves, destroyed
+  corpses, missing reference repair, legacy archived-letter recovery, late/rot
+  handling by the mod (not real vanilla rot), cooldown protection, false/throwing
+  resurrection calls and persisted hourly retry. Also checks repeated returns
+  after cooldown and saved last-melee ownership. This is a test of production
+  component logic, **not** execution of the actual RimWorld serializer or
+  resurrection implementation. Run alone with
+  `dotnet run --project Tests/ResurrectionStateChecks -c Release`.
 - `MetadataChecks`: uses Mono.Cecil to inspect **real game reference metadata**,
   verifying runtime Harmony targets/signatures/field names, XML classes in
   shipped DLLs, and serialization keys in the compiled ExposeData methods.
@@ -92,6 +103,13 @@ before this mod. Add Ideology only for collar checks.
    it in a grave and check return. Existing/pending holder blocks another. Death
    before the 15-day deadline must **never** revive when the deadline later passes;
    a new qualifying death after cooldown waits a full day again.
+   For the v1.7.2 regression, confirm `Pawn.Destroyed=true` does NOT cancel a
+   surviving corpse ticket on autosave. Load a pre-fix save with an archived
+   awakening letter and an overdue rotten corpse: confirm recovery uses the
+   original deadline, and applies exhaustion/cooldown from the actual return.
+   Missing/cut-off letters must not resurrect arbitrary bodies. Check a grave,
+   corpse carried by a pawn and a caravan body. If another mod rejects the
+   vanilla resurrection call, check the delay letter/log and one-hour retry.
 6. **Skin:** compare sensitivities 100% and 200%, with/without burst. Check focus
    loss 5% per 2500 ticks and **no passive cooling**. Near max heat, only the
    available portion is absorbed, the remainder wounds, and skin switches off.
