@@ -1,5 +1,41 @@
-Source commit: 83b81a78603f79f0d3d73e7f518493da402bc46c
-Compiled against Krafs.Rimworld.Ref 1.6, not API stubs.
+Source commit: 08147b408a5c73e62b2cb786e79f908da0487978
+  Determining projects to restore...
+  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 703 ms).
+  HostileEntropyDump -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.42
+  Determining projects to restore...
+  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 31 ms).
+  HostileEntropyDump.Collars -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Collars.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.51
+  Determining projects to restore...
+  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 33 ms).
+  HostileEntropyDump.UltraBalance -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.UltraBalance.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.39
+  Determining projects to restore...
+  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 342 ms).
+  HostileEntropyDump.Awakening -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Awakening.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.90
+Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.
 test_anima_interaction_is_added_without_grass_edits (test_awakening_defs.AwakeningDefsTests.test_anima_interaction_is_added_without_grass_edits) ... ok
 test_blade_not_a_permanent_free_item (test_awakening_defs.AwakeningDefsTests.test_blade_not_a_permanent_free_item) ... ok
 test_body_and_exhaustion (test_awakening_defs.AwakeningDefsTests.test_body_and_exhaustion) ... ok
@@ -11,14 +47,26 @@ test_vanilla_mechanics_unchanged (test_entropy_dump_patch.EntropyDumpPatchTests.
 test_no_collision_with_vanilla_def_or_other_mod_defs (test_shock_collar_def.ShockCollarDefTests.test_no_collision_with_vanilla_def_or_other_mod_defs) ... ok
 test_optional_dlc_and_normal_apparel (test_shock_collar_def.ShockCollarDefTests.test_optional_dlc_and_normal_apparel) ... ok
 test_recipe_and_effect_parameters (test_shock_collar_def.ShockCollarDefTests.test_recipe_and_effect_parameters) ... ok
+test_all_modules_present_for_17 (test_ultra_heal_balance.UltraHealBalanceTests.test_all_modules_present_for_17) ... ok
 test_cost_and_cooldown (test_ultra_heal_balance.UltraHealBalanceTests.test_cost_and_cooldown) ... ok
-test_existing_binaries_not_modified (test_ultra_heal_balance.UltraHealBalanceTests.test_existing_binaries_not_modified) ... ok
 test_other_healer_abilities_unchanged_from_v157 (test_ultra_heal_balance.UltraHealBalanceTests.test_other_healer_abilities_unchanged_from_v157) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 0.009s
+Ran 14 tests in 0.024s
 
 OK
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.34
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.42
 PASS null
 PASS dead animal
 PASS wild animal
@@ -44,6 +92,24 @@ PASS non-sapient boss
 PASS humanlike boss
 PASS null kind def
 TOTAL 24 checks against packaged DLL
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.16
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.16
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.16
 PASS: button visible and ready
 PASS: not grouped with other collars
 PASS: comp class configured
@@ -91,6 +157,24 @@ PASS: removing collar does not remove coma
 PASS: existing longer coma is not shortened after cooldown
 PASS: coma not duplicated after cooldown
 TOTAL: 46 collar checks passed
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.11
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.10
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.13
 PASS: no preheat gate 0
 PASS: no preheat UI restriction 0
 PASS: no preheat gate 60
@@ -107,6 +191,12 @@ PASS: original restrictions retained
 PASS: original disabled reason retained
 PASS: zero preheat delegates original full heal
 TOTAL: 15 ultra-heal delegation checks passed
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.12
 PASS: first resurrection waits a day
 PASS: repeat resurrection waits the same full day
 PASS: resurrection cooldown fifteen days
@@ -167,7 +257,7 @@ PASS: summoned penetration
 PASS: real weapon adds half penetration
 PASS: zero original penetration still gives fifty percent
 TOTAL: 59 awakening rule checks passed
-Metadata reference: krafs.rimworld.ref/1.6.4871/ref/net472/Assembly-CSharp.dll
+Metadata reference: krafs.rimworld.ref/1.7.5028-unstable/ref/net10.0/Assembly-CSharp.dll
 PASS: Verse.Pawn.Kill signature
 PASS: Verse.Pawn.PreApplyDamage signature
 PASS: Verse.Pawn.GetGizmos signature
@@ -178,6 +268,19 @@ PASS: Kill prefix named culprit matches game
 PASS: Verse.VerbProperties.AdjustedMeleeDamageAmount signature
 PASS: Verse.VerbProperties.AdjustedArmorPenetration signature
 PASS: Verse.VerbProperties.AdjustedCooldown signature
+PASS: HostileEntropyDump.Collars.dll .NET 10 target
+PASS: HostileEntropyDump.Collars.dll version 1.7
+PASS: HostileEntropyDump.Collars.dll no legacy framework/Unity reference
+PASS: HostileEntropyDump.UltraBalance.dll .NET 10 target
+PASS: HostileEntropyDump.UltraBalance.dll version 1.7
+PASS: HostileEntropyDump.UltraBalance.dll no legacy framework/Unity reference
+PASS: HostileEntropyDump.dll .NET 10 target
+PASS: HostileEntropyDump.dll version 1.7
+PASS: HostileEntropyDump.dll no legacy framework/Unity reference
+PASS: HostileEntropyDump.Awakening.dll .NET 10 target
+PASS: HostileEntropyDump.Awakening.dll version 1.7
+PASS: HostileEntropyDump.Awakening.dll no legacy framework/Unity reference
+PASS: no dependencies accidentally bundled
 PASS: old healer private patch target
 PASS: old eligibility patch target
 PASS: XML class exists: HostileEntropyDump.CompProperties_ShockCollar
@@ -212,4 +315,4 @@ PASS: saved timer/state hedExhaustedUntil
 PASS: saved timer/state hedSummonedBlade
 PASS: old preheat override removed from shipped DLL
 PASS: awakening assembly version
-TOTAL: 44 real-reference/XML/serialization metadata checks passed
+TOTAL: 57 real-reference/XML/serialization metadata checks passed
