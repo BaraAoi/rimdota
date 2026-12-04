@@ -1,4 +1,4 @@
-# Regression checks — v1.7.0
+# Regression checks — v1.7.1
 
 ## Running
 
@@ -40,6 +40,13 @@ are no longer meaningful: executable/definition regressions protect behavior.
   first/repeat 1-day delay, cooldown boundaries counted from return, unique
   holder, inverse-sensitivity absorption and overflow, burst reduction/focus
   boundary, Radiance formulas and timing constants.
+- `ChampionAllocationTests.cs`: drives the **shipped native allocator without
+  Harmony or the Awakening DLL**, using isolated faction/skills/ability/Scribe
+  doubles. Covers the first/only psycaster, repeated sync, manual designation,
+  level5/6 tiers, distinct roles even with a sole healer, existing dual-class
+  repair, preservation of legacy healer-only holders, slavery, Berserker
+  exclusion, and the saved one-time migration flag. It does not simulate a real
+  RimWorld save file or an actual anima-tree job.
 - `MetadataChecks`: uses Mono.Cecil to inspect **real game reference metadata**,
   verifying runtime Harmony targets/signatures/field names, XML classes in
   shipped DLLs, and serialization keys in the compiled ExposeData methods.
@@ -56,8 +63,11 @@ does NOT establish a successful in-game test on the released game.
 Use a **backup save** in released RimWorld 1.7 with Royalty and current Harmony enabled
 before this mod. Add Ideology only for collar checks.
 
-1. **Load/migration:** no XML/Harmony errors in Player.log. Existing healer/warrior
-   stay assigned; an unawakened new medic never gets healer spells by waiting.
+1. **Load/migration:** no XML/Harmony errors in Player.log. An existing healer-only
+   holder stays assigned. An unmarked dual-class pawn loses all healer tiers and
+   keeps warrior, even if the only psycaster. A new medic never gets healer by
+   waiting. Test repeated sync/save/reload, then manually designate a different
+   pawn at the tree and confirm the two roles remain distinct.
 2. **Anima healer:** select a free medically capable non-warrior, right-click an
    anima tree with **zero grass**, take the path. The pawn must walk to it and
    finish the short interaction; acquire psylink >=2 and basic heal. Check tiers

@@ -100,8 +100,9 @@ namespace Verse
     }
     public static class Current { public static Game Game { get; set; } public static ProgramState ProgramState { get; set; } = ProgramState.MapInitializing; }
     public static class Log { public static void Message(string text) { } }
+    public class MessageTypeDef : Def { }
     public class LookTargets { public static implicit operator LookTargets(Thing t) => new LookTargets(); }
-    public static class Messages { public static void Message(string text, LookTargets targets, RimWorld.MessageTypeDef def, bool historical = true) { } }
+    public static class Messages { public static void Message(string text, LookTargets targets, MessageTypeDef def, bool historical = true) { } }
 }
 namespace RimWorld
 {
@@ -132,6 +133,5 @@ namespace RimWorld
         public static List<Verse.Pawn> AllMapsCaravansAndTravellingTransporters_Alive_OfPlayerFaction { get; set; } = new List<Verse.Pawn>();
         public static List<Verse.Pawn> AllMapsCaravansAndTravellingTransporters_Alive_SlavesOfColony { get; set; } = new List<Verse.Pawn>();
     }
-    public class MessageTypeDef : Verse.Def { }
-    public static class MessageTypeDefOf { public static MessageTypeDef PositiveEvent = new MessageTypeDef(); }
+    public static class MessageTypeDefOf { public static Verse.MessageTypeDef PositiveEvent = new Verse.MessageTypeDef(); }
 }
