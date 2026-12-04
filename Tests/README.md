@@ -1,4 +1,4 @@
-# Regression checks — v1.7.1
+# Regression checks — v1.7.2
 
 ## Running
 
@@ -45,7 +45,10 @@ are no longer meaningful: executable/definition regressions protect behavior.
   doubles. Covers the first/only psycaster, repeated sync, manual designation,
   level5/6 tiers, distinct roles even with a sole healer, existing dual-class
   repair, preservation of legacy healer-only holders, slavery, Berserker
-  exclusion, and the saved one-time migration flag. It does not simulate a real
+  exclusion, and the saved migration revision. Also covers the reported 0/0
+  tree healer through reentrant psylink creation/level-up, a recorded healer
+  with accidental warrior spells, keeping ordinary psycasts/psylink, and
+  recovery at the tree after the old repair. It does not simulate a real
   RimWorld save file or an actual anima-tree job.
 - `MetadataChecks`: uses Mono.Cecil to inspect **real game reference metadata**,
   verifying runtime Harmony targets/signatures/field names, XML classes in
@@ -64,10 +67,13 @@ Use a **backup save** in released RimWorld 1.7 with Royalty and current Harmony 
 before this mod. Add Ideology only for collar checks.
 
 1. **Load/migration:** no XML/Harmony errors in Player.log. An existing healer-only
-   holder stays assigned. An unmarked dual-class pawn loses all healer tiers and
-   keeps warrior, even if the only psycaster. A new medic never gets healer by
-   waiting. Test repeated sync/save/reload, then manually designate a different
-   pawn at the tree and confirm the two roles remain distinct.
+   holder stays assigned. A recorded tree healer keeps HEALING and loses warrior,
+   including with positive combat skills. An unrecorded 0/0 dual-class pawn also
+   keeps healing. Only an unmarked, unrecorded dual-class pawn with positive
+   combat skills defaults to warrior. A new medic never gets healer by waiting.
+   Test repeated sync/save/reload and level-ups of the sole tree healer at 0/0.
+   Check that the same 0/0 pawn can retake the healer path if the previous repair
+   already removed their healing. An unmarked 0/0 pawn must not get warrior.
 2. **Anima healer:** select a free medically capable non-warrior, right-click an
    anima tree with **zero grass**, take the path. The pawn must walk to it and
    finish the short interaction; acquire psylink >=2 and basic heal. Check tiers

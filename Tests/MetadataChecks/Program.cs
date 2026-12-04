@@ -68,6 +68,7 @@ try
             .Where(i => i.OpCode == OpCodes.Ldstr).Select(i => (string)i.Operand).ToHashSet();
         foreach (string key in keys) Check("saved timer/state " + key, literals.Contains(key));
     }
+    Saved(types["HostileEntropyDump.GameComponent_ColonyPsycastChampions"], "hedManualHealerPolicyApplied", "hedHealerPolicyRevision");
     Saved(state, "hedTreeHealer", "hedBerserker", "hedPendingPawn", "hedPendingCorpse", "hedResurrectionAt", "hedNextResurrection", "hedLastWeaponPawns", "hedLastWeaponMelee", "hedLastCombatAt");
     Saved(body, "hedSkin", "hedRadiance", "hedBurstUntil", "hedBurstReadyAt", "hedExhaustedUntil", "hedSummonedBlade");
     var ultra = types["HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal"];
