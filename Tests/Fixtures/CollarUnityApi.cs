@@ -1,6 +1,6 @@
 // Test double only. Never ship this assembly in the mod archive.
 using System.Reflection;
-[assembly: AssemblyVersion("0.0.0.0")]
+[assembly: AssemblyVersion("1.0.0.0")]
 namespace UnityEngine
 {
     public class Object { }

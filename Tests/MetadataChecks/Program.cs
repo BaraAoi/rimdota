@@ -30,6 +30,16 @@ Method("Verse.VerbProperties", "AdjustedCooldown", "System.Single", "Verse.Tool"
 var modules = Directory.GetFiles(Path.Combine(root, "Assemblies"), "HostileEntropyDump*.dll").Select(ModuleDefinition.ReadModule).ToList();
 try
 {
+    foreach (var module in modules)
+    {
+        Check(module.Name + " .NET 10 target", module.Assembly.CustomAttributes.Any(a =>
+            a.AttributeType.FullName == "System.Runtime.Versioning.TargetFrameworkAttribute" &&
+            (string)a.ConstructorArguments[0].Value == ".NETCoreApp,Version=v10.0"));
+        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 0, 0));
+        Check(module.Name + " no legacy framework/Unity reference", !module.AssemblyReferences.Any(a =>
+            a.Name == "mscorlib" || a.Name == "UnityEngine.CoreModule"));
+    }
+    Check("no dependencies accidentally bundled", Directory.GetFiles(Path.Combine(root, "Assemblies"), "*.dll").Length == 4);
     var types = modules.SelectMany(m => m.Types).Where(t => t.Namespace.StartsWith("HostileEntropyDump")).ToDictionary(t => t.FullName);
     Check("old healer private patch target", types["HostileEntropyDump.HediffComp_BestHealerPsycast"].Methods.Any(m => m.Name == "GetMedicineLevel" && m.IsStatic && m.Parameters.Count == 1 && m.Parameters[0].Name == "p"));
     Check("old eligibility patch target", types["HostileEntropyDump.HediffComp_BestHealerPsycast"].Methods.Any(m => m.Name == "IsTrueFreeColonist" && m.Parameters.Count == 1));

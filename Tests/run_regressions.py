@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix="rimdota-tests-") as temp:
     game = build("targeting", "Assembly-CSharp", "Tests/Fixtures/EntropyDumpGameApi.cs")
     test = build("targeting", "TargetingChecks", "Tests/EntropyDumpTargetingTests.cs", [game, modules / "HostileEntropyDump.dll"], True)
     run("dotnet", str(test))
-    unity = build("collars", "UnityEngine.CoreModule", "Tests/Fixtures/CollarUnityApi.cs")
+    unity = build("collars", "UnityStubs", "Tests/Fixtures/CollarUnityApi.cs")
     game = build("collars", "Assembly-CSharp", "Tests/Fixtures/CollarGameApi.cs", [unity])
     test = build("collars", "CollarChecks", "Tests/ShockCollarTests.cs", [unity, game, modules / "HostileEntropyDump.Collars.dll"], True)
     run("dotnet", str(test))
