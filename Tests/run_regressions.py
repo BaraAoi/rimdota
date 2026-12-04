@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def run(*args):
     result = subprocess.run(args, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     print(result.stdout, end="", flush=True)
-    result.check_returncode()
+    if result.returncode != 0:
+        raise SystemExit(result.returncode)
 
 
 run("python3", "-m", "unittest", "discover", "-s", "Tests", "-v")

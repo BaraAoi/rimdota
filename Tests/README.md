@@ -1,8 +1,8 @@
-# Regression checks — v1.6.0
+# Regression checks — v1.7.0
 
 ## Running
 
-From the repository root, with Python 3, Mono (`mcs`, `mono`) and .NET SDK 8:
+From the repository root, with Python 3 and .NET SDK 10:
 
 ```sh
 bash Tests/run-regressions.sh
@@ -13,11 +13,12 @@ dotnet run --project Tests/MetadataChecks -c Release -- "$game" "$PWD"
 ```
 
 Build before running regressions if you changed the sources. The GitHub Actions
-workflow does exactly that, compiles against **real RimWorld 1.6 references**,
+workflow does exactly that, compiles against **real RimWorld 1.7.5028-unstable reference API**,
 tests the new modules before publishing them, and saves its output in
 `Tests/LastBuild.txt`. `Lib.Harmony 2.4.2` is a build dependency; the installable
 mod depends on the user's Harmony mod, not a bundled second Harmony copy.
-The two original main/collar DLLs are retained byte-for-byte.
+All four modules are rebuilt for .NET 10. The previous main/collar binary hashes
+are no longer meaningful: executable/definition regressions protect behavior.
 
 ## What is checked
 
@@ -46,11 +47,13 @@ The two original main/collar DLLs are retained byte-for-byte.
 
 These are not an in-game test. Never package fixtures, test executables, game
 reference DLLs, .NET framework DLLs or Mono.Cecil in `Assemblies` or the mod ZIP.
-No RimWorld 1.5/1.7 compatibility claim is established by this 1.6 build.
+This build targets 1.7 only; 1.5/1.6 are not advertised or supported.
+NuGet has no stable 1.7 reference package yet: compiling against 1.7.5028-unstable
+does NOT establish a successful in-game test on the released game.
 
 ## In-game smoke checklist (not yet executed here)
 
-Use a **backup save** in RimWorld 1.6 with Royalty and current Harmony enabled
+Use a **backup save** in released RimWorld 1.7 with Royalty and current Harmony enabled
 before this mod. Add Ideology only for collar checks.
 
 1. **Load/migration:** no XML/Harmony errors in Player.log. Existing healer/warrior

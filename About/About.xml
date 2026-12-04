@@ -3,12 +3,10 @@
   <name>Сброс нейроперегрева на неразумных + Пси-классы Лекаря и Бойца + Ритуал Жизненной Силы + Шоковые ошейники + Берсерк</name>
   <author>BaraAoi</author>
   <packageId>baraaoi.hostileentropydump</packageId>
-  <modVersion>1.6.0</modVersion>
+  <modVersion>1.7.0</modVersion>
   <url>https://github.com/BaraAoi/rimdota</url>
   <modIconPath IgnoreIfNoMatchingField="True">UI/HostileEntropyDumpIcon</modIconPath>
   <supportedVersions>
-    <li>1.5</li>
-    <li>1.6</li>
     <li>1.7</li>
   </supportedVersions>
   <modDependencies>

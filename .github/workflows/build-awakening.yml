@@ -26,22 +26,24 @@ jobs:
               grep -E 'error |warning ' /tmp/compile.txt | sort -u | while read -r line; do echo "::error::$line"; done
               exit 1
             fi
+            cat /tmp/compile.txt >> /tmp/build-all.txt
           done
       - name: Regressions on shipped DLLs and real game metadata
         run: |
           set -o pipefail
           echo "Source commit: $GITHUB_SHA" > /tmp/verification.txt
+          cat /tmp/build-all.txt >> /tmp/verification.txt
           echo 'Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.' >> /tmp/verification.txt
           if ! bash Tests/run-regressions.sh >> /tmp/verification.txt 2>&1; then
             cat /tmp/verification.txt
-            echo "::error::$(tail -10 /tmp/verification.txt | tr '\n' ' ')"
+            echo "::error::$(tail -25 /tmp/verification.txt | tr '\n' ' ')"
             exit 1
           fi
           game=$(find ~/.nuget/packages/krafs.rimworld.ref -name Assembly-CSharp.dll | head -1)
           echo "Metadata reference: ${game#*/.nuget/packages/}" >> /tmp/verification.txt
           if ! dotnet run --project Tests/MetadataChecks -c Release -- "$game" "$PWD" >> /tmp/verification.txt 2>&1; then
             cat /tmp/verification.txt
-            echo "::error::$(tail -10 /tmp/verification.txt | tr '\n' ' ')"
+            echo "::error::$(tail -25 /tmp/verification.txt | tr '\n' ' ')"
             exit 1
           fi
           cat /tmp/verification.txt

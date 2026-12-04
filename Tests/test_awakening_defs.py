@@ -44,6 +44,8 @@ class AwakeningDefsTests(unittest.TestCase):
 
     def test_required_dependency_and_dll(self):
         about = ET.parse(ROOT / "About/About.xml").getroot()
+        self.assertEqual("1.7.0", about.findtext("modVersion"))
+        self.assertEqual(["1.7"], [n.text for n in about.findall("supportedVersions/li")])
         self.assertIn("brrainz.harmony", [n.text for n in about.findall("modDependencies/li/packageId")])
         self.assertIn("brrainz.harmony", [n.text for n in about.findall("loadAfter/li")])
         self.assertTrue((ROOT / "Assemblies/HostileEntropyDump.Awakening.dll").is_file())
