@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - name: Compile all modules against stable RimWorld 1.7 references
+      - name: Compile all modules against RimWorld 1.7.5028 reference API
         run: |
           set -o pipefail
           for project in Source/HostileEntropyDump/HostileEntropyDump.csproj Source/ShockCollars/HostileEntropyDump.Collars.csproj Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj Source/Awakening/HostileEntropyDump.Awakening.csproj; do
@@ -27,13 +27,11 @@ jobs:
               exit 1
             fi
           done
-      - name: Install test runner
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq mono-mcs mono-runtime
       - name: Regressions on shipped DLLs and real game metadata
         run: |
           set -o pipefail
           echo "Source commit: $GITHUB_SHA" > /tmp/verification.txt
-          echo 'Compiled against Krafs.Rimworld.Ref 1.7, not API stubs.' >> /tmp/verification.txt
+          echo 'Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.' >> /tmp/verification.txt
           if ! bash Tests/run-regressions.sh >> /tmp/verification.txt 2>&1; then
             cat /tmp/verification.txt
             echo "::error::$(tail -10 /tmp/verification.txt | tr '\n' ' ')"

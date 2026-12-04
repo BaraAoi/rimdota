@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework Condition="'$(GameFramework)' == ''">net10.0</TargetFramework>
     <TargetFramework Condition="'$(GameFramework)' != ''">$(GameFramework)</TargetFramework>
-    <GameRefVersion Condition="'$(GameRefVersion)' == ''">1.7.*</GameRefVersion>
+    <GameRefVersion Condition="'$(GameRefVersion)' == ''">1.7.5028-unstable</GameRefVersion>
     <AssemblyName>HostileEntropyDump.Awakening</AssemblyName>
     <Version>1.7.0</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

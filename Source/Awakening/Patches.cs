@@ -13,7 +13,7 @@ namespace HostileEntropyDump.Awakening
         public AwakeningMod(ModContentPack content) : base(content)
         {
             new Harmony("baraaoi.hostileentropydump.awakening").PatchAll(Assembly.GetExecutingAssembly());
-            Log.Message("[HostileEntropyDump 1.6.0] Пробуждения у дерева анимы и Берсерк загружены.");
+            Log.Message("[HostileEntropyDump 1.7.0] Пробуждения у дерева анимы и Берсерк загружены.");
         }
     }
 

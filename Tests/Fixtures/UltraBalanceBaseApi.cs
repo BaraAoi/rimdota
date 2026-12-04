@@ -2,7 +2,7 @@
 using System.Reflection;
 using RimWorld;
 using Verse;
-[assembly: AssemblyVersion("1.5.5.0")]
+[assembly: AssemblyVersion("99.0.0.0")]
 namespace HostileEntropyDump
 {
     public class CompAbilityEffect_UltraPsychicHeal : CompAbilityEffect

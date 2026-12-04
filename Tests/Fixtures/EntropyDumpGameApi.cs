@@ -1,5 +1,5 @@
 using System.Reflection;
-[assembly: AssemblyVersion("1.6.9676.17735")]
+[assembly: AssemblyVersion("99.0.0.0")]
 namespace Verse {
  public struct LocalTargetInfo {public Pawn Pawn {get;set;}}
  public class Pawn {public bool Dead {get;set;} public PawnKindDef kindDef; public RaceProperties RaceProps {get;set;} public bool IsShambler {get;set;} public bool IsColonist {get;set;} public bool InMentalState {get;set;}}

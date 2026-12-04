@@ -1,6 +1,6 @@
 // API test doubles only; never package as game assemblies.
 using System.Reflection;
-[assembly: AssemblyVersion("1.6.9676.17735")]
+[assembly: AssemblyVersion("99.0.0.0")]
 namespace Verse
 {
     public struct LocalTargetInfo { }

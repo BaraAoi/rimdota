@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
-[assembly: AssemblyVersion("1.6.9676.17735")]
+[assembly: AssemblyVersion("99.0.0.0")]
 namespace Verse
 {
     public class Thing { public bool Destroyed { get; set; } public bool Spawned { get; set; } }
