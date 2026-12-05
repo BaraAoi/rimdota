@@ -1,40 +1,40 @@
-Source commit: bf6cc1556289846cc4c7dd3c92a60bc5dd85f690
+Source commit: bd588cb840843e8dbffe35753e80ee477706ee4c
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 706 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 810 ms).
   HostileEntropyDump -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:06.25
+Time Elapsed 00:00:07.62
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 28 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 35 ms).
   HostileEntropyDump.Collars -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Collars.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.47
+Time Elapsed 00:00:00.60
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 26 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 38 ms).
   HostileEntropyDump.UltraBalance -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.UltraBalance.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.29
+Time Elapsed 00:00:00.38
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 576 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 411 ms).
   HostileEntropyDump.Awakening -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Awakening.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.94
+Time Elapsed 00:00:00.97
 Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.
 test_load_after_but_no_hard_dependency (test_anima_pet_compat.AnimaPetCompatTests.test_load_after_but_no_hard_dependency) ... ok
 test_missing_pet_mod_is_a_noop (test_anima_pet_compat.AnimaPetCompatTests.test_missing_pet_mod_is_a_noop) ... ok
@@ -61,7 +61,7 @@ test_cost_and_cooldown (test_ultra_heal_balance.UltraHealBalanceTests.test_cost_
 test_other_healer_abilities_unchanged_from_v157 (test_ultra_heal_balance.UltraHealBalanceTests.test_other_healer_abilities_unchanged_from_v157) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 0.020s
+Ran 23 tests in 0.028s
 
 OK
 
@@ -69,13 +69,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.18
+Time Elapsed 00:00:00.31
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.28
+Time Elapsed 00:00:00.35
 PASS null
 PASS dead animal
 PASS wild animal
@@ -106,19 +106,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.11
+Time Elapsed 00:00:00.14
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.13
+Time Elapsed 00:00:00.17
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.18
+Time Elapsed 00:00:00.16
 PASS: button visible and ready
 PASS: not grouped with other collars
 PASS: comp class configured
@@ -171,19 +171,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.10
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.10
+Time Elapsed 00:00:00.12
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
 Time Elapsed 00:00:00.12
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.14
 PASS: no preheat gate 0
 PASS: no preheat UI restriction 0
 PASS: no preheat gate 60
@@ -205,7 +205,7 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.21
+Time Elapsed 00:00:00.15
 PASS: first resurrection waits a day
 PASS: repeat resurrection waits the same full day
 PASS: resurrection cooldown fifteen days
@@ -271,7 +271,7 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.12
+Time Elapsed 00:00:00.16
 
 Build succeeded.
     0 Warning(s)
@@ -422,8 +422,10 @@ PASS: no automatic healer candidate finder remains
 PASS: no Harmony medicine eligibility hook remains
 PASS: XML class exists: HostileEntropyDump.CompProperties_ShockCollar
 PASS: XML class exists: HostileEntropyDump.Awakening.JobDriver_AwakenHealer
+PASS: XML class exists: HostileEntropyDump.Awakening.JobDriver_AwakenPuppeteer
 PASS: XML class exists: HostileEntropyDump.Awakening.CompProperties_EphemeralBlade
 PASS: XML class exists: HostileEntropyDump.Awakening.Hediff_BerserkerBody
+PASS: XML class exists: HostileEntropyDump.Awakening.Hediff_Puppeteer
 PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityPsychicHeal
 PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityVitalityPulse
 PASS: XML class exists: HostileEntropyDump.CompProperties_AbilityUltraPsychicHeal
@@ -468,4 +470,4 @@ PASS: saved timer/state hedExhaustedUntil
 PASS: saved timer/state hedSummonedBlade
 PASS: old preheat override removed from shipped DLL
 PASS: awakening assembly version
-TOTAL: 73 real-reference/XML/serialization metadata checks passed
+TOTAL: 75 real-reference/XML/serialization metadata checks passed
