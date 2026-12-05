@@ -16,6 +16,13 @@ namespace HostileEntropyDump.Awakening
         {
             OriginState state = OriginState.Current;
             if (state == null || !ModsConfig.RoyaltyActive || !HealerAnimaSource.CanUse(parent)) yield break;
+            string puppetReject = PuppeteerPath.Reject(selPawn);
+            if (puppetReject != null) yield return new FloatMenuOption("Принять путь Кукловода (тест): " + puppetReject, null);
+            else yield return new FloatMenuOption("Принять путь Кукловода (тест)", () =>
+            {
+                if (!HealerAnimaSource.CanUse(parent) || PuppeteerPath.Reject(selPawn) != null) return;
+                selPawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("HED_AwakenPuppeteer"), parent), JobTag.Misc);
+            });
             string reject = state.HealerReject(selPawn);
             if (reject != null)
             {

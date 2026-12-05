@@ -13,7 +13,7 @@ namespace HostileEntropyDump.Awakening
         public AwakeningMod(ModContentPack content) : base(content)
         {
             new Harmony("baraaoi.hostileentropydump.awakening").PatchAll(Assembly.GetExecutingAssembly());
-            Log.Message("[HostileEntropyDump 1.7.6] Пробуждения у дерева анимы и Берсерк загружены.");
+            Log.Message("[HostileEntropyDump 1.7.7] Пробуждения у дерева анимы и Берсерк загружены.");
         }
     }
 
@@ -68,6 +68,8 @@ namespace HostileEntropyDump.Awakening
             foreach (Gizmo g in __result) yield return g;
             Hediff_BerserkerBody body = OriginState.Body(__instance);
             if (body != null) foreach (Gizmo g in body.Commands()) yield return g;
+            Hediff_Puppeteer puppet = PuppeteerState.Path(__instance);
+            if (puppet != null) foreach (Gizmo g in puppet.Commands()) yield return g;
         }
     }
 

@@ -509,7 +509,9 @@ namespace HostileEntropyDump
                 && p.IsFreeNonSlaveColonist
                 && !p.IsPrisoner
                 && !SlaveExclusionUtility.IsSlavePawn(p)
-                && !HealerPathUtility.HasBerserkerBody(p);
+                && !HealerPathUtility.HasBerserkerBody(p)
+                && !HealerPathUtility.HasPuppeteerPath(p)
+                && !HealerPathUtility.IsControlled(p);
         }
 
         public static int GetEffectivePsylinkLevel(Pawn p)

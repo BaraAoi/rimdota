@@ -30,7 +30,7 @@ namespace HostileEntropyDump.Awakening
         public static int Now => Find.TickManager.TicksGame;
         public static Hediff_BerserkerBody Body(Pawn p) => p?.health?.hediffSet?.hediffs.OfType<Hediff_BerserkerBody>().FirstOrDefault();
         public static bool Free(Pawn p) => p != null && p.Faction == Faction.OfPlayer && p.RaceProps.Humanlike &&
-            !SlaveExclusionUtility.IsSlavePawn(p) && !p.IsPrisoner && !p.IsQuestLodger();
+            !SlaveExclusionUtility.IsSlavePawn(p) && !HealerPathUtility.IsControlled(p) && !p.IsPrisoner && !p.IsQuestLodger();
         public static List<Pawn> Colonists() => PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_Colonists.ToList();
         public static bool IsMelee(Thing weapon) => weapon != null && weapon.def.IsMeleeWeapon;
         public static bool HasAbility(Pawn p, string name)
@@ -117,7 +117,7 @@ namespace HostileEntropyDump.Awakening
 
         public bool QualifiesForDeath(Pawn pawn, DamageInfo? damage, Hediff culprit)
         {
-            if (!ModsConfig.RoyaltyActive || !Free(pawn) || pawn.Dead || pawn.WorkTagIsDisabled(WorkTags.Violent)) return false;
+            if (!ModsConfig.RoyaltyActive || !Free(pawn) || HealerPathUtility.HasPuppeteerPath(pawn) || pawn.Dead || pawn.WorkTagIsDisabled(WorkTags.Violent)) return false;
             Thing attacker = damage?.Instigator;
             bool hostileHit = damage.HasValue && attacker != null && attacker != pawn && attacker.HostileTo(pawn) && damage.Value.Def.ExternalViolenceFor(pawn);
             // Bleeding from a recent enemy attack is a combat death too, not
@@ -286,6 +286,7 @@ namespace HostileEntropyDump.Awakening
             RefreshHealer();
             if (!Free(p) || p.Dead || Body(p) != null || p.skills?.GetSkill(SkillDefOf.Medicine) == null || p.skills.GetSkill(SkillDefOf.Medicine).TotallyDisabled)
                 return "Нужен свободный поселенец, способный к медицине, без дара Берсерка.";
+            if (HealerPathUtility.HasPuppeteerPath(p)) return "Этот поселенец уже владеет путём Кукловода.";
             // Permit recovery at the tree if an earlier version wrongly made
             // a 0/0 pawn a warrior. A genuinely qualified warrior stays blocked.
             if (HasWarrior(p) && HealerPathUtility.HasCombatSkill(p) && !HealerPathUtility.IsChosen(p))

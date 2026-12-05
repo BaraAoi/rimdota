@@ -35,7 +35,7 @@ try
         Check(module.Name + " .NET 10 target", module.Assembly.CustomAttributes.Any(a =>
             a.AttributeType.FullName == "System.Runtime.Versioning.TargetFrameworkAttribute" &&
             (string)a.ConstructorArguments[0].Value == ".NETCoreApp,Version=v10.0"));
-        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 6, 0));
+        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 7, 0));
         Check(module.Name + " no legacy framework/Unity reference", !module.AssemblyReferences.Any(a =>
             a.Name == "mscorlib" || a.Name == "UnityEngine.CoreModule"));
     }
@@ -89,7 +89,7 @@ try
     Saved(body, "hedSkin", "hedRadiance", "hedBurstUntil", "hedBurstReadyAt", "hedExhaustedUntil", "hedSummonedBlade");
     var ultra = types["HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal"];
     Check("old preheat override removed from shipped DLL", ultra.Methods.All(m => m.IsConstructor));
-    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 6, 0));
+    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 7, 0));
 }
 finally { foreach (var module in modules) module.Dispose(); }
 Console.WriteLine("TOTAL: " + count + " real-reference/XML/serialization metadata checks passed");

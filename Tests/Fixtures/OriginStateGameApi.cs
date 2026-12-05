@@ -188,6 +188,8 @@ namespace HostileEntropyDump
     public static class HediffComp_BestHealerPsycast { public static void SyncColonyChampions(bool log) { } }
     public static class HealerPathUtility
     {
+        public static bool HasPuppeteerPath(Verse.Pawn p) => false;
+        public static bool IsControlled(Verse.Pawn p) => false;
         public static bool IsChosen(Verse.Pawn p) => p.ChosenHealer;
         public static void RestoreRecordedHealer(Verse.Pawn p) { }
         public static bool HasCombatSkill(Verse.Pawn p) => false;

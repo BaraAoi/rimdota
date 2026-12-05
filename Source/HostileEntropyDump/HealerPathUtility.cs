@@ -8,6 +8,8 @@ namespace HostileEntropyDump
     public static class HealerPathUtility
     {
         public const string Marker = "HED_HealerPath";
+        public static bool HasPuppeteerPath(Pawn p) => HasHediff(p, "HED_PuppeteerPath");
+        public static bool IsControlled(Pawn p) => HasHediff(p, "HED_MindControlled");
         public static bool HasBerserkerBody(Pawn p) => HasHediff(p, "HED_BerserkerBody");
         public static bool IsChosen(Pawn p) => HasHediff(p, Marker);
         private static bool HasHediff(Pawn p, string name)

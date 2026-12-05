@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>HED_PuppeteerPath</defName>
+    <label>путь Кукловода</label>
+    <description>Тестовый четвёртый пси-класс, принимаемый вручную у дерева анимы. Связь боли, боевое пси-подавление, контроль сознания и передача знаний. Лимиты контроля по уровням пси-связи 1–6: 2/3/4/5/6/8. Не совмещается с другими классами. Команды находятся на панели пешки.</description>
+    <hediffClass>HostileEntropyDump.Awakening.Hediff_Puppeteer</hediffClass>
+    <isBad>false</isBad><everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity><maxSeverity>1</maxSeverity>
+  </HediffDef>
+  <HediffDef>
+    <defName>HED_MindControlled</defName><label>под контролем Кукловода</label>
+    <description>Временно управляется колонией. Смерть или потеря сознания Кукловодом либо этой пешкой завершает контроль и возвращает прежнюю фракцию. Обычный сон не разрывает контроль. Занимает слот; не получает пси-классы автоматически.</description>
+    <hediffClass>HediffWithComps</hediffClass><isBad>true</isBad><everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity><maxSeverity>1</maxSeverity>
+  </HediffDef>
+  <HediffDef>
+    <defName>HED_LinkBurden</defName><label>бремя связи боли</label>
+    <description>Поддержание связи боли снижает сознание Кукловода на 20 процентных пунктов. Связь существует до смерти одной из двух связанных пешек, даже при освобождении приёмника, потере сознания или смерти самого Кукловода.</description>
+    <hediffClass>HediffWithComps</hediffClass><isBad>true</isBad><everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity><maxSeverity>1</maxSeverity>
+    <stages><li><capMods><li><capacity>Consciousness</capacity><offset>-0.2</offset></li></capMods></li></stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>HED_LinkProtected</defName><label>связь боли: защищаемый</label>
+    <description>Входящий урон перенаправляется связанной пешке-приёмнику. Её собственная броня и защиты действуют как обычно. Связь не ограничена временем и расстоянием после создания, исчезает при смерти участника.</description>
+    <hediffClass>HediffWithComps</hediffClass><isBad>false</isBad><everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity><maxSeverity>1</maxSeverity>
+  </HediffDef>
+  <HediffDef>
+    <defName>HED_LinkReceiver</defName><label>связь боли: приёмник</label>
+    <description>Принимает входящий урон другой связанной пешки. Связь сохраняется до смерти одного из участников, в том числе после освобождения от контроля.</description>
+    <hediffClass>HediffWithComps</hediffClass><isBad>true</isBad><everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity><maxSeverity>1</maxSeverity>
+  </HediffDef>
+  <HediffDef>
+    <defName>HED_PsychicSuppression</defName><label>пси-подавление</label>
+    <description>Боевое замедление на 10 секунд: движение и общая скорость работы вдвое медленнее; интервалы атак и прицеливание вдвое дольше. Повторное применение обновляет длительность, не складывает множители.</description>
+    <hediffClass>HediffWithComps</hediffClass><isBad>true</isBad><everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity><maxSeverity>1</maxSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>600</disappearsAfterTicks></li></comps>
+    <stages><li><statFactors>
+      <MoveSpeed>0.5</MoveSpeed><WorkSpeedGlobal>0.5</WorkSpeedGlobal>
+      <MeleeCooldownFactor>2</MeleeCooldownFactor><RangedCooldownFactor>2</RangedCooldownFactor><AimingDelayFactor>2</AimingDelayFactor>
+    </statFactors></li></stages>
+  </HediffDef>
+</Defs>
