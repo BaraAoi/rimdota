@@ -1,40 +1,40 @@
-Source commit: bd588cb840843e8dbffe35753e80ee477706ee4c
+Source commit: a1036fd93e777bdf78d067312a2cdfbe2812b6fd
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 810 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 941 ms).
   HostileEntropyDump -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:07.62
+Time Elapsed 00:00:06.64
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 35 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 58 ms).
   HostileEntropyDump.Collars -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Collars.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.60
+Time Elapsed 00:00:00.57
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 38 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 41 ms).
   HostileEntropyDump.UltraBalance -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.UltraBalance.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.38
+Time Elapsed 00:00:00.33
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 411 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 476 ms).
   HostileEntropyDump.Awakening -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Awakening.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.97
+Time Elapsed 00:00:01.07
 Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.
 test_load_after_but_no_hard_dependency (test_anima_pet_compat.AnimaPetCompatTests.test_load_after_but_no_hard_dependency) ... ok
 test_missing_pet_mod_is_a_noop (test_anima_pet_compat.AnimaPetCompatTests.test_missing_pet_mod_is_a_noop) ... ok
@@ -53,6 +53,10 @@ test_vanilla_mechanics_unchanged (test_entropy_dump_patch.EntropyDumpPatchTests.
 test_new_cover_and_both_icon_entrypoints (test_mod_presentation.ModPresentationTests.test_new_cover_and_both_icon_entrypoints) ... ok
 test_new_name_keeps_save_identity_and_dependencies (test_mod_presentation.ModPresentationTests.test_new_name_keeps_save_identity_and_dependencies) ... ok
 test_readme_leads_with_classes_not_heat_dump (test_mod_presentation.ModPresentationTests.test_readme_leads_with_classes_not_heat_dump) ... ok
+test_class_and_suppression_parameters (test_puppeteer_defs.PuppeteerDefsTests.test_class_and_suppression_parameters) ... ok
+test_custom_icons_are_rgba (test_puppeteer_defs.PuppeteerDefsTests.test_custom_icons_are_rgba) ... ok
+test_damage_priority_and_persistence_wiring (test_puppeteer_defs.PuppeteerDefsTests.test_damage_priority_and_persistence_wiring) ... ok
+test_tree_job_and_ownership_commit (test_puppeteer_defs.PuppeteerDefsTests.test_tree_job_and_ownership_commit) ... ok
 test_no_collision_with_vanilla_def_or_other_mod_defs (test_shock_collar_def.ShockCollarDefTests.test_no_collision_with_vanilla_def_or_other_mod_defs) ... ok
 test_optional_dlc_and_normal_apparel (test_shock_collar_def.ShockCollarDefTests.test_optional_dlc_and_normal_apparel) ... ok
 test_recipe_and_effect_parameters (test_shock_collar_def.ShockCollarDefTests.test_recipe_and_effect_parameters) ... ok
@@ -61,7 +65,7 @@ test_cost_and_cooldown (test_ultra_heal_balance.UltraHealBalanceTests.test_cost_
 test_other_healer_abilities_unchanged_from_v157 (test_ultra_heal_balance.UltraHealBalanceTests.test_other_healer_abilities_unchanged_from_v157) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 0.028s
+Ran 27 tests in 0.032s
 
 OK
 
@@ -69,13 +73,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.31
+Time Elapsed 00:00:00.22
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.35
+Time Elapsed 00:00:00.27
 PASS null
 PASS dead animal
 PASS wild animal
@@ -106,19 +110,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
+Time Elapsed 00:00:00.15
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.18
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
 Time Elapsed 00:00:00.14
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.17
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.16
 PASS: button visible and ready
 PASS: not grouped with other collars
 PASS: comp class configured
@@ -171,19 +175,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.12
+Time Elapsed 00:00:00.13
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.12
+Time Elapsed 00:00:00.16
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.14
+Time Elapsed 00:00:00.18
 PASS: no preheat gate 0
 PASS: no preheat UI restriction 0
 PASS: no preheat gate 60
@@ -265,19 +269,31 @@ PASS: summoned burst damage not doubled
 PASS: summoned penetration
 PASS: real weapon adds half penetration
 PASS: zero original penetration still gives fifty percent
-TOTAL: 59 awakening rule checks passed
+PASS: shipped puppeteer has no control before psylink
+PASS: shipped puppeteer control limit 1
+PASS: shipped puppeteer control limit 2
+PASS: shipped puppeteer control limit 3
+PASS: shipped puppeteer control limit 4
+PASS: shipped puppeteer control limit 5
+PASS: shipped puppeteer control limit 6
+PASS: shipped knowledge efficiency forty percent
+PASS: shipped knowledge cap one thousand
+PASS: shipped knowledge cannot use missing XP
+PASS: shipped knowledge respects recipient cap
+PASS: shipped knowledge heat generated from donor portion
+TOTAL: 71 awakening rule checks passed
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.16
+Time Elapsed 00:00:00.18
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.16
+Time Elapsed 00:00:00.17
 PASS: first psycaster never auto receives healer
 PASS: first combat-capable psycaster still receives warrior
 PASS: repeated sync cannot assign healer
@@ -319,7 +335,12 @@ PASS: recorded tree healer keeps psylink
 PASS: recorded tree healer keeps ordinary psycasts
 PASS: recorded tree healer retains all healing tiers
 PASS: restoring recorded healer is idempotent
-TOTAL: 41 native allocation checks passed WITHOUT Harmony
+PASS: puppeteer never receives auto warrior or healer
+PASS: controlled pawn never receives auto warrior or healer
+PASS: other eligible warrior still receives unchanged branch
+PASS: puppeteer excluded natively from class candidates
+PASS: controlled pawn excluded natively from class candidates
+TOTAL: 46 native allocation checks passed WITHOUT Harmony
 PASS: dead pawn scheduled despite Destroyed
 PASS: autosave keeps pending pawn and corpse
 PASS: autosave keeps destroyed corpse-contained holder
@@ -394,6 +415,90 @@ PASS: pet does not become healer
 PASS: second source cannot create second healer (pet=True)
 PASS: final grant rechecks lost pet ownership
 TOTAL: 73 source-linked lifecycle/anima compatibility checks passed
+PASS: level zero controls nobody
+PASS: control limit level 1
+PASS: control limit level 2
+PASS: control limit level 3
+PASS: control limit level 4
+PASS: control limit level 5
+PASS: control limit level 6
+PASS: level above cap stays eight
+PASS: suppression lasts ten combat seconds
+PASS: capture enemy
+PASS: controlled belongs to player
+PASS: controlled marker blocks class ownership
+PASS: owner and target cannot nest control
+PASS: same target cannot be controlled twice
+PASS: second slot accepted
+PASS: third slot rejected at level one
+PASS: release restores faction and kind
+PASS: release removes marker
+PASS: release frees slot
+PASS: owner downing releases all
+PASS: prisoner captured
+PASS: prisoner no longer guest while controlled
+PASS: target coma releases and restores prisoner
+PASS: unconscious target cannot be captured
+PASS: slave capture accepted
+PASS: slave host and underlying faction restored
+PASS: quest guest rejected
+PASS: animal rejected
+PASS: psychically deaf rejected
+PASS: other class rejected
+PASS: free colonist not captured
+PASS: target death releases its slot
+PASS: capture to level six limit 0
+PASS: capture to level six limit 1
+PASS: capture to level six limit 2
+PASS: capture to level six limit 3
+PASS: capture to level six limit 4
+PASS: capture to level six limit 5
+PASS: capture to level six limit 6
+PASS: capture to level six limit 7
+PASS: ninth target rejected
+PASS: level loss trims latest to new limit
+PASS: third party faction change respected
+PASS: lost class releases remaining
+PASS: ordinary enemy cannot receive link
+PASS: prisoner receiver accepted
+PASS: link burden applied
+PASS: self link forbidden
+PASS: endpoint reuse/cycle forbidden
+PASS: owner cannot have second link
+PASS: full incoming damage transferred
+PASS: foreign hit part cleared
+PASS: link survives owner unconsciousness
+PASS: link survives owner death
+PASS: receiver death ends link
+PASS: link markers and burden cleaned
+PASS: no invulnerability after link ends
+PASS: controlled receiver accepted
+PASS: release control keeps permanent link
+PASS: redirect recursion guard restored after exception
+PASS: removed primary clears link
+PASS: component saves control/link collection keys
+PASS: component reload retains control references
+PASS: control record serializes restoration data
+PASS: link record serializes directed endpoints
+PASS: xp ignores genetic aptitude
+PASS: batch capped to 1000
+PASS: transfer succeeds
+PASS: donor loses exactly 1000
+PASS: recipient gains exactly forty percent
+PASS: donor can lose base skill level
+PASS: knowledge heat from original not received xp
+PASS: cannot transfer to same skill object
+PASS: nan transfer rejected
+PASS: negative transfer rejected
+PASS: zero xp cannot create knowledge
+PASS: partial batch at level zero
+PASS: recipient cap reduces amount
+PASS: near-cap transfer succeeds without waste
+PASS: full recipient rejects more
+PASS: disabled donor rejected
+PASS: disabled recipient rejected
+PASS: roundtrip always loses experience
+TOTAL: 83 source-linked Puppeteer control/link/knowledge checks passed
 Metadata reference: krafs.rimworld.ref/1.7.5028-unstable/ref/net10.0/Assembly-CSharp.dll
 PASS: Verse.Pawn.Kill signature
 PASS: Verse.Pawn.PreApplyDamage signature
@@ -468,6 +573,21 @@ PASS: saved timer/state hedBurstUntil
 PASS: saved timer/state hedBurstReadyAt
 PASS: saved timer/state hedExhaustedUntil
 PASS: saved timer/state hedSummonedBlade
+PASS: saved timer/state hedPuppetControls
+PASS: saved timer/state hedPuppetLinks
+PASS: saved timer/state owner
+PASS: saved timer/state target
+PASS: saved timer/state faction
+PASS: saved timer/state host
+PASS: saved timer/state kind
+PASS: saved timer/state guest
+PASS: saved timer/state slaveFaction
+PASS: saved timer/state owner
+PASS: saved timer/state primary
+PASS: saved timer/state receiver
+PASS: saved timer/state hedPuppeteerReadyAt
+PASS: damage transfer runs at Harmony first priority
+PASS: native allocator excludes puppeteer and puppets
 PASS: old preheat override removed from shipped DLL
 PASS: awakening assembly version
-TOTAL: 75 real-reference/XML/serialization metadata checks passed
+TOTAL: 90 real-reference/XML/serialization metadata checks passed
