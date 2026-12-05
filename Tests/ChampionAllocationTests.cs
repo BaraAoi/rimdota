@@ -41,6 +41,8 @@ public static class Program
         DefDatabase<HediffDef>.defs.Add(new HediffDef { defName = HealerPathUtility.Marker });
         DefDatabase<HediffDef>.defs.Add(new HediffDef { defName = "HED_BerserkerBody" });
 
+        DefDatabase<HediffDef>.defs.Add(new HediffDef { defName = "HED_PuppeteerPath" });
+        DefDatabase<HediffDef>.defs.Add(new HediffDef { defName = "HED_MindControlled" });
         Reset();
         var first = NewPawn(1, 20, 10);
         Sync();
@@ -180,6 +182,18 @@ public static class Program
         HealerPathUtility.RestoreRecordedHealer(savedTreeHealer);
         Sync();
         Check("restoring recorded healer is idempotent", Heal(savedTreeHealer) && !War(savedTreeHealer));
+        Reset();
+        var puppeteer = NewPawn(17, 20, 20, 6);
+        puppeteer.health.AddHediff(HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("HED_PuppeteerPath"), puppeteer));
+        var puppet = NewPawn(18, 20, 20, 6);
+        puppet.health.AddHediff(HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("HED_MindControlled"), puppet));
+        var eligible = NewPawn(19, 0, 5, 2);
+        for (int i = 0; i < 120; i++) Sync();
+        Check("puppeteer never receives auto warrior or healer", !War(puppeteer) && !Heal(puppeteer));
+        Check("controlled pawn never receives auto warrior or healer", !War(puppet) && !Heal(puppet));
+        Check("other eligible warrior still receives unchanged branch", War(eligible));
+        Check("puppeteer excluded natively from class candidates", !HediffComp_BestHealerPsycast.IsTrueFreeColonist(puppeteer));
+        Check("controlled pawn excluded natively from class candidates", !HediffComp_BestHealerPsycast.IsTrueFreeColonist(puppet));
         Console.WriteLine("TOTAL: " + checks + " native allocation checks passed WITHOUT Harmony");
     }
 }

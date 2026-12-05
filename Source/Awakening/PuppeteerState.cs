@@ -11,7 +11,7 @@ namespace HostileEntropyDump.Awakening
     public sealed class PuppetControl : IExposable
     {
         public Pawn owner, target;
-        public Faction originalFaction, originalHost;
+        public Faction originalFaction, originalHost, originalSlaveFaction;
         public PawnKindDef originalKind;
         public GuestStatus originalGuest;
         public void ExposeData()
@@ -20,6 +20,7 @@ namespace HostileEntropyDump.Awakening
             Scribe_References.Look(ref target, "target", true);
             Scribe_References.Look(ref originalFaction, "faction");
             Scribe_References.Look(ref originalHost, "host");
+            Scribe_References.Look(ref originalSlaveFaction, "slaveFaction");
             Scribe_Defs.Look(ref originalKind, "kind");
             Scribe_Values.Look(ref originalGuest, "guest");
         }
@@ -101,7 +102,8 @@ namespace HostileEntropyDump.Awakening
         {
             if (CanControl(owner, target) != null) return false;
             var c = new PuppetControl { owner = owner, target = target, originalFaction = target.Faction,
-                originalHost = target.guest?.HostFaction, originalGuest = target.guest?.GuestStatus ?? GuestStatus.Guest,
+                originalHost = target.guest?.IsSlave == true ? target.Faction : target.guest?.HostFaction,
+                originalSlaveFaction = target.guest?.SlaveFaction, originalGuest = target.guest?.GuestStatus ?? GuestStatus.Guest,
                 originalKind = target.kindDef };
             // Record BEFORE changing faction; native class allocator must never
             // mistake a temporary puppet for a new free warrior/healer.
@@ -124,9 +126,19 @@ namespace HostileEntropyDump.Awakening
                 // Do not overwrite a third-party faction change during control.
                 if (target.Faction == Faction.OfPlayer)
                 {
-                    if (target.Faction != c.originalFaction) target.SetFaction(c.originalFaction);
+                    if (c.originalGuest == GuestStatus.Slave && c.originalHost != null && !target.Dead)
+                    {
+                        // Vanilla slaves have HostFaction=null, and their
+                        // underlying faction is stored separately by guest.
+                        if (target.Faction != c.originalSlaveFaction) target.SetFaction(c.originalSlaveFaction);
+                        target.guest?.SetGuestStatus(c.originalHost, GuestStatus.Slave);
+                    }
+                    else
+                    {
+                        if (target.Faction != c.originalFaction) target.SetFaction(c.originalFaction);
+                        if (c.originalHost != null && !target.Dead) target.guest?.SetGuestStatus(c.originalHost, c.originalGuest);
+                    }
                     if (c.originalKind != null && target.kindDef != c.originalKind) target.ChangeKind(c.originalKind);
-                    if (c.originalHost != null && !target.Dead) target.guest?.SetGuestStatus(c.originalHost, c.originalGuest);
                 }
                 RemoveMarker(target, "HED_MindControlled");
             }
@@ -135,6 +147,7 @@ namespace HostileEntropyDump.Awakening
 
         public string CanLink(Pawn owner, Pawn primary, Pawn receiver)
         {
+            if (!Conscious(owner) || !OriginState.Free(owner) || Path(owner) == null) return "Нужен Кукловод в сознании.";
             if (!Alive(primary) || !Alive(receiver)) return "Нужны две живые пешки.";
             if (!Controls(owner, receiver) && !(receiver.IsPrisoner && receiver.guest?.HostFaction == Faction.OfPlayer))
                 return "Принимать урон может только ваша подконтрольная пешка или заключённый колонии.";

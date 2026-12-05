@@ -56,3 +56,4 @@ with tempfile.TemporaryDirectory(prefix="rimdota-tests-") as temp:
     run("dotnet", str(test))
 
 run("dotnet", "run", "--project", str(ROOT / "Tests/ResurrectionStateChecks"), "-c", "Release")
+run("dotnet", "run", "--project", str(ROOT / "Tests/PuppeteerChecks"), "-c", "Release")

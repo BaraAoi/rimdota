@@ -87,6 +87,15 @@ try
     Saved(state, "hedResurrectionRecovery173", "hedResurrectionRetryAt", "hedResurrectionFailureReported");
     Saved(state, "hedTreeHealer", "hedBerserker", "hedPendingPawn", "hedPendingCorpse", "hedResurrectionAt", "hedNextResurrection", "hedLastWeaponPawns", "hedLastWeaponMelee", "hedLastCombatAt");
     Saved(body, "hedSkin", "hedRadiance", "hedBurstUntil", "hedBurstReadyAt", "hedExhaustedUntil", "hedSummonedBlade");
+    var puppetState = types["HostileEntropyDump.Awakening.PuppeteerState"];
+    Saved(puppetState, "hedPuppetControls", "hedPuppetLinks");
+    Saved(types["HostileEntropyDump.Awakening.PuppetControl"], "owner", "target", "faction", "host", "kind", "guest", "slaveFaction");
+    Saved(types["HostileEntropyDump.Awakening.PuppetLink"], "owner", "primary", "receiver");
+    Saved(types["HostileEntropyDump.Awakening.Hediff_Puppeteer"], "hedPuppeteerReadyAt");
+    var damagePrefix = types["HostileEntropyDump.Awakening.PuppetDamagePatch"].Methods.Single(m => m.Name == "Prefix");
+    Check("damage transfer runs at Harmony first priority", damagePrefix.CustomAttributes.Any(a => a.AttributeType.Name == "HarmonyPriority" && (int)a.ConstructorArguments[0].Value == 800));
+    Check("native allocator excludes puppeteer and puppets", allocator.Methods.Single(m => m.Name == "IsTrueFreeColonist").Body.Instructions
+        .Count(i => i.Operand is MethodReference r && (r.Name == "HasPuppeteerPath" || r.Name == "IsControlled")) == 2);
     var ultra = types["HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal"];
     Check("old preheat override removed from shipped DLL", ultra.Methods.All(m => m.IsConstructor));
     Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 7, 0));

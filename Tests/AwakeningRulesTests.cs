@@ -64,6 +64,14 @@ public class Program
         Check("summoned penetration", Near(Rules.RadiancePenetration(0.5f, true), 0.5f));
         Check("real weapon adds half penetration", Near(Rules.RadiancePenetration(0.3f, false), 0.65f));
         Check("zero original penetration still gives fifty percent", Near(Rules.RadiancePenetration(0, false), 0.5f));
+        Check("shipped puppeteer has no control before psylink", PuppeteerRules.ControlLimit(0) == 0);
+        for (int l = 1; l <= 6; l++)
+            Check("shipped puppeteer control limit " + l, PuppeteerRules.ControlLimit(l) == new[] { 2, 3, 4, 5, 6, 8 }[l - 1]);
+        Check("shipped knowledge efficiency forty percent", Near(PuppeteerRules.KnowledgeEfficiency, 0.4f));
+        Check("shipped knowledge cap one thousand", Near(PuppeteerRules.TransferAmount(5000, 5000), 1000));
+        Check("shipped knowledge cannot use missing XP", Near(PuppeteerRules.TransferAmount(0, 5000), 0));
+        Check("shipped knowledge respects recipient cap", Near(PuppeteerRules.TransferAmount(1000, 40), 100));
+        Check("shipped knowledge heat generated from donor portion", Near(PuppeteerRules.KnowledgeHeat(1000), 20));
         Console.WriteLine("TOTAL: " + count + " awakening rule checks passed");
     }
 }

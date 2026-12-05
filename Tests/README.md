@@ -157,3 +157,43 @@ before this mod. Add Ideology only for collar checks.
   ensure no remote grant. Repeat without Anima Tree Pet at a vanilla tree.
   Its original kiss/grass/meditation/harvest should remain unchanged. This
   compatibility does not itself port the external mod to RimWorld 1.7.
+
+
+## Puppeteer test path (1.7.7)
+
+`PuppeteerChecks` source-links the production saved state, link/control rules and
+knowledge accounting against isolated game/Harmony/Scribe doubles. Exercises:
+limits 2→8, downing/coma/death/class loss/level loss, faction/kind/prisoner/slave
+restoration, third-party faction changes, no nesting, no cycles, directed damage
+and hit-part reset, recursion-guard reset on exception, link survival after
+release or owner death, endpoint deletion, save-key/reference reconstruction,
+exact 40% XP, base levels vs aptitudes, level-0 donor, level loss, max-level
+recipient, disabled skills and lossy roundtrip. These are **not** real Scribe
+roundtrips, Harmony invocation, guest AI, game skill curves or in-game tests.
+
+Native allocation fixture runs the shipped base DLL without Harmony to exclude
+both class owner and controlled pawns. Shipped pure rules are independently
+executed. XML checks cover permanent vs timed states, precise suppression
+multipliers, burden, tree acquisition and four original RGBA icons. Metadata
+checks cover compiled save fields, priority and native exclusion calls.
+
+**Manual game checklist (not performed here):**
+1. Separate save; choose an unassigned, no-psylink free pawn and right-click an
+   anima tree/pet. Acquire test path; check >=1 psylink, four skills + release,
+   no healer/warrior/berserker assignment. Verify a second owner is rejected.
+2. Capture enemy/prisoner/slave; command the pawn; save/reload; release and
+   verify faction, original kind and guest/slave identity. Sleep must keep
+   control; down either participant or kill them to restore. Check caravan,
+   changed faction by another mod and psylink reduction. Raid lord/current
+   orders and all historical colonist assignments are not restored.
+3. Bind a protected pawn to a controlled pawn or prisoner. Verify primary has
+   no direct injury, receiver's armor/skin/shields apply, and fire/explosions/
+   melee/ranged hit the receiver. Preserve bond after release, distance,
+   unconsciousness and caster death. Kill either endpoint; check cleanup and
+   no permanent invulnerability. Ensure chains/self-links are rejected.
+4. Suppress during combat: movement/work ×0.5, melee/ranged intervals/aiming
+   ×2 for 600 ticks; no stun; refresh instead of stack. Confirm heat, focus,
+   visibility/range and shared cooldown. Check violence-disabled caster.
+5. Transfer 1000 XP both ways: −1000 donor, +400 recipient, +20 caster heat,
+   −5% focus; donor can lose levels. Check 0-XP donor, max recipient, genetic
+   aptitudes, disabled skill and invalidation while a FloatMenu is open.
