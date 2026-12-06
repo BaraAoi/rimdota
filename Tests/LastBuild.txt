@@ -1,40 +1,40 @@
-Source commit: a1036fd93e777bdf78d067312a2cdfbe2812b6fd
+Source commit: 6415d55833f3f458d92ce4f11381f6e52bc09005
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 941 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 726 ms).
   HostileEntropyDump -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:06.64
+Time Elapsed 00:00:05.96
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 58 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 26 ms).
   HostileEntropyDump.Collars -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Collars.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.57
+Time Elapsed 00:00:00.44
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 41 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 23 ms).
   HostileEntropyDump.UltraBalance -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.UltraBalance.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.33
+Time Elapsed 00:00:00.32
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 476 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 534 ms).
   HostileEntropyDump.Awakening -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Awakening.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:01.07
+Time Elapsed 00:00:00.98
 Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.
 test_load_after_but_no_hard_dependency (test_anima_pet_compat.AnimaPetCompatTests.test_load_after_but_no_hard_dependency) ... ok
 test_missing_pet_mod_is_a_noop (test_anima_pet_compat.AnimaPetCompatTests.test_missing_pet_mod_is_a_noop) ... ok
@@ -43,6 +43,8 @@ test_same_validator_covers_menu_job_and_final_grant (test_anima_pet_compat.Anima
 test_anima_interaction_is_added_without_grass_edits (test_awakening_defs.AwakeningDefsTests.test_anima_interaction_is_added_without_grass_edits) ... ok
 test_blade_not_a_permanent_free_item (test_awakening_defs.AwakeningDefsTests.test_blade_not_a_permanent_free_item) ... ok
 test_body_and_exhaustion (test_awakening_defs.AwakeningDefsTests.test_body_and_exhaustion) ... ok
+test_core_startup_log_uses_its_assembly_version (test_awakening_defs.AwakeningDefsTests.test_core_startup_log_uses_its_assembly_version) ... ok
+test_job_defs_have_no_runtime_only_expiry_field (test_awakening_defs.AwakeningDefsTests.test_job_defs_have_no_runtime_only_expiry_field) ... ok
 test_locked_berserker_modes_are_hidden_before_gizmo_creation (test_awakening_defs.AwakeningDefsTests.test_locked_berserker_modes_are_hidden_before_gizmo_creation) ... ok
 test_radiance_has_a_dedicated_transparent_icon (test_awakening_defs.AwakeningDefsTests.test_radiance_has_a_dedicated_transparent_icon) ... ok
 test_required_dependency_and_dll (test_awakening_defs.AwakeningDefsTests.test_required_dependency_and_dll) ... ok
@@ -65,7 +67,7 @@ test_cost_and_cooldown (test_ultra_heal_balance.UltraHealBalanceTests.test_cost_
 test_other_healer_abilities_unchanged_from_v157 (test_ultra_heal_balance.UltraHealBalanceTests.test_other_healer_abilities_unchanged_from_v157) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 0.032s
+Ran 29 tests in 0.024s
 
 OK
 
@@ -73,13 +75,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.22
+Time Elapsed 00:00:00.25
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.27
+Time Elapsed 00:00:00.30
 PASS null
 PASS dead animal
 PASS wild animal
@@ -110,13 +112,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.15
+Time Elapsed 00:00:00.13
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.18
+Time Elapsed 00:00:00.16
 
 Build succeeded.
     0 Warning(s)
@@ -175,19 +177,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
+Time Elapsed 00:00:00.11
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.11
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
 Time Elapsed 00:00:00.13
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.16
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.18
 PASS: no preheat gate 0
 PASS: no preheat UI restriction 0
 PASS: no preheat gate 60
@@ -209,7 +211,7 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.15
+Time Elapsed 00:00:00.13
 PASS: first resurrection waits a day
 PASS: repeat resurrection waits the same full day
 PASS: resurrection cooldown fifteen days
@@ -287,13 +289,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.18
+Time Elapsed 00:00:00.15
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.17
+Time Elapsed 00:00:00.14
 PASS: first psycaster never auto receives healer
 PASS: first combat-capable psycaster still receives warrior
 PASS: repeated sync cannot assign healer
@@ -510,6 +512,12 @@ PASS: Kill prefix named culprit matches game
 PASS: Verse.VerbProperties.AdjustedMeleeDamageAmount signature
 PASS: Verse.VerbProperties.AdjustedArmorPenetration signature
 PASS: Verse.VerbProperties.AdjustedCooldown signature
+PASS: JobDef XML field exists: HED_AwakenHealer/defName
+PASS: JobDef XML field exists: HED_AwakenHealer/driverClass
+PASS: JobDef XML field exists: HED_AwakenHealer/reportString
+PASS: JobDef XML field exists: HED_AwakenPuppeteer/defName
+PASS: JobDef XML field exists: HED_AwakenPuppeteer/driverClass
+PASS: JobDef XML field exists: HED_AwakenPuppeteer/reportString
 PASS: HostileEntropyDump.Collars.dll .NET 10 target
 PASS: HostileEntropyDump.Collars.dll version 1.7
 PASS: HostileEntropyDump.Collars.dll no legacy framework/Unity reference
@@ -590,4 +598,4 @@ PASS: damage transfer runs at Harmony first priority
 PASS: native allocator excludes puppeteer and puppets
 PASS: old preheat override removed from shipped DLL
 PASS: awakening assembly version
-TOTAL: 90 real-reference/XML/serialization metadata checks passed
+TOTAL: 96 real-reference/XML/serialization metadata checks passed
