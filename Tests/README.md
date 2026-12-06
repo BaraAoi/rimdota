@@ -197,3 +197,16 @@ checks cover compiled save fields, priority and native exclusion calls.
 5. Transfer 1000 XP both ways: −1000 donor, +400 recipient, +20 caster heat,
    −5% focus; donor can lose levels. Check 0-XP donor, max recipient, genetic
    aptitudes, disabled skill and invalidation while a FloatMenu is open.
+
+## Startup XML regression (1.7.8)
+
+`checkOverrideOnExpire` is not a `JobDef` field in the user's RimWorld 1.7 log.
+The field has been removed from both awakening jobs. Python checks prevent it
+from returning; the real-reference metadata check now walks the JobDef base
+classes and verifies every direct XML child field in our JobDefs. This catches
+XML/schema mistakes that a successful C# build cannot detect. Core startup now
+prints its assembly version instead of a stale hardcoded 1.5.5 label.
+
+These checks do not reproduce or claim to fix an audio loader's native in-page
+error (`0xC0000006` in `AudioClip.Open`). No user logs, crash dumps or system
+reports are included in this repository or the installable archive.

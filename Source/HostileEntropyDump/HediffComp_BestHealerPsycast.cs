@@ -9,7 +9,7 @@ namespace HostileEntropyDump
     {
         public HostileEntropyDumpMod(ModContentPack content) : base(content)
         {
-            Log.Message("[HostileEntropyDump v1.5.5] Мод инициализирован (ванильный сброс нейроперегрева на неразумных, ветки Лекаря и Бойца, ритуал поглощения жизненной силы, тёмные искусства и запрет получения способностей рабами активны).");
+            Log.Message("[HostileEntropyDump Core " + System.Reflection.Assembly.GetExecutingAssembly().GetName().Version + "] Основной модуль пси-классов загружен.");
         }
     }
 

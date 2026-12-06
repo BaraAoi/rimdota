@@ -12,7 +12,7 @@ class ModPresentationTests(unittest.TestCase):
         about = ET.parse(ROOT / 'About/About.xml').getroot()
         self.assertEqual('Пси-пробуждение: Лекарь, Боец и Берсерк', about.findtext('name'))
         self.assertEqual('baraaoi.hostileentropydump', about.findtext('packageId'))
-        self.assertEqual('1.7.7', about.findtext('modVersion'))
+        self.assertEqual('1.7.8', about.findtext('modVersion'))
         self.assertEqual(['1.7'], [n.text for n in about.findall('supportedVersions/li')])
         deps = {n.text for n in about.findall('modDependencies/li/packageId')}
         self.assertEqual({'brrainz.harmony', 'Ludeon.RimWorld.Royalty'}, deps)

@@ -32,6 +32,19 @@ class AwakeningDefsTests(unittest.TestCase):
         self.assertNotIn("animaGrass", source)
         self.assertNotIn("RemoveGrass", source)
 
+    def test_job_defs_have_no_runtime_only_expiry_field(self):
+        jobs = ET.parse(ROOT / "Defs/JobDefs/Jobs_Awakening.xml").getroot()
+        self.assertEqual({"HED_AwakenHealer", "HED_AwakenPuppeteer"}, {j.findtext("defName") for j in jobs})
+        for job in jobs:
+            self.assertIsNone(job.find("checkOverrideOnExpire"))
+            self.assertEqual({"defName", "driverClass", "reportString"}, {n.tag for n in job})
+
+    def test_core_startup_log_uses_its_assembly_version(self):
+        source = (ROOT / "Source/HostileEntropyDump/HediffComp_BestHealerPsycast.cs").read_text()
+        constructor = source[:source.index("public static readonly string[]")]
+        self.assertIn("Assembly.GetExecutingAssembly().GetName().Version", constructor)
+        self.assertNotIn("[HostileEntropyDump v1.5.5]", constructor)
+
     def test_blade_not_a_permanent_free_item(self):
         d = ET.parse(ROOT / "Defs/ThingDefs_Weapons/Weapon_Radiance.xml").getroot().find("ThingDef")
         self.assertEqual("HED_RadianceBlade", d.findtext("defName"))
@@ -44,7 +57,7 @@ class AwakeningDefsTests(unittest.TestCase):
 
     def test_required_dependency_and_dll(self):
         about = ET.parse(ROOT / "About/About.xml").getroot()
-        self.assertEqual("1.7.7", about.findtext("modVersion"))
+        self.assertEqual("1.7.8", about.findtext("modVersion"))
         self.assertEqual(["1.7"], [n.text for n in about.findall("supportedVersions/li")])
         self.assertIn("brrainz.harmony", [n.text for n in about.findall("modDependencies/li/packageId")])
         self.assertIn("brrainz.harmony", [n.text for n in about.findall("loadAfter/li")])

@@ -27,6 +27,16 @@ Check("Kill prefix named culprit matches game", Type("Verse.Pawn").Methods.Singl
 foreach (string name in new[] { "AdjustedMeleeDamageAmount", "AdjustedArmorPenetration" })
     Method("Verse.VerbProperties", name, "System.Single", "Verse.Tool", "Verse.Pawn", "Verse.Thing", "Verse.HediffComp_VerbGiver");
 Method("Verse.VerbProperties", "AdjustedCooldown", "System.Single", "Verse.Tool", "Verse.Pawn", "Verse.Thing");
+// Compile-time API checks do not validate XML field names. Walk the actual
+// JobDef inheritance chain so unknown fields fail CI before reaching the game.
+var jobType = game.Types.Single(t => t.Name == "JobDef");
+var jobFields = new HashSet<string>();
+for (TypeDefinition t = jobType; t != null; t = game.Types.FirstOrDefault(x => x.FullName == t.BaseType?.FullName))
+    foreach (var field in t.Fields.Where(f => !f.IsStatic)) jobFields.Add(field.Name);
+foreach (string file in Directory.GetFiles(Path.Combine(root, "Defs", "JobDefs"), "*.xml"))
+    foreach (var job in XDocument.Load(file).Root.Elements("JobDef"))
+        foreach (var field in job.Elements())
+            Check("JobDef XML field exists: " + job.Element("defName")?.Value + "/" + field.Name.LocalName, jobFields.Contains(field.Name.LocalName));
 var modules = Directory.GetFiles(Path.Combine(root, "Assemblies"), "HostileEntropyDump*.dll").Select(ModuleDefinition.ReadModule).ToList();
 try
 {
@@ -35,7 +45,7 @@ try
         Check(module.Name + " .NET 10 target", module.Assembly.CustomAttributes.Any(a =>
             a.AttributeType.FullName == "System.Runtime.Versioning.TargetFrameworkAttribute" &&
             (string)a.ConstructorArguments[0].Value == ".NETCoreApp,Version=v10.0"));
-        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 7, 0));
+        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 8, 0));
         Check(module.Name + " no legacy framework/Unity reference", !module.AssemblyReferences.Any(a =>
             a.Name == "mscorlib" || a.Name == "UnityEngine.CoreModule"));
     }
@@ -98,7 +108,7 @@ try
         .Count(i => i.Operand is MethodReference r && (r.Name == "HasPuppeteerPath" || r.Name == "IsControlled")) == 2);
     var ultra = types["HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal"];
     Check("old preheat override removed from shipped DLL", ultra.Methods.All(m => m.IsConstructor));
-    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 7, 0));
+    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 8, 0));
 }
 finally { foreach (var module in modules) module.Dispose(); }
 Console.WriteLine("TOTAL: " + count + " real-reference/XML/serialization metadata checks passed");

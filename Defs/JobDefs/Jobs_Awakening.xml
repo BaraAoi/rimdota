@@ -4,12 +4,10 @@
     <defName>HED_AwakenHealer</defName>
     <driverClass>HostileEntropyDump.Awakening.JobDriver_AwakenHealer</driverClass>
     <reportString>принимает путь Лекаря у TargetA.</reportString>
-    <checkOverrideOnExpire>true</checkOverrideOnExpire>
   </JobDef>
   <JobDef>
     <defName>HED_AwakenPuppeteer</defName>
     <driverClass>HostileEntropyDump.Awakening.JobDriver_AwakenPuppeteer</driverClass>
     <reportString>принимает путь Кукловода у TargetA.</reportString>
-    <checkOverrideOnExpire>true</checkOverrideOnExpire>
   </JobDef>
 </Defs>
