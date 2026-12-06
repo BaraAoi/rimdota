@@ -168,7 +168,7 @@ namespace HostileEntropyDump.Awakening
             float gained = amount * PuppeteerRules.KnowledgeEfficiency;
             return donor.LabelShortCap + ": " + from.GetLevel(false) + " → " + PuppeteerKnowledge.LevelAt(PuppeteerKnowledge.Total(from) - amount) +
                 " ур. (−" + amount.ToString("N0") + " опыта); " + recipient.LabelShortCap + ": " + to.GetLevel(false) + " → " +
-                PuppeteerKnowledge.LevelAt(PuppeteerKnowledge.Total(to) + gained) + " ур. (+" + gained.ToString("N0") + " опыта). Перегрев: +" +
+                PuppeteerKnowledge.ReceivingLevel(to, gained) + " ур. (+" + gained.ToString("N0") + " опыта). Перегрев: +" +
                 PuppeteerRules.KnowledgeHeat(amount).ToString("0.#") + ", фокус: −5%.";
         }
         private void KnowledgePortions(Pawn target, Pawn donor, Pawn recipient, SkillDef def, SkillRecord from, SkillRecord to)

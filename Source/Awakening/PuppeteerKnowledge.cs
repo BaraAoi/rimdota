@@ -29,15 +29,22 @@ namespace HostileEntropyDump.Awakening
             { xp -= SkillRecord.XpRequiredToLevelUpFrom(level); level++; }
             return level;
         }
-        private static void SetTotal(SkillRecord s, float xp)
+        private static void SetTotal(SkillRecord s, float xp, bool preserveLevel = false)
         {
             xp = Math.Max(0f, Math.Min(Maximum, xp));
             int level = 0;
             while (level < 20 && xp >= SkillRecord.XpRequiredToLevelUpFrom(level))
             { xp -= SkillRecord.XpRequiredToLevelUpFrom(level); level++; }
+            // Vanilla skill decay permits slightly negative progress within a
+            // level. Receiving XP must not normalize that into a LOWER level.
+            if (preserveLevel)
+                while (level < s.GetLevel(false))
+                { xp -= SkillRecord.XpRequiredToLevelUpFrom(level); level++; }
             s.Level = level;
             s.xpSinceLastLevel = xp;
         }
+        public static int ReceivingLevel(SkillRecord recipient, float gained)
+            => Math.Max(recipient.GetLevel(false), LevelAt(Total(recipient) + gained));
         public static float Amount(SkillRecord donor, SkillRecord recipient)
         {
             if (donor == null || recipient == null || donor == recipient || donor.TotallyDisabled || recipient.TotallyDisabled) return 0f;
@@ -50,7 +57,7 @@ namespace HostileEntropyDump.Awakening
             amount = Math.Min(amount, available);
             float from = Total(donor), to = Total(recipient);
             SetTotal(donor, from - amount);
-            SetTotal(recipient, to + amount * PuppeteerRules.KnowledgeEfficiency);
+            SetTotal(recipient, to + amount * PuppeteerRules.KnowledgeEfficiency, preserveLevel: true);
             return true;
         }
     }

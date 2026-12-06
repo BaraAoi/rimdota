@@ -129,6 +129,11 @@ public static class Program
         from=new SkillRecord { Level=2 }; to=new SkillRecord(); float sum=PuppeteerKnowledge.Total(from)+PuppeteerKnowledge.Total(to);
         PuppeteerKnowledge.Transfer(from,to,1000); PuppeteerKnowledge.Transfer(to,from,400);
         Check("roundtrip always loses experience",PuppeteerKnowledge.Total(from)+PuppeteerKnowledge.Total(to)<sum);
+        from=new SkillRecord { Level=10 }; to=new SkillRecord { Level=5,xpSinceLastLevel=-800 };
+        float recipientBefore=PuppeteerKnowledge.Total(to);
+        Check("negative-progress preview never lowers recipient",PuppeteerKnowledge.ReceivingLevel(to,400)==5);
+        Check("recipient with decay debt gains exact XP",PuppeteerKnowledge.Transfer(from,to,1000) && Near(PuppeteerKnowledge.Total(to),recipientBefore+400));
+        Check("receiving experience cannot lower recipient skill",to.Level==5 && Near(to.xpSinceLastLevel,-400));
         Check("heat limit on blocks overflow",!PuppeteerRules.CanPayHeat(true,99,100,40));
         Check("heat limit off permits overflow",PuppeteerRules.CanPayHeat(false,99,100,40));
         Check("heat limit off permits cast above bar",PuppeteerRules.CanPayHeat(false,200,100,40));
