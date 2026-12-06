@@ -175,11 +175,17 @@ namespace HostileEntropyDump.Awakening
         {
             float available = PuppeteerKnowledge.Amount(from, to);
             var options = new List<FloatMenuOption>();
-            var amounts = new[] { Math.Min(PuppeteerRules.KnowledgeSmallBatch, available), Math.Min(PuppeteerRules.KnowledgeLargeBatch, available), available }.Distinct();
-            foreach (float amount in amounts)
+            var portions = new[]
             {
+                new KeyValuePair<float, string>(Math.Min(PuppeteerRules.KnowledgeSmallBatch, available), "10 000 опыта"),
+                new KeyValuePair<float, string>(Math.Min(PuppeteerRules.KnowledgeLargeBatch, available), "50 000 опыта"),
+                new KeyValuePair<float, string>(available, "Весь доступный опыт")
+            }.GroupBy(p => p.Key).Select(g => g.Last());
+            foreach (var portion in portions)
+            {
+                float amount = portion.Key;
                 if (amount < 1f) continue;
-                options.Add(new FloatMenuOption(KnowledgePreview(donor, recipient, from, to, amount), () =>
+                options.Add(new FloatMenuOption(portion.Value + " — " + KnowledgePreview(donor, recipient, from, to, amount), () =>
                 {
                     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("Передача: " + def.LabelCap + "\n" +
                         KnowledgePreview(donor, recipient, from, to, amount) + "\n60% опыта исчезнут безвозвратно. Продолжить?", () =>

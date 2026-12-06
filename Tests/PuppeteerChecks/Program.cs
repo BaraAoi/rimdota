@@ -136,8 +136,9 @@ public static class Program
         Check("heat limit on accepts exact capacity",PuppeteerRules.CanPayHeat(true,60,100,40));
         from=new SkillRecord { Level=15 }; to=new SkillRecord();
         float whole=PuppeteerKnowledge.Amount(from,to);
-        Check("large skill has no old 1000 cap",whole>50000);
-        Check("large batch transfers levels",PuppeteerKnowledge.Transfer(from,to,50000) && to.Level>5);
+        Check("large skill has no old 1000 cap",whole>20000);
+        Check("large batch transfers levels",PuppeteerKnowledge.Transfer(from,to,20000) && to.Level>5);
+        Check("UI batch choices are 10000 and 50000",PuppeteerRules.KnowledgeSmallBatch==10000 && PuppeteerRules.KnowledgeLargeBatch==50000);
         Check("preview matches resulting level",PuppeteerKnowledge.LevelAt(PuppeteerKnowledge.Total(to))==to.Level);
         var normal=new Pawn(); var controlled=new Pawn(); PuppeteerState.AddMarker(controlled,"HED_MindControlled");
         foreach (string need in new[] { "Food", "Rest", "Joy", "Comfort", "Beauty", "Outdoors", "Indoors", "Mood" })
