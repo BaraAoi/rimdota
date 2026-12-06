@@ -1,40 +1,40 @@
-Source commit: 7f5d660b7ba71f2030b84b196c5e8b4fff42d581
+Source commit: e73d69a60934830a279945faf27f0bf2d15ca21d
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 717 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/HostileEntropyDump/HostileEntropyDump.csproj (in 696 ms).
   HostileEntropyDump -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:06.76
+Time Elapsed 00:00:07.28
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 36 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/ShockCollars/HostileEntropyDump.Collars.csproj (in 28 ms).
   HostileEntropyDump.Collars -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Collars.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.57
+Time Elapsed 00:00:00.55
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 34 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/UltraHealBalance/HostileEntropyDump.UltraBalance.csproj (in 32 ms).
   HostileEntropyDump.UltraBalance -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.UltraBalance.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.37
+Time Elapsed 00:00:00.42
   Determining projects to restore...
-  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 424 ms).
+  Restored /home/runner/work/rimdota/rimdota/Source/Awakening/HostileEntropyDump.Awakening.csproj (in 464 ms).
   HostileEntropyDump.Awakening -> /home/runner/work/rimdota/rimdota/Assemblies/HostileEntropyDump.Awakening.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:01.06
+Time Elapsed 00:00:01.07
 Compiled against Krafs.Rimworld.Ref 1.7.5028-unstable (latest available 1.7 API), not API stubs.
 test_load_after_but_no_hard_dependency (test_anima_pet_compat.AnimaPetCompatTests.test_load_after_but_no_hard_dependency) ... ok
 test_missing_pet_mod_is_a_noop (test_anima_pet_compat.AnimaPetCompatTests.test_missing_pet_mod_is_a_noop) ... ok
@@ -77,13 +77,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.30
+Time Elapsed 00:00:00.44
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.28
+Time Elapsed 00:00:00.40
 PASS null
 PASS dead animal
 PASS wild animal
@@ -114,19 +114,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.13
+Time Elapsed 00:00:00.18
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.17
+Time Elapsed 00:00:00.19
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.15
+Time Elapsed 00:00:00.18
 PASS: button visible and ready
 PASS: not grouped with other collars
 PASS: comp class configured
@@ -179,19 +179,19 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
+Time Elapsed 00:00:00.14
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
 Time Elapsed 00:00:00.13
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.12
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:00.15
+Time Elapsed 00:00:00.16
 PASS: no preheat gate 0
 PASS: no preheat UI restriction 0
 PASS: no preheat gate 60
@@ -291,13 +291,13 @@ Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.15
+Time Elapsed 00:00:00.16
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:00.14
+Time Elapsed 00:00:00.15
 PASS: first psycaster never auto receives healer
 PASS: first combat-capable psycaster still receives warrior
 PASS: repeated sync cannot assign healer
@@ -502,6 +502,9 @@ PASS: full recipient rejects more
 PASS: disabled donor rejected
 PASS: disabled recipient rejected
 PASS: roundtrip always loses experience
+PASS: negative-progress preview never lowers recipient
+PASS: recipient with decay debt gains exact XP
+PASS: receiving experience cannot lower recipient skill
 PASS: heat limit on blocks overflow
 PASS: heat limit off permits overflow
 PASS: heat limit off permits cast above bar
@@ -549,7 +552,7 @@ PASS: normal pawn mental states unchanged
 PASS: release restores effective needs immediately
 PASS: release restores mental-state entry
 PASS: need getter patch targets are concrete
-TOTAL: 130 source-linked Puppeteer control/link/knowledge checks passed
+TOTAL: 133 source-linked Puppeteer control/link/knowledge checks passed
 Metadata reference: krafs.rimworld.ref/1.7.5028-unstable/ref/net10.0/Assembly-CSharp.dll
 PASS: Verse.Pawn.Kill signature
 PASS: Verse.Pawn.PreApplyDamage signature
