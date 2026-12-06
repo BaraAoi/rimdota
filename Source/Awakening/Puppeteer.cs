@@ -62,9 +62,9 @@ namespace HostileEntropyDump.Awakening
         private bool Pay(float heat, float focus)
         {
             if (!Operational || OriginState.Now < readyAt || pawn.psychicEntropy == null ||
-                pawn.psychicEntropy.CurrentPsyfocus + 0.00001f < focus || pawn.psychicEntropy.EntropyValue + heat > pawn.psychicEntropy.MaxEntropy)
-            { Reject("Нужны сознание, окончание КД, достаточно пси-фокуса и свободной ёмкости перегрева."); return false; }
-            if (!pawn.psychicEntropy.TryAddEntropy(heat, null, false, true)) return false;
+                pawn.psychicEntropy.CurrentPsyfocus + 0.00001f < focus || !PuppeteerRules.CanPayHeat(pawn.psychicEntropy.limitEntropyAmount, pawn.psychicEntropy.EntropyValue, pawn.psychicEntropy.MaxEntropy, heat))
+            { Reject("Нужны сознание, окончание КД, достаточно пси-фокуса и свободной ёмкости перегрева (либо выключенный ванильный ограничитель)."); return false; }
+            if (!pawn.psychicEntropy.TryAddEntropy(heat, null, false, !pawn.psychicEntropy.limitEntropyAmount)) return false;
             pawn.psychicEntropy.OffsetPsyfocusDirectly(-focus);
             readyAt = OriginState.Now + PuppeteerRules.CastCooldown;
             return true;
@@ -124,14 +124,14 @@ namespace HostileEntropyDump.Awakening
                 }
             }));
             int count = PuppeteerState.Current?.Count(pawn) ?? 0;
-            yield return Command("Контроль " + count + "/" + PuppeteerRules.ControlLimit(pawn.GetPsylinkLevel()), "Контроль человекоподобной пешки до смерти или потери сознания участником. Лимиты по пси-связи 1–6: 2/3/4/5/6/8. Возвращает прежние фракцию, тип пешки и статус пленника при освобождении. Квестовые гости, владельцы классов и пси-глухие исключены. 40 перегрева, 15% фокуса; без регулярного расхода. Для теста — без сопротивления цели.", "PuppetControl", () => Target(target =>
+            yield return Command("Контроль " + count + "/" + PuppeteerRules.ControlLimit(pawn.GetPsylinkLevel()), "Контроль человекоподобной пешки до смерти или потери сознания участником. Лимиты по пси-связи 1–6: 2/3/4/5/6/8. Возвращает прежние фракцию, тип пешки и статус пленника при освобождении. Квестовые гости, владельцы классов и пси-глухие исключены. 40 перегрева, 15% фокуса; без регулярного расхода. Подконтрольная пешка не чувствует боли, не отвлекается на голод, отдых и обычные эмоциональные потребности, не входит в ментальные состояния. Раны и смерть остаются возможными. Для теста — без сопротивления цели.", "PuppetControl", () => Target(target =>
             {
                 string why = PuppeteerState.Current.CanControl(pawn, target);
                 if (why != null) { Reject(why); return; }
                 if (Pay(40f, 0.15f)) PuppeteerState.Current.Capture(pawn, target);
             }));
-            yield return Command("Изъять знания", "Выберите подконтрольную пешку, затем навык. До 1000 опыта списывается у неё, Кукловод получает 40%; донор может потерять уровни. 20 перегрева за 1000 опыта до потерь, 5% фокуса.", "PuppetKnowledge", () => KnowledgeMenu(true));
-            yield return Command("Передать знания", "Выберите подконтрольную пешку, затем навык. До 1000 опыта списывается у Кукловода, цель получает 40%. Перегрев и фокус всегда платит Кукловод: 20 за 1000 опыта и 5% фокуса.", "PuppetKnowledge", () => KnowledgeMenu(false));
+            yield return Command("Изъять знания", "Выберите подконтрольную пешку, затем навык. Выберите порцию: 10 000, 50 000 или весь доступный опыт навыка. Донор теряет опыт и уровни, Кукловод получает 40%. Предпросмотр уровней до подтверждения. 20 перегрева за 10 000 исходного опыта, 5% фокуса.", "PuppetKnowledge", () => KnowledgeMenu(true));
+            yield return Command("Передать знания", "Выберите подконтрольную пешку, затем навык. Выберите порцию: 10 000, 50 000 или весь доступный опыт навыка. Кукловод теряет опыт и уровни, цель получает 40%. Предпросмотр уровней до подтверждения. Кукловод платит 20 перегрева за 10 000 исходного опыта и 5% фокуса.", "PuppetKnowledge", () => KnowledgeMenu(false));
             // Releasing must remain possible without focus, heat space or cooldown.
             var release = new Command_Action { defaultLabel = "Отпустить пешку", defaultDesc = "Немедленно вернуть выбранной подконтрольной пешке прежнюю фракцию. Бесплатно; связь боли, если есть, остаётся до смерти её участника.",
                 icon = ContentFinder<Texture2D>.Get("UI/Abilities/PuppetControl"), action = () =>
@@ -147,26 +147,55 @@ namespace HostileEntropyDump.Awakening
         {
             Target(target =>
             {
+                PuppeteerState.Current.Validate();
                 if (!PuppeteerState.Current.Controls(pawn, target)) { Reject("Цель должна быть под вашим контролем."); return; }
                 Pawn donor = take ? target : pawn, recipient = take ? pawn : target;
                 var options = new List<FloatMenuOption>();
                 foreach (SkillDef def in DefDatabase<SkillDef>.AllDefsListForReading)
                 {
                     SkillRecord from = donor.skills?.GetSkill(def), to = recipient.skills?.GetSkill(def);
-                    float amount = PuppeteerKnowledge.Amount(from, to);
-                    if (amount < 1f) continue;
-                    options.Add(new FloatMenuOption(def.LabelCap + ": −" + amount.ToString("0") + " → +" + (amount * 0.4f).ToString("0") + " опыта", () =>
-                    {
-                        // Menu may outlive a control/death/map/skill change.
-                        PuppeteerState.Current.Validate();
-                        if (!Operational || !InRange(target) || !PuppeteerState.Current.Controls(pawn, target) ||
-                            PuppeteerKnowledge.Amount(from, to) + 0.001f < amount) { Reject("Условия передачи знаний изменились."); return; }
-                        if (Pay(PuppeteerRules.KnowledgeHeat(amount), 0.05f)) PuppeteerKnowledge.Transfer(from, to, amount);
-                    }));
+                    float available = PuppeteerKnowledge.Amount(from, to);
+                    if (available < 1f) continue;
+                    options.Add(new FloatMenuOption(def.LabelCap + ": доступно " + available.ToString("N0") + " опыта", () =>
+                        KnowledgePortions(target, donor, recipient, def, from, to)));
                 }
                 if (options.Count == 0) { Reject("Нет доступного опыта или подходящих навыков."); return; }
                 Find.WindowStack.Add(new FloatMenu(options));
             });
+        }
+        private string KnowledgePreview(Pawn donor, Pawn recipient, SkillRecord from, SkillRecord to, float amount)
+        {
+            float gained = amount * PuppeteerRules.KnowledgeEfficiency;
+            return donor.LabelShortCap + ": " + from.GetLevel(false) + " → " + PuppeteerKnowledge.LevelAt(PuppeteerKnowledge.Total(from) - amount) +
+                " ур. (−" + amount.ToString("N0") + " опыта); " + recipient.LabelShortCap + ": " + to.GetLevel(false) + " → " +
+                PuppeteerKnowledge.LevelAt(PuppeteerKnowledge.Total(to) + gained) + " ур. (+" + gained.ToString("N0") + " опыта). Перегрев: +" +
+                PuppeteerRules.KnowledgeHeat(amount).ToString("0.#") + ", фокус: −5%.";
+        }
+        private void KnowledgePortions(Pawn target, Pawn donor, Pawn recipient, SkillDef def, SkillRecord from, SkillRecord to)
+        {
+            float available = PuppeteerKnowledge.Amount(from, to);
+            var options = new List<FloatMenuOption>();
+            var amounts = new[] { Math.Min(PuppeteerRules.KnowledgeSmallBatch, available), Math.Min(PuppeteerRules.KnowledgeLargeBatch, available), available }.Distinct();
+            foreach (float amount in amounts)
+            {
+                if (amount < 1f) continue;
+                options.Add(new FloatMenuOption(KnowledgePreview(donor, recipient, from, to, amount), () =>
+                {
+                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("Передача: " + def.LabelCap + "\n" +
+                        KnowledgePreview(donor, recipient, from, to, amount) + "\n60% опыта исчезнут безвозвратно. Продолжить?", () =>
+                    {
+                        // Both menus and confirmation may outlive a change.
+                        PuppeteerState.Current.Validate();
+                        if (!Operational || !InRange(target) || !PuppeteerState.Current.Controls(pawn, target) ||
+                            PuppeteerKnowledge.Amount(from, to) + 0.001f < amount) { Reject("Условия передачи знаний изменились."); return; }
+                        string preview = KnowledgePreview(donor, recipient, from, to, amount);
+                        if (!Pay(PuppeteerRules.KnowledgeHeat(amount), 0.05f)) return;
+                        if (PuppeteerKnowledge.Transfer(from, to, amount)) Messages.Message("Знания переданы: " + def.LabelCap + "\n" + preview, MessageTypeDefOf.PositiveEvent, false);
+                    }));
+                }));
+            }
+            if (options.Count == 0) { Reject("Доступный опыт закончился."); return; }
+            Find.WindowStack.Add(new FloatMenu(options));
         }
     }
 }

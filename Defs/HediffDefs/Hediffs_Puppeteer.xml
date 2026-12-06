@@ -10,9 +10,10 @@
   </HediffDef>
   <HediffDef>
     <defName>HED_MindControlled</defName><label>под контролем Кукловода</label>
-    <description>Временно управляется колонией. Смерть или потеря сознания Кукловодом либо этой пешкой завершает контроль и возвращает прежнюю фракцию. Обычный сон не разрывает контроль. Занимает слот; не получает пси-классы автоматически.</description>
+    <description>Временно управляется колонией. Смерть или потеря сознания Кукловодом либо этой пешкой завершает контроль и возвращает прежнюю фракцию. Не чувствует боли и обычных потребностей в пище, отдыхе, досуге, комфорте, красоте и окружении; не входит в ментальные состояния. Это не неуязвимость: раны, кровотечение и смерть сохраняются. После освобождения подавление снимается, реальные уровни потребностей не заполнялись. Обычный сон не разрывает контроль. Занимает слот; не получает пси-классы автоматически.</description>
     <hediffClass>HediffWithComps</hediffClass><isBad>true</isBad><everCurableByItem>false</everCurableByItem>
     <initialSeverity>1</initialSeverity><maxSeverity>1</maxSeverity>
+    <stages><li><painFactor>0</painFactor></li></stages>
   </HediffDef>
   <HediffDef>
     <defName>HED_LinkBurden</defName><label>бремя связи боли</label>

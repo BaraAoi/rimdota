@@ -37,6 +37,12 @@ foreach (string file in Directory.GetFiles(Path.Combine(root, "Defs", "JobDefs")
     foreach (var job in XDocument.Load(file).Root.Elements("JobDef"))
         foreach (var field in job.Elements())
             Check("JobDef XML field exists: " + job.Element("defName")?.Value + "/" + field.Name.LocalName, jobFields.Contains(field.Name.LocalName));
+Check("vanilla heat limiter field exists", Type("RimWorld.Pawn_PsychicEntropyTracker").Fields.Any(f => f.Name == "limitEntropyAmount" && f.FieldType.FullName == "System.Boolean"));
+Check("Need injected owner field exists", Type("RimWorld.Need").Fields.Any(f => f.Name == "pawn" && f.FieldType.FullName == "Verse.Pawn"));
+Check("Need freeze getter is patchable", Type("RimWorld.Need").Methods.Any(m => m.Name == "get_IsFrozen" && m.HasBody));
+Check("Need level getter is patchable", Type("RimWorld.Need").Methods.Any(m => m.Name == "get_CurLevel" && m.HasBody));
+Check("mental-state owner field exists", Type("Verse.AI.MentalStateHandler").Fields.Any(f => f.Name == "pawn" && f.FieldType.FullName == "Verse.Pawn"));
+Check("mental-state entry method exists", Type("Verse.AI.MentalStateHandler").Methods.Count(m => m.Name == "TryStartMentalState") == 1);
 var modules = Directory.GetFiles(Path.Combine(root, "Assemblies"), "HostileEntropyDump*.dll").Select(ModuleDefinition.ReadModule).ToList();
 try
 {
@@ -45,7 +51,7 @@ try
         Check(module.Name + " .NET 10 target", module.Assembly.CustomAttributes.Any(a =>
             a.AttributeType.FullName == "System.Runtime.Versioning.TargetFrameworkAttribute" &&
             (string)a.ConstructorArguments[0].Value == ".NETCoreApp,Version=v10.0"));
-        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 8, 0));
+        Check(module.Name + " version 1.7", module.Assembly.Name.Version == new Version(1, 7, 9, 0));
         Check(module.Name + " no legacy framework/Unity reference", !module.AssemblyReferences.Any(a =>
             a.Name == "mscorlib" || a.Name == "UnityEngine.CoreModule"));
     }
@@ -108,7 +114,7 @@ try
         .Count(i => i.Operand is MethodReference r && (r.Name == "HasPuppeteerPath" || r.Name == "IsControlled")) == 2);
     var ultra = types["HostileEntropyDump.CompAbilityEffect_BalancedUltraHeal"];
     Check("old preheat override removed from shipped DLL", ultra.Methods.All(m => m.IsConstructor));
-    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 8, 0));
+    Check("awakening assembly version", body.Module.Assembly.Name.Version == new Version(1, 7, 9, 0));
 }
 finally { foreach (var module in modules) module.Dispose(); }
 Console.WriteLine("TOTAL: " + count + " real-reference/XML/serialization metadata checks passed");

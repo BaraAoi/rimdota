@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 namespace HarmonyLib
 {
-    public class HarmonyPatch : Attribute { public HarmonyPatch(Type t, string method) { } }
+    public class HarmonyPatch : Attribute { public HarmonyPatch() { } public HarmonyPatch(Type t, string method) { } }
     public class HarmonyPriority : Attribute { public HarmonyPriority(int p) { } }
     public static class Priority { public const int First = 800, Last = 0; }
 }
@@ -66,6 +66,7 @@ namespace Verse
         public Pawn() { guest = new RimWorld.Pawn_GuestTracker(this); }
         public DraftTracker drafter = new(); public Verse.AI.JobTracker jobs = new();
         public bool IsPrisoner => guest.GuestStatus == RimWorld.GuestStatus.Prisoner && guest.HostFaction != null;
+        public Verse.AI.MentalState MentalState;
         public Action<DamageInfo> OnDamage;
         public void SetFaction(RimWorld.Faction f) { Faction=f; guest.SetGuestStatus(null); kindDef = new PawnKindDef(); }
         public void ChangeKind(PawnKindDef k) => kindDef=k;
@@ -85,7 +86,7 @@ namespace Verse
         public void SetHitPart(object part) => HitPart=part;
     }
 }
-namespace Verse.AI { public class JobTracker { public int Stops; public void StopAll() { Stops++; } } }
+namespace Verse.AI { public class MentalState { public void RecoverFromState() { } } public class MentalStateHandler { public bool TryStartMentalState() => true; } public class JobTracker { public int Stops; public void StopAll() { Stops++; } } }
 namespace RimWorld
 {
     using Verse;
@@ -115,6 +116,16 @@ namespace RimWorld
         public static int GetPsylinkLevel(this Pawn p) => p.Psylink;
         public static bool IsQuestLodger(this Pawn p) => p.Quest;
         public static float GetStatValue(this Pawn p, StatDef d) => p.Sensitivity;
+    }
+    public class NeedDef { public string defName; }
+    public class Need
+    {
+        protected readonly Verse.Pawn pawn;
+        public Need(Verse.Pawn p) { pawn=p; }
+        public NeedDef def;
+        public virtual float CurLevel { get; set; }
+        public virtual float MaxLevel => 1f;
+        protected virtual bool IsFrozen => false;
     }
     public class SkillRecord
     {

@@ -60,3 +60,23 @@ class PuppeteerDefsTests(unittest.TestCase):
         self.assertIn('!Alive(l.primary) || !Alive(l.receiver)',link_cleanup)
         self.assertNotIn('Conscious',link_cleanup)
         self.assertNotIn('owner',link_cleanup)
+
+    def test_control_blocks_pain_without_changing_race_or_health(self):
+        defs = {d.findtext('defName'): d for d in ET.parse(ROOT/'Defs/HediffDefs/Hediffs_Puppeteer.xml').getroot()}
+        controlled = defs['HED_MindControlled']
+        self.assertEqual('0',controlled.findtext('stages/li/painFactor'))
+        self.assertIsNone(controlled.find('stages/li/makeImmuneTo'))
+        source = (ROOT/'Source/Awakening/PuppeteerCondition.cs').read_text()
+        self.assertIn('HealerPathUtility.IsControlled(p)',source)
+        self.assertNotIn('CurLevel =',source)  # no real need refill
+        self.assertNotIn('ChangeKind',source)
+
+    def test_heat_limiter_and_meaningful_knowledge_menu(self):
+        source = (ROOT/'Source/Awakening/Puppeteer.cs').read_text()
+        self.assertIn('PuppeteerRules.CanPayHeat(pawn.psychicEntropy.limitEntropyAmount',source)
+        self.assertIn('TryAddEntropy(heat, null, false, !pawn.psychicEntropy.limitEntropyAmount)',source)
+        self.assertIn('KnowledgeSmallBatch',source)
+        self.assertIn('KnowledgeLargeBatch',source)
+        self.assertIn('Dialog_MessageBox.CreateConfirmation',source)
+        self.assertIn('KnowledgePreview',source)
+        self.assertIn('Messages.Message("Знания переданы:',source)

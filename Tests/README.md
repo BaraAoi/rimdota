@@ -210,3 +210,17 @@ prints its assembly version instead of a stale hardcoded 1.5.5 label.
 These checks do not reproduce or claim to fix an audio loader's native in-page
 error (`0xC0000006` in `AudioClip.Open`). No user logs, crash dumps or system
 reports are included in this repository or the installable archive.
+
+
+## Puppeteer improvements (1.7.9)
+
+Rules tests cover enabled/disabled vanilla heat limiter below/above capacity,
+large XP transfers without the old 1000 cap, 40% accounting and level preview.
+`PuppeteerChecks` additionally links the production condition hooks: temporary
+full/frozen ordinary needs without backing-level refill, unchanged special
+chemical needs, mental-state blocking only while controlled and restoration on
+marker removal. These invoke hook methods directly, not a live Harmony runtime.
+XML checks verify zero pain, UI portion selection/confirmation/feedback and no
+race transformation. Real game metadata verifies the limiter and injected owner
+fields and the Need/mental-state methods targeted by Harmony. Actual game needs,
+AI and interactions with third-party need patches still require manual testing.

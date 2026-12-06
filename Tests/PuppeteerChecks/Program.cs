@@ -107,12 +107,12 @@ public static class Program
         var from=new SkillRecord { Level=3,xpSinceLastLevel=500,Aptitude=5 }; var to=new SkillRecord();
         float before=PuppeteerKnowledge.Total(from);
         Check("xp ignores genetic aptitude",Near(before,3800));
-        Check("batch capped to 1000",Near(PuppeteerKnowledge.Amount(from,to),1000));
+        Check("whole available skill can be transferred",Near(PuppeteerKnowledge.Amount(from,to),3800));
         Check("transfer succeeds",PuppeteerKnowledge.Transfer(from,to,1000));
         Check("donor loses exactly 1000",Near(PuppeteerKnowledge.Total(from),before-1000));
         Check("recipient gains exactly forty percent",Near(PuppeteerKnowledge.Total(to),400));
         Check("donor can lose base skill level",from.Level==2);
-        Check("knowledge heat from original not received xp",Near(PuppeteerRules.KnowledgeHeat(1000),20));
+        Check("knowledge heat from original not received xp",Near(PuppeteerRules.KnowledgeHeat(10000),20));
         Check("cannot transfer to same skill object",PuppeteerKnowledge.Amount(from,from)==0);
         Check("nan transfer rejected",!PuppeteerKnowledge.Transfer(from,to,float.NaN));
         Check("negative transfer rejected",!PuppeteerKnowledge.Transfer(from,to,-1));
@@ -129,6 +129,36 @@ public static class Program
         from=new SkillRecord { Level=2 }; to=new SkillRecord(); float sum=PuppeteerKnowledge.Total(from)+PuppeteerKnowledge.Total(to);
         PuppeteerKnowledge.Transfer(from,to,1000); PuppeteerKnowledge.Transfer(to,from,400);
         Check("roundtrip always loses experience",PuppeteerKnowledge.Total(from)+PuppeteerKnowledge.Total(to)<sum);
+        Check("heat limit on blocks overflow",!PuppeteerRules.CanPayHeat(true,99,100,40));
+        Check("heat limit off permits overflow",PuppeteerRules.CanPayHeat(false,99,100,40));
+        Check("heat limit off permits cast above bar",PuppeteerRules.CanPayHeat(false,200,100,40));
+        Check("heat limit on rejects cast above bar",!PuppeteerRules.CanPayHeat(true,200,100,40));
+        Check("heat limit on accepts exact capacity",PuppeteerRules.CanPayHeat(true,60,100,40));
+        from=new SkillRecord { Level=15 }; to=new SkillRecord();
+        float whole=PuppeteerKnowledge.Amount(from,to);
+        Check("large skill has no old 1000 cap",whole>50000);
+        Check("large batch transfers levels",PuppeteerKnowledge.Transfer(from,to,50000) && to.Level>5);
+        Check("preview matches resulting level",PuppeteerKnowledge.LevelAt(PuppeteerKnowledge.Total(to))==to.Level);
+        var normal=new Pawn(); var controlled=new Pawn(); PuppeteerState.AddMarker(controlled,"HED_MindControlled");
+        foreach (string need in new[] { "Food", "Rest", "Joy", "Comfort", "Beauty", "Outdoors", "Indoors", "Mood" })
+        {
+            var n=new Need(normal) { def=new NeedDef { defName=need }, CurLevel=0.2f };
+            float result=0; bool frozen=false;
+            Check("normal "+need+" getter unchanged",PuppetNeedLevelPatch.Prefix(n,normal,ref result));
+            Check("controlled "+need+" effectively full",!PuppetNeedLevelPatch.Prefix(n,controlled,ref result) && Near(result,n.MaxLevel));
+            Check("real "+need+" value not refilled",Near(n.CurLevel,0.2f));
+            PuppetNeedFrozenPatch.Postfix(n,controlled,ref frozen); Check("controlled "+need+" frozen",frozen);
+        }
+        var special=new Need(controlled) { def=new NeedDef { defName="Chemical_Alcohol" } }; float level=0;
+        Check("chemical/biological special needs not overridden",PuppetNeedLevelPatch.Prefix(special,controlled,ref level));
+        bool mental=true;
+        Check("controlled pawn cannot enter mental state",!PuppetMentalStatePatch.Prefix(controlled,ref mental) && !mental);
+        Check("normal pawn mental states unchanged",PuppetMentalStatePatch.Prefix(normal,ref mental));
+        PuppeteerState.RemoveMarker(controlled,"HED_MindControlled");
+        var food=new Need(controlled) { def=new NeedDef { defName="Food" },CurLevel=0.2f };
+        Check("release restores effective needs immediately",PuppetNeedLevelPatch.Prefix(food,controlled,ref level) && Near(food.CurLevel,0.2f));
+        Check("release restores mental-state entry",PuppetMentalStatePatch.Prefix(controlled,ref mental));
+        Check("need getter patch targets are concrete",PuppetNeedLevelPatch.TargetMethods().All(m=>!m.IsAbstract));
         Console.WriteLine("TOTAL: "+checks+" source-linked Puppeteer control/link/knowledge checks passed");
     }
 }

@@ -21,6 +21,14 @@ namespace HostileEntropyDump.Awakening
                 return xp;
             }
         }
+        public static int LevelAt(float xp)
+        {
+            xp = Math.Max(0f, Math.Min(Maximum, xp));
+            int level = 0;
+            while (level < 20 && xp >= SkillRecord.XpRequiredToLevelUpFrom(level))
+            { xp -= SkillRecord.XpRequiredToLevelUpFrom(level); level++; }
+            return level;
+        }
         private static void SetTotal(SkillRecord s, float xp)
         {
             xp = Math.Max(0f, Math.Min(Maximum, xp));

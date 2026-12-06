@@ -68,10 +68,10 @@ public class Program
         for (int l = 1; l <= 6; l++)
             Check("shipped puppeteer control limit " + l, PuppeteerRules.ControlLimit(l) == new[] { 2, 3, 4, 5, 6, 8 }[l - 1]);
         Check("shipped knowledge efficiency forty percent", Near(PuppeteerRules.KnowledgeEfficiency, 0.4f));
-        Check("shipped knowledge cap one thousand", Near(PuppeteerRules.TransferAmount(5000, 5000), 1000));
+        Check("shipped knowledge no tiny batch cap", Near(PuppeteerRules.TransferAmount(5000, 5000), 5000));
         Check("shipped knowledge cannot use missing XP", Near(PuppeteerRules.TransferAmount(0, 5000), 0));
         Check("shipped knowledge respects recipient cap", Near(PuppeteerRules.TransferAmount(1000, 40), 100));
-        Check("shipped knowledge heat generated from donor portion", Near(PuppeteerRules.KnowledgeHeat(1000), 20));
+        Check("shipped knowledge heat generated from donor portion", Near(PuppeteerRules.KnowledgeHeat(10000), 20));
         Console.WriteLine("TOTAL: " + count + " awakening rule checks passed");
     }
 }

@@ -112,6 +112,7 @@ namespace HostileEntropyDump.Awakening
             if (target.Faction != Faction.OfPlayer) target.SetFaction(Faction.OfPlayer);
             else target.guest?.SetGuestStatus(null);
             target.jobs?.StopAll();
+            target.MentalState?.RecoverFromState();
             return true;
         }
 

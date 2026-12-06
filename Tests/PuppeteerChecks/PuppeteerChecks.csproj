@@ -4,6 +4,7 @@
     <Compile Include="../../Source/Awakening/PuppeteerState.cs" Link="PuppeteerState.cs" />
     <Compile Include="../../Source/Awakening/PuppeteerKnowledge.cs" Link="PuppeteerKnowledge.cs" />
     <Compile Include="../../Source/Awakening/PuppeteerRules.cs" Link="PuppeteerRules.cs" />
+    <Compile Include="../../Source/Awakening/PuppeteerCondition.cs" Link="PuppeteerCondition.cs" />
     <Compile Include="GameApi.cs" /><Compile Include="Program.cs" />
   </ItemGroup>
 </Project>
